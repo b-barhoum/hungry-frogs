@@ -356,7 +356,7 @@
   function doBonus(e) {
     var o = V.frogs[e.f], col = COL[o.c], c = center(e.x, e.y);
     A.scale = 1; V.bigRun = false;
-    callout(e.perfect ? PERFECT_CALL : TRAIL_CALLS[e.level], Math.max(e.perfect ? 1 : 0, e.level - 1), e.perfect ? 5 : e.level);
+    callout(TRAIL_CALLS[e.level] || (e.perfect ? 'Perfect line!' : ''), Math.max(e.perfect ? 1 : 0, e.level - 1), e.level);
     if (e.level >= 2) {
       splashFx(c[0], c[1], 2 + 0.6 * e.level, 520);
       ring(c[0], c[1], col.main, 1.5 + 0.35 * e.level, 480); ring(c[0], c[1], '#ffffff', 1 + 0.3 * e.level, 380);
@@ -903,8 +903,8 @@
     if (h.up) endLine(true);
   }
   var ITEM_TIPS = {
-    bomb: 'A bomb beetle, left by a line of ten. It counts as any colour. Draw through it to blast every shape around.',
-    rainbow: 'A rainbow bug, left by a line of thirteen. It counts as any colour. Draw through it and the frog takes every shape of its own colour.',
+    bomb: 'A bomb beetle, left by a line of seven. It counts as any colour. Draw through it to blast every shape around.',
+    rainbow: 'A rainbow bug, left by a line of ten. It counts as any colour. Draw through it and the frog takes every shape of its own colour.',
     paint: 'A paint flower. It counts as any colour. Draw through it to turn the shapes around into the frog\u2019s colour.',
     fly: 'A dragonfly. It counts as any colour. Draw through it to catch every shape in that row and column.',
     bounce: 'A bounce petal. Draw onto one and your line carries on from the other, right across the pond.',
@@ -946,7 +946,8 @@
   function winFlow() {
     var F = Core.feast(S), spare = F.spare;
     Snd.music.setDuck(0.4);
-    return card('Jar full!', '', 750).then(function () {
+    Snd.say('Ribbit Perfect', 5); // the frog's cheer for a pond won
+    return card('Jar full!', PERFECT_CALL, 1100).then(function () {
       if (!F.golden) return card('Pond party!', 'The frogs clear the pond', 800);
       tw(V, { night: 1 }, 700, ease.io);
       for (var i = 0; i < 26; i++) V.fireflies.push({ x: Math.random(), y: Math.random(), ph: Math.random() * 6, sp: 0.02 + Math.random() * 0.03 });
