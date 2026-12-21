@@ -345,3 +345,18 @@ body { font-weight: 500; }
 /* the points sit at the right end of the star row, clear of the pickups on the bar */
 #score { left: auto; right: 4px; top: -33px; height: 30px; justify-content: flex-end; }
 #score b { font-size: 22px; color: var(--gold); }
+
+/* ---------- Version 19 ---------- */
+/* "Pond 49  Silver Source" on one line */
+.hud-title { flex-direction: row; align-items: baseline; gap: 8px; }
+#lvNum { font-family: var(--font-display); font-size: 15px; letter-spacing: 0.5px; text-transform: none; white-space: nowrap; flex: none; color: var(--gold); text-shadow: 0 2px 0 var(--ink), 0 0 3px var(--ink); }
+#lvName { font-size: 22px; min-width: 0; }
+/* bigger stars, kept clear of the name above and the points beside */
+#starArc { height: 52px; margin: 0; gap: 6px; }
+#starArc i { width: 40px; height: 40px; }
+#starArc i:nth-child(2) { width: 50px; height: 50px; transform: translateY(-4px); }
+#score { top: -40px; }
+@media (max-height: 700px) { #starArc { height: 42px; } #starArc i { width: 32px; height: 32px; } #starArc i:nth-child(2) { width: 40px; height: 40px; transform: translateY(-3px); } #score { top: -36px; } }
+/* the clock bubble on a timed pond */
+#moves.timed .bubble { background: radial-gradient(circle at 34% 28%, #ffffff 0 5%, #fff3c4 11%, #ffd25a 40%, #f0a020 72%, #c27510 100%); }
+#moves.timed.low .bubble { background: radial-gradient(circle at 34% 28%, #ffffff 0 5%, #ffd9d2 11%, #ff8f7d 40%, #e3503f 72%, #b8332a 100%); }

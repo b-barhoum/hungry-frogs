@@ -58,7 +58,7 @@
     <div id="mult" hidden></div>
 
     <footer id="bar">
-      <div id="moves" aria-label="Moves left"><div class="bubble"><b id="movesNum">12</b><span>moves</span></div></div>
+      <div id="moves" aria-label="Moves left"><div class="bubble"><b id="movesNum">12</b><span id="movesWord">moves</span></div></div>
       <div class="bar-right">
         <div id="crowns" aria-label="Golden fireflies caught"></div>
         <div id="goal" class="pill" hidden><img id="goalIcon" alt="" draggable="false"><b id="goalNum"></b><span id="goalWord"></span></div>
@@ -104,7 +104,7 @@
       el.onload = function () { next(i + 1); }; document.body.appendChild(el);
     })(0);
   }
-  var fallback = '18';
+  var fallback = '19';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

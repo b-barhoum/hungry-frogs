@@ -165,7 +165,8 @@
     var jar = $('jar'); jar.classList.remove('pulse'); void jar.offsetWidth; jar.classList.add('pulse');
     if (v >= S.need) jar.classList.add('full');
   }
-  function setMoves(n) {
+  function setMoves(n, force) {
+    if (V.timed && !force) return; // a timed pond shows its clock instead
     V.moves = n; $('movesNum').textContent = n;
     var m = $('moves'); m.classList.toggle('low', n <= 3); m.classList.remove('tick'); void m.offsetWidth; m.classList.add('tick');
     var r = rectIn(m); if (V.cell && r.w) burst(r.x + r.w / 2, r.y + r.h / 2, n <= 3 ? '#ff9a8a' : '#bff3ff', 6, 0.7);
@@ -190,7 +191,9 @@
     $('lvName').textContent = L.name;
     $('jarNeed').textContent = L.need; $('jarNow').textContent = '0';
     $('jarFill').style.width = '0%'; $('jar').classList.remove('full'); $('jarPicFill').style.height = '0%';
-    $('movesNum').textContent = L.moves; $('moves').classList.remove('low');
+    $('movesNum').textContent = L.time || L.moves; $('moves').classList.remove('low');
+    $('movesWord').textContent = L.time ? 'sec' : 'moves'; $('moves').classList.toggle('timed', !!L.time);
+    $('moves').setAttribute('aria-label', L.time ? 'Seconds left' : 'Moves left');
     $('scoreNum').textContent = '0';
     var arc = $('starArc'); arc.innerHTML = '';
     L.points.forEach(function (q) { var i = document.createElement('i'); i.title = q + ' points'; if (STAR) { var im = document.createElement('img'); im.src = STAR; im.alt = ''; im.draggable = false; i.appendChild(im); } else i.textContent = '\u2605'; arc.appendChild(i); });
@@ -260,10 +263,11 @@
     resetClock();
     levelIndex = i; L = Core.LEVELS[i];
     S = Core.newGame(i, (Date.now() ^ (Math.random() * 1e9)) | 0);
+    if (L.time) S.moves = 999; // on a timed pond the clock is the limit, not moves
     V = {
       w: S.w, h: S.h, cell: 60, ox: 0, oy: 0, cells: new Array(S.w * S.h).fill(null), pads: [], frogs: [],
       parts: [], rings: [], floats: [], orbs: [], beams: [], ghosts: [], fireflies: [], splashes: [], clouds: [], callout: null, bigRun: false, heat: 0,
-      shake: 0, night: BASE_NIGHT, flash: 0, starsLit: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
+      shake: 0, night: BASE_NIGHT, flash: 0, starsLit: 0, timed: !!L.time, timeLeft: L.time || 0, clockOn: false, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
     };
     $('map').hidden = true; $('game').hidden = false; $('result').hidden = true; $('card').hidden = true;
     buildHud(); setFlames(0, false); layout();
@@ -289,6 +293,7 @@
     wait(700).then(function () {
       busy = false;
       introduce(function () {
+        V.clockOn = true;
         if (L.tutor) { V.tutor = { step: 0 }; tutorStep(); }
         else if (i < 2 && !save.stars[i]) showHint(); // a line is shown only in the teaching ponds
         resume();
@@ -487,7 +492,9 @@
   }
   function doMoves(e) { // a dewdrop: two more moves
     var c = center(e.x, e.y);
-    Snd.sfx.star(); setMoves(e.moves);
+    Snd.sfx.star();
+    if (V.timed) { showTime(Math.ceil(V.timeLeft)); var tc = center(e.x, e.y); floatText(tc[0], tc[1] - V.cell * 0.4, '+5 sec', '#ffffff', V.cell * 0.42); ring(tc[0], tc[1], '#bfeff5', 1.5, 450); burst(tc[0], tc[1], '#bfeff5', 12, 1); return wait(200); }
+    setMoves(e.moves);
     ring(c[0], c[1], '#bfeff5', 1.5, 450); burst(c[0], c[1], '#bfeff5', 12, 1);
     floatText(c[0], c[1] - V.cell * 0.4, '+' + e.add + ' moves', '#ffffff', V.cell * 0.42);
     return wait(200);
@@ -1015,6 +1022,7 @@
     var ev = Core.draw(S, d.id, d.path);
     if (!ev) { Snd.sfx.bonk(); o.look = [0, 0.4]; return; }
     setMoves(S.moves);
+    if (V.timed) ev.forEach(function (e) { if (e.e === 'moves') V.timeLeft += 5; }); // a dewdrop's five seconds count from the moment the line is drawn
     act(ev);
   }
   // A press made while a move was still playing starts its line now, from where the finger went down.
@@ -1064,6 +1072,7 @@
     ice2: ['Thick ice', 'Thick ice takes two cracks before the shape inside is free.'],
     baby: ['Baby frogs', 'Clear the shapes under a baby frog so it drops to the bottom. Save them all and fill the jar to win.'],
     bud: ['Lotus buds', 'End a line right beside a bud, or splash it, and it blooms. Open them all and fill the jar to win.'],
+    timed: ['Timed pond', 'Race the clock! Fill the jar before the time runs out. Moves don\u2019t run out here, so draw fast.'],
     puzzle: ['Puzzle pond', 'No new shapes drop in and you only have 3 moves. Plan every line.'],
     gold: ['Golden firefly', 'It counts as any colour. Catch all three and the pond ends with a Golden Feast.'],
     bomb: ['Bomb beetle', 'Left by a line of seven. Counts as any colour. Draw through it to blast every shape around it.'],
@@ -1080,6 +1089,7 @@
     var found = null;
     function want(key, at, el) { if (!found && !seen(key) && INTRO_TEXT[key]) found = { key: key, title: INTRO_TEXT[key][0], text: INTRO_TEXT[key][1], at: at, el: el }; }
     if (L.puzzle) want('puzzle', null, $('moves'));
+    if (L.time) want('timed', null, $('moves'));
     for (var y = 0; y < S.h && !found; y++) for (var x = 0; x < S.w && !found; x++) {
       var g = Core.at(S, x, y);
       if (S.mud && S.mud[y * S.w + x]) want('mud', [x, y]);
@@ -1145,6 +1155,7 @@
   }
 
   function winFlow() {
+    if (V.timed) { S.moves = Math.floor(V.timeLeft / 5); V.clockOn = false; }
     var F = Core.feast(S), spare = F.spare;
     Snd.music.setDuck(0.4);
     Snd.say('Ribbit Perfect', 5); // the frog's cheer for a pond won
@@ -1157,7 +1168,7 @@
       var p = Promise.resolve();
       for (var m = 0; m < spare; m++) (function (m) {
         p = p.then(function () {
-          setMoves(V.moves - 1); addScore(150); Snd.sfx.tick(m);
+          if (V.timed) { V.timeLeft = Math.max(0, V.timeLeft - 5); $('movesNum').textContent = Math.ceil(V.timeLeft); } else setMoves(V.moves - 1); addScore(150); Snd.sfx.tick(m);
           var r = rectIn($('moves')); floatText(r.x + r.w / 2, r.y + r.h + V.cell * 0.5, '+150', '#ffc93c', 18);
           return wait(75);
         });
@@ -1222,9 +1233,9 @@
 
   function showResult(won, F) {
     var last = levelIndex === Core.LEVELS.length - 1;
-    $('resTitle').textContent = won ? (last ? 'River complete' : 'Pond clear') : (S.moves > 0 ? 'No lines left' : 'Out of moves');
+    $('resTitle').textContent = won ? (last ? 'River complete' : 'Pond clear') : V.outOfTime ? 'Out of time' : (S.moves > 0 ? 'No lines left' : 'Out of moves');
     $('resLine').textContent = won
-      ? V.score + ' points, ' + F.spare + (F.spare === 1 ? ' move' : ' moves') + ' left'
+      ? V.score + ' points, ' + (V.timed ? F.spare * 5 + ' seconds' : F.spare + (F.spare === 1 ? ' move' : ' moves')) + ' left'
       : S.left && S.jar >= S.need ? 'The jar was full, but ' + S.left + ' ' + GOAL_WORDS[S.goal][S.left === 1 ? 0 : 1].replace(' left', '') + ' remained.'
         : 'The jar reached ' + Math.min(S.jar, S.need) + ' of ' + S.need + '.' + (S.left ? ' ' + S.left + ' ' + GOAL_WORDS[S.goal][S.left === 1 ? 0 : 1] + '.' : '');
     $('resGold').hidden = !(won && F.golden);
@@ -1477,9 +1488,29 @@
   }
 
   var lastT = 0;
+  // The clock of a timed pond. It stops for the explanation cards, the settings menu and a hidden tab.
+  function tickClock(dt) {
+    if (!V || !V.timed || !V.clockOn || !S || S.over || $('game').hidden || !$('intro').hidden || !$('menu').hidden || document.hidden) return;
+    var was = Math.ceil(V.timeLeft);
+    V.timeLeft = Math.max(0, V.timeLeft - dt / 1000);
+    var now = Math.ceil(V.timeLeft);
+    if (now !== was) showTime(now);
+    if (V.timeLeft <= 0) timeUp();
+  }
+  function showTime(sec) {
+    $('movesNum').textContent = sec;
+    var m = $('moves'); m.classList.toggle('low', sec <= 10);
+    if (sec <= 10 && sec > 0) { m.classList.remove('tick'); void m.offsetWidth; m.classList.add('tick'); Snd.sfx.tick(10 - sec); }
+  }
+  function timeUp() {
+    if (S.over) return;
+    S.over = 'lose'; V.outOfTime = true; endLine(false); held = null;
+    callout('Time\u2019s up!', 1);
+    if (!busy) { busy = true; wait(700).then(loseFlow); } // otherwise the move that is playing ends first, then loseFlow
+  }
   function frame(now) {
     var dt = Math.min(50, now - lastT || 16); lastT = now;
-    stepClock(dt); glide(dt);
+    stepClock(dt); glide(dt); tickClock(dt);
     if (V && !$('game').hidden) render(now / 1000, dt);
     requestAnimationFrame(frame);
   }
@@ -1616,11 +1647,11 @@
     Core.LEVELS.forEach(function (lv, j) {
       var bt = document.createElement('button'), open = j < save.unlocked, got = save.stars[j] || 0;
       bt.type = 'button';
-      bt.className = 'node ' + (j % 2 ? 'right' : 'left') + (open ? '' : ' locked') + (j === current ? ' current' : '');
+      bt.className = 'node ' + (j % 2 ? 'right' : 'left') + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '');
       bt.style.left = nodePos[j][0] + 'px'; bt.style.top = nodePos[j][1] + 'px';
       bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + lv.name + (open ? '' : ', locked'));
       bt.innerHTML = '<span class="pad">' + (j + 1) + '</span><span class="name"></span><span class="stars">' + starRow(got) + '</span>';
-      bt.querySelector('.name').textContent = lv.name;
+      bt.querySelector('.name').textContent = (lv.time ? '\u23F1 ' : '') + lv.name;
       if (save.gold[j]) { var cr = document.createElement('img'); cr.className = 'crownBadge'; cr.alt = 'Golden Feast'; cr.src = D.crownIcon(30); bt.appendChild(cr); }
       if (open) bt.addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); startLevel(j); });
       else bt.disabled = true;
