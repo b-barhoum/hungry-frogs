@@ -135,7 +135,7 @@
   // The big moment: a voice says it, a fanfare plays, the screen flashes and confetti falls.
   function cheer(text, level, voice) {
     var lv = Math.max(0, level);
-    Snd.say(text.replace(/!/g, ''), voice || TRAIL_CALLS.indexOf(text)); Snd.fanfare(lv);
+    if (lv >= 1) Snd.fanfare(lv); // the voice is kept for special moments: see speak()
     if (calmMotion) return;
     V.flash = Math.min(0.5, 0.18 + 0.1 * lv); tw(V, { flash: 0 }, 260 + 60 * lv, ease.lin);
     A.freeze = Math.max(A.freeze, 60 + 30 * lv); shake(5 + 3 * lv);
@@ -146,6 +146,13 @@
     }
     var mid = center((V.w - 1) / 2, V.h * 0.3 - 0.5);
     ring(mid[0], mid[1], '#ffc93c', 2.5 + lv, 520); ring(mid[0], mid[1], '#ffffff', 1.6 + lv, 420);
+  }
+
+  // The frog's voice, for special moments only and at most once a move, so it stays a treat:
+  // 1 a pickup on the line, 2 a frog's power, 3 a fight or a Frenzy, 4 a Pond Smash or the Golden Feast, 5 a pond won.
+  function speak(n) {
+    if (!V || V.spoke) return;
+    V.spoke = true; Snd.say('', n);
   }
 
   // ---------- HUD ----------
@@ -283,7 +290,7 @@
       fly.x = sx + (r.x + r.w / 2 - sx) * fly.t; fly.y = sy + (r.y + r.h / 2 - sy) * fly.t - Math.sin(Math.PI * fly.t) * V.cell;
     }).then(function () {
       V.orbs.splice(V.orbs.indexOf(fly), 1); slot.classList.add('on'); Snd.sfx.crown(n);
-      if (n === 3) wait(200).then(function () { callout('Golden Feast ready!', 2); });
+      if (n === 3) wait(200).then(function () { callout('Golden Feast ready!', 2); V.spoke = false; speak(4); });
     });
   }
 
@@ -312,7 +319,7 @@
       var c = center(o.x, o.y), pad = V.pads[idx(e.to[0], e.to[1])];
       pad.s = 0.88; tw(pad, { s: 1 }, 260, ease.back); // the pad dips under the frog
       if (e.bug) eatFx(e.bug, o);
-      if (e.item) takeItem(e.to, c);
+      if (e.item) { takeItem(e.to, c); speak(1); }
       if (last || e.first) {
         Snd.sfx.land(); ring(c[0], c[1], '#bfeff5', 0.85);
         splashFx(c[0], c[1] + V.cell * 0.12, 1.3, 300);
@@ -454,7 +461,7 @@
   function doPower(e) {
     var o = V.frogs[e.f];
     o.full = false; tw(o, { charge: 0 }, 300);
-    callout(POWER_CALLS[e.c], 2);
+    callout(POWER_CALLS[e.c], 2); speak(2);
     return powerUp(o);
   }
   // No frog has a move: the bugs swirl to the middle and settle on new pads.
@@ -631,7 +638,7 @@
   // around them, then each frog runs off its own way.
   function doFight(e) {
     var frogs = e.frogs.map(function (id) { return V.frogs[id]; }), c = center(e.x, e.y), dust = '#f2e6cf';
-    A.scale = 1; callout('Frog fight!', 2); Snd.sfx.fight();
+    A.scale = 1; callout('Frog fight!', 2); Snd.sfx.fight(); speak(3);
     var cloud = { x: c[0], y: c[1], s: 0.3, a: 0.9, size: V.cell * 3.1 };
     V.clouds.push(cloud);
     tw(cloud, { s: 1 }, 220, ease.back);
@@ -698,7 +705,7 @@
   function doFrenzy(e) {
     setFlames(0, e.on, e.left);
     if (e.start) {
-      callout('FRENZY!', 3); Snd.sfx.frenzy(); Snd.music.setLively(true);
+      callout('FRENZY!', 3); Snd.sfx.frenzy(); Snd.music.setLively(true); V.spoke = false; speak(3);
       tw(V, { heat: 1 }, 400);
       return wait(350);
     }
@@ -716,7 +723,7 @@
       Snd.sfx.smash(); shake(18);
       V.flash = 0.85; tw(V, { flash: 0 }, 450, ease.lin);
       tw(V, { night: 0.85 }, 350);
-      callout('POND SMASH!', 3);
+      callout('POND SMASH!', 3); V.spoke = false; speak(4);
       ring(c[0], c[1], '#ffffff', 5, 700); ring(c[0], c[1], '#ffc93c', 3.6, 560); ring(c[0], c[1], '#bfeff5', 2.2, 420);
       splashFx(c[0], c[1], 6.5, 800);
       burst(c[0], c[1], '#ffffff', 26, 2.2); burst(c[0], c[1], '#ffc93c', 22, 1.6);
@@ -778,7 +785,7 @@
 
   // Play what a move did, then see where the pond stands.
   function act(ev) {
-    busy = true; V.hint = null; V.fresh = false; V.chainN = 0; $('tip').hidden = true;
+    busy = true; V.hint = null; V.fresh = false; V.chainN = 0; V.spoke = false; $('tip').hidden = true;
     if (V.tutor) V.tutor.step++;
     if (held) rush();
     playEvents(ev).then(function () { return wait(70); }).then(function () {
