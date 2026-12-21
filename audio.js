@@ -7,6 +7,7 @@
   var PENTA = [0, 2, 4, 7, 9]; // major pentatonic steps
 
   function start() { // must be called from a tap or key press
+    primeVoice();
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -237,12 +238,35 @@
   })();
 
     // A cheer in a bright cartoon voice, spoken by the phone itself. Quiet when sound is off.
+    // An iPhone only lets a page speak once it has spoken during a touch, so the first
+    // touch says nothing, silently (primeVoice), and the cheers after it are allowed.
+    var voiceReady = false, voice = null;
+    function pickVoice() {
+      try {
+        var all = window.speechSynthesis.getVoices() || [];
+        voice = all.filter(function (v) { return /^en/i.test(v.lang) && /Samantha|Karen|Daniel|Google US English/i.test(v.name); })[0] || all.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
+      } catch (e) { voice = null; }
+    }
+    function primeVoice() {
+      if (voiceReady || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+      voiceReady = true;
+      try {
+        pickVoice();
+        if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+        var u = new SpeechSynthesisUtterance(' '); u.volume = 0;
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* no voice on this device */ }
+    }
     function say(text) {
       try {
-        if (!soundOn || !window.speechSynthesis) return;
+        if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
         var u = new SpeechSynthesisUtterance(text);
-        u.pitch = 1.7; u.rate = 1.15; u.volume = 1; u.lang = 'en-US';
-        window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+        if (!voice) pickVoice();
+        if (voice) u.voice = voice;
+        u.pitch = 1.6; u.rate = 1.1; u.volume = 1; u.lang = voice ? voice.lang : 'en-US';
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
       } catch (e) { /* no voice on this device */ }
     }
     // A rising run of bright notes and a chord on top; bigger lines get a longer run.
@@ -254,7 +278,7 @@
     }
   window.FrogAudio = {
     start: start, sfx: sfx, music: music,
-    say: say, fanfare: fanfare,
+    say: say, fanfare: fanfare, primeVoice: primeVoice,
     setSound: function (on) { soundOn = on; if (sfxOut) sfxOut.gain.value = on ? 0.9 : 0; },
     hush: function (on) { if (sfxOut) sfxOut.gain.setTargetAtTime(!soundOn ? 0 : on ? 0.12 : 0.9, ac.currentTime, 0.02); }, // effects drop low while a waiting move hurries the last one along
     setMusic: function (on) { musicOn = on; if (musicOut) musicOut.gain.value = on ? MUSIC_VOL : 0; }
