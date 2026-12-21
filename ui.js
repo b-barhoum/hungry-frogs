@@ -1481,13 +1481,21 @@
   }
   function fitScreen() {
     var root = document.documentElement, vv = window.visualViewport;
-    root.style.setProperty('--vh', Math.round(vv ? vv.height : window.innerHeight) + 'px');
+    var tall = Math.round(vv ? vv.height : window.innerHeight);
     var probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top, 0px);visibility:hidden';
     document.body.appendChild(probe);
     var top = probe.offsetHeight; probe.remove();
     var home = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
-    if (home && !top && /iPhone|iPad|iPod/.test(navigator.userAgent)) { root.style.setProperty('--sat', '50px'); root.style.setProperty('--sab', '30px'); }
+    var apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    if (home && !top && apple) { root.style.setProperty('--sat', '50px'); root.style.setProperty('--sab', '30px'); }
+    // As a home screen app an iPhone reports a window one status bar shorter than the screen it
+    // really draws on, which left a bare strip at the bottom. The screen's own size is the truth there.
+    if (home && apple && window.screen) {
+      var upright = window.innerHeight >= window.innerWidth, full = upright ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      if (full > tall && full - tall < 140) tall = full;
+    }
+    root.style.setProperty('--vh', tall + 'px');
   }
   fitScreen();
   window.addEventListener('resize', function () { fitScreen(); if (!$('map').hidden) showMap(-1); else layout(); });
