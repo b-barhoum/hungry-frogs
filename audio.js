@@ -8,6 +8,7 @@
 
   function start() { // must be called from a tap or key press
     primeVoice();
+    if (ac) loadClips();
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -257,7 +258,33 @@
         window.speechSynthesis.speak(u);
       } catch (e) { /* no voice on this device */ }
     }
-    function say(text) {
+    // Recorded cheers: assets/voice-1.mp3 to voice-5.mp3, played like any other sound, so
+    // they work where the phone will not speak. clip(n) is true if that recording played.
+    var clips = {}, VOICE_VOL = 1.5;
+    function loadClips() {
+      if (!ac || clips.asked) return;
+      clips.asked = true;
+      [1, 2, 3, 4, 5].forEach(function (n) {
+        try {
+          fetch('assets/voice-' + n + '.mp3' + (window.FROG_VERSION ? '?v=' + window.FROG_VERSION : '')).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+            if (buf) ac.decodeAudioData(buf, function (d) { clips[n] = d; }, function () { /* this one stays silent */ });
+          }).catch(function () { /* this one stays silent */ });
+        } catch (e) { /* no fetch here */ }
+      });
+    }
+    function clip(n) {
+      if (!ac || !clips[n]) return false;
+      if (!soundOn) return true;
+      try {
+        if (clips.playing) { try { clips.playing.stop(); } catch (e) { /* already over */ } }
+        var src = ac.createBufferSource(), g = ac.createGain();
+        src.buffer = clips[n]; g.gain.value = VOICE_VOL; src.connect(g); g.connect(sfxOut || ac.destination);
+        src.start(); clips.playing = src;
+      } catch (e) { return false; }
+      return true;
+    }
+    function say(text, n) {
+      if (n && clip(n)) return;
       try {
         if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
         var u = new SpeechSynthesisUtterance(text);
@@ -278,7 +305,7 @@
     }
   window.FrogAudio = {
     start: start, sfx: sfx, music: music,
-    say: say, fanfare: fanfare, primeVoice: primeVoice,
+    say: say, fanfare: fanfare, primeVoice: primeVoice, loadClips: loadClips,
     setSound: function (on) { soundOn = on; if (sfxOut) sfxOut.gain.value = on ? 0.9 : 0; },
     hush: function (on) { if (sfxOut) sfxOut.gain.setTargetAtTime(!soundOn ? 0 : on ? 0.12 : 0.9, ac.currentTime, 0.02); }, // effects drop low while a waiting move hurries the last one along
     setMusic: function (on) { musicOn = on; if (musicOut) musicOut.gain.value = on ? MUSIC_VOL : 0; }

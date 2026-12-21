@@ -123,19 +123,19 @@
     wait(380).then(function () { return tw(f, { a: 0 }, 270, ease.lin); }).then(function () { V.floats.splice(V.floats.indexOf(f), 1); });
   }
   function shake(px) { if (!calmMotion) V.shake = Math.max(V.shake, px); }
-  function callout(text, level) {
+  function callout(text, level, voice) { // voice: which recorded cheer goes with it, 1 to 5
     var c = { text: text, s: 0.3, a: 1 }; V.callout = c;
     Snd.sfx.callout(level);
     if (level >= 2) { A.freeze = 70; shake(4 + level * 2); }
-    if (text) cheer(text, level);
+    if (text) cheer(text, level, voice);
     tw(c, { s: 1 + 0.12 * Math.max(0, level) }, 240, ease.back);
     wait(620 + 140 * Math.max(0, level)).then(function () { return tw(c, { a: 0, s: 1.25 }, 220, ease.lin); }).then(function () { if (V.callout === c) V.callout = null; });
   }
 
   // The big moment: a voice says it, a fanfare plays, the screen flashes and confetti falls.
-  function cheer(text, level) {
+  function cheer(text, level, voice) {
     var lv = Math.max(0, level);
-    Snd.say(text.replace('!', '')); Snd.fanfare(lv);
+    Snd.say(text.replace(/!/g, ''), voice || TRAIL_CALLS.indexOf(text)); Snd.fanfare(lv);
     if (calmMotion) return;
     V.flash = Math.min(0.5, 0.18 + 0.1 * lv); tw(V, { flash: 0 }, 260 + 60 * lv, ease.lin);
     A.freeze = Math.max(A.freeze, 60 + 30 * lv); shake(5 + 3 * lv);
@@ -352,11 +352,11 @@
     }
   }
   // The end of a trail of three or more: a callout, and bonus bugs fly to the jar.
-  var TRAIL_CALLS = ['', 'Splash!', 'Big Splash!', 'Tidal Wave!', 'Pond Blast!'];
+  var TRAIL_CALLS = ['', 'Yum!', 'Deeelicious!', 'Toadally Awesome!', 'Frog-tastic!'], PERFECT_CALL = 'Ribbit! Perfect!';
   function doBonus(e) {
     var o = V.frogs[e.f], col = COL[o.c], c = center(e.x, e.y);
     A.scale = 1; V.bigRun = false;
-    callout(e.perfect ? (e.level ? 'Perfect ' + TRAIL_CALLS[e.level] : 'Perfect line!') : TRAIL_CALLS[e.level], Math.max(e.perfect ? 1 : 0, e.level - 1));
+    callout(e.perfect ? PERFECT_CALL : TRAIL_CALLS[e.level], Math.max(e.perfect ? 1 : 0, e.level - 1), e.perfect ? 5 : e.level);
     if (e.level >= 2) {
       splashFx(c[0], c[1], 2 + 0.6 * e.level, 520);
       ring(c[0], c[1], col.main, 1.5 + 0.35 * e.level, 480); ring(c[0], c[1], '#ffffff', 1 + 0.3 * e.level, 380);
