@@ -22,27 +22,27 @@
       need: 60, moves: 12, clump: 0.14, marks: [], gold: [], pre: [], stars: [6, 8], tutor: true,
       tip: 'Put your finger on the glowing frog, drag across the four shapes of its colour, then let go.' },
     { name: 'Stepping Stones', w: 6, h: 7, rocks: [], frogs: [[0, 0, 6], [1, 5, 0], [2, 1, 2], [3, 4, 5]],
-      need: 130, moves: 8, clump: 0.14, marks: [], gold: [], pre: [], stars: [3, 5],
+      need: 100, moves: 8, clump: 0.14, marks: [], gold: [], pre: [], stars: [3, 5],
       tip: 'Draw across four or more shapes of a frog\u2019s colour, in any direction. A line of five or more ends with a splash.' },
     { name: 'Painted Shallows', w: 6, h: 7, rocks: [], frogs: [[0, 2, 3], [1, 3, 3], [2, 1, 1], [3, 4, 5]],
-      need: 165, moves: 9, clump: 0.14, marks: [[0.3, 'paint'], [0.65, 'paint']], gold: [], pre: [['paint', 4, 1]], stars: [4, 6],
+      need: 125, moves: 9, clump: 0.14, marks: [[0.3, 'paint'], [0.65, 'paint']], gold: [], pre: [['paint', 4, 1]], stars: [4, 6],
       tip: 'A petal counts as any colour. Draw your line through it to set it off.' },
     { name: 'Huddle Cove', w: 7, h: 7, rocks: [], frogs: [[0, 2, 5], [1, 5, 2], [2, 2, 2], [3, 4, 4]],
-      need: 220, moves: 10, clump: 0.14, marks: [[0.3, 'paint'], [0.6, 'moves']], gold: [], pre: [['moves', 3, 1]], stars: [4, 6],
+      need: 165, moves: 10, clump: 0.14, marks: [[0.3, 'paint'], [0.6, 'moves']], gold: [], pre: [['moves', 3, 1]], stars: [4, 6],
       tip: 'End your line beside another frog for a high five. Three together start a fight. All four make a Pond Smash.' },
     { name: 'Golden Hour', w: 7, h: 8, rocks: [], frogs: [[0, 1, 6], [1, 5, 1], [2, 3, 3], [3, 3, 5]],
-      need: 385, moves: 10, clump: 0.14, marks: [[0.2, 'star'], [0.5, 'paint'], [0.75, 'star']], gold: [0.08, 0.35, 0.6], pre: [['star', 4, 1]], stars: [4, 6],
+      need: 290, moves: 10, clump: 0.14, marks: [[0.2, 'star'], [0.5, 'paint'], [0.75, 'star']], gold: [0.08, 0.35, 0.6], pre: [['star', 4, 1]], stars: [4, 6],
       tip: 'Catch all three golden fireflies to finish with a Golden Feast. A firefly counts as any colour, so any frog can catch it.' },
     { name: 'Dragonfly Bend', w: 7, h: 8, rocks: [], frogs: [[0, 1, 1], [1, 5, 6], [2, 5, 1], [3, 1, 6]],
-      need: 430, moves: 11, clump: 0.14, marks: [[0.25, 'fly'], [0.5, 'bounce'], [0.75, 'moves']], gold: [0.08, 0.35, 0.6], pre: [['bounce', 1, 4], ['bounce', 5, 3]], stars: [5, 7], tip: 'A bounce petal carries your line to the other petal, so one line can cross the pond.' },
+      need: 320, moves: 11, clump: 0.14, marks: [[0.25, 'fly'], [0.5, 'paint'], [0.75, 'moves']], gold: [0.08, 0.35, 0.6], pre: [['fly', 2, 4]], stars: [5, 7], tip: '' },
     { name: 'Mossy Gate', w: 7, h: 8, rocks: [[3, 3], [3, 4]], frogs: [[0, 1, 6], [1, 5, 1], [2, 5, 5], [3, 1, 2]],
-      need: 420, moves: 12, clump: 0.14, marks: [[0.18, 'paint'], [0.4, 'bounce'], [0.62, 'fly'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: 'Stones block a line. Look for the route around them.' },
+      need: 315, moves: 12, clump: 0.14, marks: [[0.18, 'paint'], [0.4, 'star'], [0.62, 'fly'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: 'Stones block a line. Look for the route around them.' },
     { name: 'Heron Shadow', w: 7, h: 9, rocks: [[3, 4], [0, 4], [6, 4]], frogs: [[0, 2, 2], [1, 4, 2], [2, 2, 6], [3, 4, 6]],
-      need: 435, moves: 12, clump: 0.14, marks: [[0.18, 'star'], [0.4, 'bounce'], [0.62, 'paint'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' },
+      need: 325, moves: 12, clump: 0.14, marks: [[0.18, 'star'], [0.4, 'star'], [0.62, 'paint'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' },
     { name: 'Lantern Reach', w: 7, h: 9, rocks: [[2, 2], [4, 2], [2, 6], [4, 6]], frogs: [[0, 3, 7], [1, 3, 1], [2, 1, 4], [3, 5, 4]],
-      need: 455, moves: 13, clump: 0.14, marks: [[0.18, 'bounce'], [0.4, 'paint'], [0.62, 'star'], [0.82, 'bounce']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 8], tip: '' },
+      need: 340, moves: 13, clump: 0.14, marks: [[0.18, 'fly'], [0.4, 'paint'], [0.62, 'star'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 8], tip: '' },
     { name: 'Moonlit Deep', w: 7, h: 9, rocks: [[3, 4], [1, 2], [5, 6], [2, 6], [4, 2]], frogs: [[0, 1, 4], [1, 5, 4], [2, 3, 1], [3, 3, 7]],
-      need: 495, moves: 14, clump: 0.14, marks: [[0.16, 'bounce'], [0.36, 'star'], [0.58, 'moves'], [0.8, 'bounce']], gold: [0.08, 0.36, 0.62], pre: [], stars: [6, 9], tip: '' }
+      need: 370, moves: 14, clump: 0.14, marks: [[0.16, 'paint'], [0.36, 'star'], [0.58, 'moves'], [0.8, 'fly']], gold: [0.08, 0.36, 0.62], pre: [], stars: [6, 9], tip: '' }
   ];
   // Ponds 11 to 50 follow a recipe: the same seven-wide pond, with more stones and
   // a changing mix of pickups the further up the river you go. JARS holds each one's
@@ -51,9 +51,9 @@
     'Bramble Creek', 'Firefly Glade', 'Mudskipper Flat', 'Clover Bend', 'Driftwood Bay', 'Newt Nook', 'Rushing Weir', 'Lotus Court', 'Kingfisher Perch', 'Beaver Dam',
     'Thistle Brook', 'Glow Worm Cave', 'Slippery Steps', 'Midge Meadow', 'Old Mill Pond', 'Tadpole Deep', 'Echo Falls', 'Moss Garden', 'Starlit Shoal', 'Bulrush Maze',
     'Amber Shallows', 'Whisper Reeds', 'Crane Landing', 'Stonefly Rapids', 'Hidden Spring', 'Twilight Fen', 'Raincatcher Pool', 'Thunder Weir', 'Silver Source', 'Frog King\u2019s Pond'];
-  var JARS = [510, 545, 545, 585, 415, 545, 565, 600, 550, 625, 600, 585, 575, 550, 535, 630, 500, 575, 565, 660, 595, 510, 610, 730, 625, 680, 585, 680, 385, 600, 665, 675, 375, 515, 645, 660, 375, 565, 495, 740];
+  var JARS = [380, 410, 410, 440, 310, 410, 425, 450, 410, 470, 450, 440, 430, 410, 400, 470, 375, 430, 425, 495, 445, 380, 460, 550, 470, 510, 440, 510, 290, 450, 500, 505, 280, 385, 485, 495, 280, 425, 370, 555];
   (function () {
-    var kinds = ['paint', 'star', 'fly', 'bounce', 'moves'];
+    var kinds = ['paint', 'star', 'fly', 'moves'];
     var spots = [[[1, 1], [5, 6], [5, 1], [1, 6]], [[3, 1], [3, 6], [1, 4], [5, 3]], [[2, 2], [4, 5], [4, 2], [2, 5]], [[0, 3], [6, 4], [3, 0], [3, 7]]];
     for (var n = 10; n < 50; n++) {
       var k = n - 10, seed = 9001 + n * 7919, w = 7, h = k % 2 ? 9 : 8;
@@ -387,7 +387,7 @@
 
   // Longer lines pay a bonus: [pads in the line, bonus bugs for the jar]. A line of
   // eight or more also leaves a bomb beetle behind, and ten or more a rainbow bug.
-  var BITES = [[5, 4], [7, 10], [10, 18], [13, 30]];
+  var BITES = [[5, 6], [7, 14], [10, 26], [13, 45]];
   var CHARGE = 22; // bugs a frog eats along its trails to fill its power
   var CHAIN = [0, 0, 3, 6, 9, 12]; // bonus bugs for the second, third... trail set off by one move
   var FLAME = { min: 12, need: 3, moves: 3 }; // frenzy meter: bugs a move must eat for a flame, flames for a Frenzy, moves it lasts

@@ -236,7 +236,7 @@
   }
   function squash(o) { o.sx = 1.2; o.sy = 0.82; tw(o, { sx: 1, sy: 1 }, 240, ease.back); }
 
-  var ORB = 420; // a bug's flight to the jar, in milliseconds
+  var ORB = 300; // a bug's flight to the jar, in milliseconds
 
   // ---------- frog movement ----------
   // soft: no squash on landing, for a hop that runs straight into the next one
@@ -376,7 +376,8 @@
     var to = jarTip();
     floatText(c[0], c[1] - V.cell * 0.6, '+' + e.bonus + ' bonus', '#ffc93c', V.cell * 0.36);
     addScore(e.bonusPts);
-    var gap = Math.min(55, 600 / e.bonus); // a big bonus still lands within about a second
+    var gap = Math.min(28, 280 / e.bonus); // the whole bonus lands within about a third of a second
+    floatText(to[0] - V.cell * 0.9, to[1] + V.cell * 0.5, '+' + e.bonus, '#ffc93c', V.cell * 0.5);
     for (var n = 0; n < e.bonus; n++) (function (n) {
       var orb = { x: c[0], y: c[1], col: '#ffc93c', r: V.cell * 0.12, t: 0 };
       var mx = (c[0] + to[0]) / 2 + (Math.random() - 0.5) * V.cell * 2.2, my = Math.min(c[1], to[1]) - V.cell * 0.5;
@@ -386,7 +387,7 @@
           var k = orb.t, u = 1 - k;
           orb.x = u * u * c[0] + 2 * u * k * mx + k * k * to[0]; orb.y = u * u * c[1] + 2 * u * k * my + k * k * to[1];
         });
-      }).then(function () { V.orbs.splice(V.orbs.indexOf(orb), 1); Snd.sfx.tick(n); if (n === e.bonus - 1) setJar(e.jar); });
+      }).then(function () { V.orbs.splice(V.orbs.indexOf(orb), 1); Snd.sfx.tick(n); setJar(e.jar - (e.bonus - 1 - n)); }); // the bar climbs with every drop
     })(n);
   }
   function doPaint(e) {
