@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" id="sheet" href="style.css">
 </head>
 <body>
 <div id="app">
@@ -82,10 +82,25 @@
   </section>
 
 </div>
-<script src="assets.js"></script>
-<script src="core.js"></script>
-<script src="audio.js"></script>
-<script src="draw.js"></script>
-<script src="ui.js"></script>
+<script>
+// Load the game's files under the newest version stamp, so a phone that kept old copies still gets every update.
+(function () {
+  var files = ['assets.js', 'core.js', 'audio.js', 'draw.js', 'ui.js'];
+  function go(v) {
+    window.FROG_VERSION = v;
+    document.getElementById('sheet').href = 'style.css?v=' + v;
+    (function next(i) {
+      if (i >= files.length) return;
+      var el = document.createElement('script'); el.src = files[i] + '?v=' + v;
+      el.onload = function () { next(i + 1); }; document.body.appendChild(el);
+    })(0);
+  }
+  var fallback = '13b';
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });
+  } catch (e) { go(fallback); }
+})();
+</script>
 </body>
 </html>

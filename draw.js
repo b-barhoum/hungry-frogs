@@ -21,7 +21,7 @@
     var path = src(entry);
     if (!path) return null;
     var im = cache[path];
-    if (!im) { im = cache[path] = new Image(); im.src = path; }
+    if (!im) { im = cache[path] = new Image(); im.src = path + (window.FROG_VERSION ? '?v=' + window.FROG_VERSION : ''); }
     return im.complete && im.naturalWidth ? im : null;
   }
   // Start loading every picture straight away, so none pops in halfway through a pond.
