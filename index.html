@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
-<meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across shapes of its own colour, pad to pad in any direction, corner to corner too. A line needs four or more; drag back over it to undo a step. Let go and the frog hops along the line you drew, eats every shape on it and stays on the last pad, and each one fills a jar at the top. A count beside your finger shows how long the line is and turns gold at four. The longer the line, the bigger the ending: seven makes a splash that clears the pads around the frog, ten a bigger one and leaves a bomb beetle, thirteen a wave along its row and column and a rainbow bug, seventeen a blast across the pond. Frogs fall to the bottom with the shapes when pads below them clear. The first pond is a hands-on tutorial where a finger traces two lines for you to copy. Special bugs, petals and golden fireflies are wild: a line of any colour can pass through them, and a special one goes off as the frog reaches it. New shapes tumble down into the gaps. Fill the jar before the moves run out; ponds are short, 8 to 14 moves. You can start the next line at any time, without waiting for the last move to finish. Each frog charges a power as it eats (the Chef, the Rockstar, the King and the Explorer), and it goes off by itself when its ring is full. End a line beside another frog for a high five, which fills a quarter of each power ring; three together start a frog fight, and all four make a Pond Smash. A frenzy meter lights a flame for every big move, and four in a row start a Frenzy where everything counts double. Three golden fireflies unlock a night-time Golden Feast finish, and a river map you can drag around links ten ponds. Hint shows the best line with one arrow and a glow. The shapes are plain flat tokens (a green leaf, a yellow star, a red circle, a blue drop), and the music is chill house. A casual moves-based line-drawing collect game with sounds and music.">
+<meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across four or more shapes of its colour, in any direction; the frog hops the line and eats it, filling a jar within a set number of moves. Long lines end in splashes and leave special bugs. Version 15 adds five pond types across 50 ponds: muddy pads to wash, frozen shapes to crack, baby frogs to drop to the bottom, lotus buds to open, and three-move puzzle ponds with no new shapes. A label names each pickup and says what it does when collected. Frogs have powers, high fives, fights, a Pond Smash and a Frenzy meter. Original prototype, no gambling.">
 <link rel="icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,12 +52,14 @@
       </div>
       <div class="hud-row">
         <div id="moves" class="pill"><b id="movesNum">12</b><span>moves</span></div>
+        <div id="goal" class="pill" hidden><img id="goalIcon" alt="" draggable="false"><b id="goalNum"></b><span id="goalWord"></span></div>
         <div id="flames" aria-label="Frenzy meter"><i></i><i></i><i></i><i></i><span id="flamesText"></span></div>
         <span hidden><b id="jarNow">0</b><i id="jarNeed">45</i></span>
       </div>
     </header>
 
     <div id="tip" hidden></div>
+    <div id="toast" role="status" hidden></div>
     <div id="mult" hidden></div>
 
     <footer id="bar"></footer>
@@ -99,7 +101,7 @@
       el.onload = function () { next(i + 1); }; document.body.appendChild(el);
     })(0);
   }
-  var fallback = '14h';
+  var fallback = '15';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

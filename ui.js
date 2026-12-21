@@ -191,6 +191,50 @@
       var c = document.createElement('img'); c.className = 'slot'; c.alt = ''; c.src = D.crownIcon(30); crowns.appendChild(c);
     }
     var tip = $('tip'); tip.textContent = L.tip; tip.hidden = !L.tip;
+    var goal = $('goal'); goal.hidden = !(S.goal || L.puzzle); goal.className = 'pill' + (L.puzzle ? ' puzzle' : '');
+    $('goalIcon').hidden = !S.goal;
+    if (S.goal) { $('goalIcon').src = D.goalIcon(S.goal, 48); setGoal(S.left, true); }
+    else if (L.puzzle) { $('goalNum').textContent = 'Puzzle'; $('goalWord').textContent = 'no new shapes'; }
+    $('toast').hidden = true;
+  }
+  var GOAL_WORDS = { mud: ['muddy pad left', 'muddy pads left', 'All clean!'], rescue: ['baby to save', 'babies to save', 'All safe!'], lotus: ['bud to open', 'buds to open', 'All open!'] };
+  function setGoal(left, quiet) {
+    var g = $('goal'), w = GOAL_WORDS[S.goal];
+    if (!w || (V.goalLeft !== undefined && left >= V.goalLeft && !quiet)) return;
+    V.goalLeft = left;
+    $('goalNum').textContent = left ? left : '\u2713';
+    $('goalWord').textContent = left ? w[left === 1 ? 0 : 1] : w[2];
+    g.classList.toggle('done', !left);
+    if (!quiet) { g.classList.remove('tick'); void g.offsetWidth; g.classList.add('tick'); if (!left) Snd.sfx.crown(3); }
+  }
+  // A label that says, in words, what the thing just picked up does.
+  var PICKUPS = {
+    paint: ['Paint petal', 'The shapes around it turn this frog\u2019s colour.'],
+    star: ['Star', 'Everything counts double for this move.'],
+    fly: ['Dragonfly', 'Clears its whole row and column.'],
+    bomb: ['Bomb beetle', 'Blasts every shape around it.'],
+    rainbow: ['Rainbow bug', 'Catches every shape of this frog\u2019s colour.'],
+    moves: ['Dewdrop', 'Two more moves.']
+  };
+  var toastTimer = 0;
+  function toast(icon, name, text, ms) {
+    var el = $('toast'); el.textContent = '';
+    if (icon) { var im = document.createElement('img'); im.alt = ''; im.src = icon; el.appendChild(im); }
+    var d = document.createElement('div'), b = document.createElement('b');
+    b.textContent = name; d.appendChild(b); d.appendChild(document.createTextNode(text)); el.appendChild(d);
+    el.hidden = true; void el.offsetWidth; el.hidden = false; $('tip').hidden = true;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, ms || 2400);
+  }
+  function pickupToast(k, dropped) {
+    var p = PICKUPS[k];
+    if (p) toast(D.itemIcon(k, 64), dropped ? p[0] + ' arrived' : p[0] + '!', dropped ? 'Draw a line through it. ' + p[1] : p[1], dropped ? 3000 : 2400);
+  }
+  // A muddy pad is washed clean.
+  function washFx(x, y, left) {
+    var pad = V.pads[idx(x, y)], c = center(x, y);
+    tw(pad, { mud: 0 }, 260, ease.out);
+    ring(c[0], c[1], '#bfeff5', 0.9, 380); burst(c[0], c[1], '#bfeff5', 9, 0.9); burst(c[0], c[1], '#8a5c34', 5, 0.7);
+    setGoal(left);
   }
 
   // ---------- starting a level ----------
@@ -207,11 +251,14 @@
     buildHud(); setFlames(0, false); layout();
     for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
       var g = Core.at(S, x, y), delay = (x + y) * 28;
-      var p = { rot: ((x * 7 + y * 13) % 10) * 0.63, bloom: 0, s: 0, rock: g.t === 'rock' };
+      var p = { rot: ((x * 7 + y * 13) % 10) * 0.63, bloom: 0, s: 0, rock: g.t === 'rock', mud: S.mud && S.mud[idx(x, y)] ? 1 : 0 };
       V.pads.push(p);
       popIn(p, delay, 260);
       if (g.t === 'bug') V.cells[idx(x, y)] = arrive({ kind: 'bug', c: g.c, gold: g.gold, x: x, y: y, ph: Math.random() * 6 }, 200 + delay);
       else if (g.t === 'item') V.cells[idx(x, y)] = arrive({ kind: 'item', k: g.k, x: x, y: y }, 260 + delay);
+      else if (g.t === 'ice') V.cells[idx(x, y)] = arrive({ kind: 'bug', c: g.c, gold: false, ice: g.n, x: x, y: y, ph: Math.random() * 6 }, 200 + delay);
+      else if (g.t === 'baby') V.cells[idx(x, y)] = arrive({ kind: 'baby', x: x, y: y, ph: Math.random() * 6 }, 260 + delay);
+      else if (g.t === 'bud') V.cells[idx(x, y)] = arrive({ kind: 'bud', open: 0, x: x, y: y }, 260 + delay);
     }
     S.frogs.forEach(function (f) {
       var o = { id: f.id, c: f.c, x: f.x, y: f.y, z: 1.6, sx: 1, sy: 1, ox: 0, look: [0, 0.4], blink: 0, mouth: 0, power: 0, pose: null, nextBlink: 1 + Math.random() * 3, a: 0, charge: 0, full: false };
@@ -257,6 +304,7 @@
   function eatFx(b, o, mode) {
     var i = idx(b.x, b.y), sp = V.cells[i], pad = V.pads[i];
     if (sp && sp.kind === 'bug') V.cells[i] = null;
+    if (b.mud) washFx(b.x, b.y, b.left);
     var c = center(b.x, b.y), col = COL[b.c];
     burst(c[0], c[1], col.main, 7);
     ring(c[0], c[1], col.light, 0.6, 300);
@@ -286,6 +334,7 @@
     var r = rectIn(slot), fly = { x: c[0], y: c[1], crown: true, r: V.cell * 0.22, t: 0 }, sx = c[0], sy = c[1];
     V.orbs.push(fly);
     burst(c[0], c[1], '#ffc93c', 14, 1.3);
+    if (n < 3) toast(D.crownIcon(64), 'Golden firefly ' + n + ' of 3', 'Catch all three and the pond ends with a Golden Feast, worth triple points.');
     tw(fly, { t: 1 }, 520, ease.io, function () {
       fly.x = sx + (r.x + r.w / 2 - sx) * fly.t; fly.y = sy + (r.y + r.h / 2 - sy) * fly.t - Math.sin(Math.PI * fly.t) * V.cell;
     }).then(function () {
@@ -319,7 +368,11 @@
       var c = center(o.x, o.y), pad = V.pads[idx(e.to[0], e.to[1])];
       pad.s = 0.88; tw(pad, { s: 1 }, 260, ease.back); // the pad dips under the frog
       if (e.bug) eatFx(e.bug, o);
-      if (e.item) { takeItem(e.to, c); speak(1); }
+      if (e.item) {
+        takeItem(e.to, c); speak(1); pickupToast(e.item);
+        floatText(c[0], c[1] - V.cell * 0.75, PICKUPS[e.item] ? PICKUPS[e.item][0] : '', '#ffe27a', V.cell * 0.34);
+        if (e.mud) washFx(e.to[0], e.to[1], e.left);
+      }
       if (last || e.first) {
         Snd.sfx.land(); ring(c[0], c[1], '#bfeff5', 0.85);
         splashFx(c[0], c[1] + V.cell * 0.12, 1.3, 300);
@@ -327,6 +380,7 @@
       }
       if (last) { A.scale = 1; o.look = [0, 0.4]; }
       setCharge(o, e.charge);
+      if (e.item && !A.rush) return wait(260); // a beat to read the label before the pickup goes off
     }));
     return Promise.all(jobs);
   }
@@ -565,7 +619,7 @@
     var landed = tw(sp, { t: 1, s: 1 }, e.from ? 220 : 470, ease.io, function () {
       sp.x = sx + (e.x - sx) * sp.t; sp.y = sy + (e.y - sy) * sp.t - Math.sin(Math.PI * sp.t) * 0.8;
       if (Math.random() < 0.6) { var p = center(sp.x, sp.y); V.parts.push({ x: p[0], y: p[1], vx: 0, vy: 0, life: 0.35, age: 0, col: '#fff4d6', r: V.cell * 0.05 }); }
-    }).then(function () { sp.x = e.x; sp.y = e.y; ring(to[0], to[1], '#ffffff', 1.2, 450); burst(to[0], to[1], '#fff4d6', 8); });
+    }).then(function () { sp.x = e.x; sp.y = e.y; ring(to[0], to[1], '#ffffff', 1.2, 450); burst(to[0], to[1], '#fff4d6', 8); pickupToast(e.k, true); });
     return landed; // on its pad before the pond tumbles, because it may slide down with the rest
   }
 
@@ -751,6 +805,49 @@
     });
   }
 
+  // Ice cracks: a layer comes off, and the last one frees the shape inside.
+  function doIce(e) {
+    e.cells.forEach(function (q, n) {
+      var sp = V.cells[idx(q.x, q.y)], c = center(q.x, q.y);
+      wait(n * 40).then(function () {
+        if (sp) { sp.ice = q.n; sp.s = 1.18; tw(sp, { s: 1 }, 200, ease.back); }
+        burst(c[0], c[1], '#e9f9ff', 10, 1.1); ring(c[0], c[1], '#e9f9ff', 0.8, 300);
+        if (q.n <= 0) floatText(c[0], c[1] - V.cell * 0.3, 'Free!', '#e9f9ff', V.cell * 0.28);
+        Snd.sfx.tick(8 + n);
+      });
+    });
+    return wait(160 + e.cells.length * 40);
+  }
+  // Lotus buds open.
+  function doBloom(e) {
+    e.cells.forEach(function (q, n) {
+      var sp = V.cells[idx(q.x, q.y)], c = center(q.x, q.y);
+      wait(n * 120).then(function () {
+        if (sp) tw(sp, { open: 1 }, 380, ease.out);
+        ring(c[0], c[1], '#ff9cc7', 1.3, 480); burst(c[0], c[1], '#ffd9ec', 12, 1.1);
+        floatText(c[0], c[1] - V.cell * 0.45, 'Bloom!', '#ffd9ec', V.cell * 0.34);
+        Snd.sfx.bloom(n * 2); setGoal(q.left);
+      });
+    });
+    return wait(300 + e.cells.length * 120);
+  }
+  // Baby frogs that reached the bottom hop away to safety.
+  function doSaved(e) {
+    e.cells.forEach(function (q, n) {
+      var i = idx(q.x, q.y), sp = V.cells[i], c = center(q.x, q.y);
+      V.cells[i] = null;
+      if (!sp) return;
+      V.ghosts.push(sp);
+      wait(n * 140).then(function () {
+        ring(c[0], c[1], '#9be36b', 1.2, 450); burst(c[0], c[1], '#bfeff5', 10, 1);
+        floatText(c[0], c[1] - V.cell * 0.5, 'Saved!', '#c8ff9a', V.cell * 0.38);
+        Snd.sfx.croak(0); setGoal(q.left);
+        return tw(sp, { y: q.y - 0.7, s: 1.25 }, 160, ease.out);
+      }).then(function () { return tw(sp, { y: q.y + 1.6, a: 0, s: 0.8 }, 300, ease.inn); })
+        .then(function () { V.ghosts.splice(V.ghosts.indexOf(sp), 1); });
+    });
+    return wait(420 + e.cells.length * 140);
+  }
   function playEvents(ev) {
     var chainPlay = Promise.resolve();
     ev.forEach(function (e, n) {
@@ -777,6 +874,9 @@
           case 'flame': return doFlame(e);
           case 'frenzy': return doFrenzy(e);
           case 'smash': return doSmash(e);
+          case 'ice': return doIce(e);
+          case 'bloom': return doBloom(e);
+          case 'saved': return doSaved(e);
           default: return null;
         }
       });
@@ -940,6 +1040,7 @@
     if (!text && V.flames > 0 && once('flame')) text = 'Eat ' + Core.FLAME.min + ' or more bugs in a move to light a flame. ' + Core.FLAME.need + ' in a row start a Frenzy, where every bug counts double.';
     if (!text && V.frogs.some(function (o) { return o.charge >= 0.4; }) && once('ring')) text = 'The ring around a frog fills as it eats. When it is full, that frog\u2019s power goes off by itself.';
     tip.textContent = text; tip.hidden = !text;
+    if (text) $('toast').hidden = true;
   }
 
   // ---------- finishing ----------
@@ -955,7 +1056,7 @@
     var F = Core.feast(S), spare = F.spare;
     Snd.music.setDuck(0.4);
     Snd.say('Ribbit Perfect', 5); // the frog's cheer for a pond won
-    return card('Jar full!', PERFECT_CALL, 1100).then(function () {
+    return card(L.puzzle ? 'Puzzle solved!' : { mud: 'Sparkling clean!', rescue: 'All babies safe!', lotus: 'In full bloom!' }[S.goal] || 'Jar full!', PERFECT_CALL, 1100).then(function () {
       if (!F.golden) return card('Pond party!', 'The frogs clear the pond', 800);
       tw(V, { night: 1 }, 700, ease.io);
       for (var i = 0; i < 26; i++) V.fireflies.push({ x: Math.random(), y: Math.random(), ph: Math.random() * 6, sp: 0.02 + Math.random() * 0.03 });
@@ -1030,10 +1131,11 @@
 
   function showResult(won, F) {
     var last = levelIndex === Core.LEVELS.length - 1;
-    $('resTitle').textContent = won ? (last ? 'River complete' : 'Pond clear') : 'Out of moves';
+    $('resTitle').textContent = won ? (last ? 'River complete' : 'Pond clear') : (S.moves > 0 ? 'No lines left' : 'Out of moves');
     $('resLine').textContent = won
       ? V.score + ' points, ' + F.spare + (F.spare === 1 ? ' move' : ' moves') + ' left'
-      : 'The jar reached ' + Math.min(S.jar, S.need) + ' of ' + S.need + ' bugs.';
+      : S.left && S.jar >= S.need ? 'The jar was full, but ' + S.left + ' ' + GOAL_WORDS[S.goal][S.left === 1 ? 0 : 1].replace(' left', '') + ' remained.'
+        : 'The jar reached ' + Math.min(S.jar, S.need) + ' of ' + S.need + '.' + (S.left ? ' ' + S.left + ' ' + GOAL_WORDS[S.goal][S.left === 1 ? 0 : 1] + '.' : '');
     $('resGold').hidden = !(won && F.golden);
     var stars = $('resStars'); stars.textContent = ''; stars.hidden = !won;
     if (won) {
@@ -1113,6 +1215,7 @@
       var p = V.pads[idx(x, y)]; if (p.s <= 0) continue;
       c = center(x, y);
       if (p.rock) D.rock(ctx, c[0], c[1], s * p.s); else D.pad(ctx, c[0], c[1], s * p.s, p.rot, p.bloom);
+      if (p.mud > 0) D.mud(ctx, c[0], c[1], s * p.s, p.mud);
     }
     if (V.night > 0) { ctx.fillStyle = 'rgba(12, 14, 60, ' + (0.3 * V.night) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
 
@@ -1158,16 +1261,21 @@
     });
     ctx.globalAlpha = 1;
 
+    function piece(q, px, py) {
+      if (q.kind === 'bug') { D.bug(ctx, q.c, q.gold, px, py, s, t, q.ph); if (q.ice > 0) D.ice(ctx, px, py, s, q.ice); }
+      else if (q.kind === 'baby') D.baby(ctx, px, py, s, t, q.ph);
+      else if (q.kind === 'bud') D.bud(ctx, px, py, s, q.open, t);
+      else D.item(ctx, q.k, px, py, s, t);
+    }
     function drawSprite(q) {
       if (!q || q.a <= 0) return;
       var pc = center(q.x, q.y); ctx.globalAlpha = Math.min(1, q.a);
       var fx = q.flip > 0 && q.flip < 1 ? Math.abs(1 - 2 * q.flip) : 1;
       if (fx !== 1 || q.s !== 1) {
         ctx.save(); ctx.translate(pc[0], pc[1]); ctx.scale(Math.max(0.02, fx * q.s), q.s);
-        if (q.kind === 'bug') D.bug(ctx, q.c, q.gold, 0, 0, s, t, q.ph); else D.item(ctx, q.k, 0, 0, s, t);
+        piece(q, 0, 0);
         ctx.restore();
-      } else if (q.kind === 'bug') D.bug(ctx, q.c, q.gold, pc[0], pc[1], s, t, q.ph);
-      else D.item(ctx, q.k, pc[0], pc[1], s, t);
+      } else piece(q, pc[0], pc[1]);
       ctx.globalAlpha = 1;
     }
     for (i = 0; i < V.cells.length; i++) drawSprite(V.cells[i]);

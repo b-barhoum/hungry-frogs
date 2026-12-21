@@ -199,3 +199,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   #marker img, #jar.full #jarFill { animation: none; }
 }
+
+/* the pond's own job (mud, baby frogs, lotus buds) and the pickup label */
+#goal { border: 2px solid rgba(255, 255, 255, 0.35); align-items: center; }
+#goal[hidden], #toast[hidden] { display: none; }
+#goal img { width: 24px; height: 24px; align-self: center; }
+#goal.tick { animation: pop 0.25s ease-out; }
+#goal.done { border-color: #9be36b; background: rgba(120, 210, 90, 0.35); }
+#goal.puzzle b { font-size: 15px; }
+#toast { position: absolute; left: 14px; right: 14px; bottom: calc(20px + var(--sab)); z-index: 3; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--cream); color: var(--ink); border-radius: 18px; padding: 8px 14px; font-size: 15px; line-height: 1.25; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2); border: 3px solid #ffc93c; pointer-events: none; animation: toastIn 0.25s ease-out; }
+#toast img { width: 44px; height: 44px; flex: none; }
+#toast b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+@keyframes toastIn { from { transform: translateY(14px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #toast { animation: none; } }

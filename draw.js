@@ -434,7 +434,78 @@
     if (im) stamp(ctx, im, cx, cy, r * 3); else crown(ctx, cx, cy, r);
   }
 
+  // ---- pieces of the special ponds
+  function mud(ctx, cx, cy, s, a) { // a muddy pad
+    ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha *= Math.max(0, Math.min(1, a));
+    ctx.fillStyle = '#5b3a1e'; oval(ctx, 0, s * 0.02, s * 0.43, s * 0.39, 0.3); ctx.fill();
+    ctx.fillStyle = '#7a5230'; oval(ctx, -s * 0.03, -s * 0.02, s * 0.36, s * 0.31, 0.3); ctx.fill();
+    ctx.fillStyle = '#5b3a1e'; disc(ctx, s * 0.3, s * 0.27, s * 0.09); ctx.fill(); disc(ctx, -s * 0.33, s * 0.22, s * 0.07); ctx.fill(); disc(ctx, s * 0.25, -s * 0.3, s * 0.06); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 235, 200, 0.22)'; oval(ctx, -s * 0.14, -s * 0.15, s * 0.13, s * 0.06, -0.5); ctx.fill();
+    ctx.restore();
+  }
+  function box(ctx, r, k) { // a square with round corners
+    ctx.beginPath(); ctx.moveTo(-r + k, -r); ctx.lineTo(r - k, -r); ctx.quadraticCurveTo(r, -r, r, -r + k); ctx.lineTo(r, r - k);
+    ctx.quadraticCurveTo(r, r, r - k, r); ctx.lineTo(-r + k, r); ctx.quadraticCurveTo(-r, r, -r, r - k); ctx.lineTo(-r, -r + k); ctx.quadraticCurveTo(-r, -r, -r + k, -r); ctx.closePath();
+  }
+  function ice(ctx, cx, cy, s, n) { // a block of ice over a shape; n: layers left
+    var r = s * 0.42;
+    ctx.save(); ctx.translate(cx, cy);
+    box(ctx, r, r * 0.3);
+    ctx.fillStyle = n >= 2 ? 'rgba(170, 222, 250, 0.86)' : 'rgba(196, 236, 255, 0.55)'; ctx.fill();
+    ctx.strokeStyle = '#f2fbff'; ctx.lineWidth = Math.max(2, s * (n >= 2 ? 0.07 : 0.045)); ctx.stroke();
+    if (n >= 2) { box(ctx, r * 0.72, r * 0.2); ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)'; ctx.lineWidth = Math.max(1.5, s * 0.03); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = Math.max(1.5, s * 0.035); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-r * 0.62, -r * 0.2); ctx.lineTo(-r * 0.2, -r * 0.62); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r * 0.5, r * 0.1); ctx.lineTo(-r * 0.32, -r * 0.08); ctx.stroke();
+    ctx.restore();
+  }
+  function baby(ctx, cx, cy, s, t, ph) { // a baby frog waiting to be rescued
+    var r = s * 0.32, bob = Math.sin(t * 3 + (ph || 0)) * s * 0.02;
+    ctx.save(); ctx.translate(cx, cy + bob);
+    ctx.fillStyle = 'rgba(4, 28, 34, 0.25)'; oval(ctx, 0, r * 1.05 - bob, r * 0.95, r * 0.3); ctx.fill();
+    ctx.fillStyle = '#3f9d3a'; oval(ctx, 0, r * 0.2, r * 1.08, r * 0.92); ctx.fill();
+    ctx.fillStyle = '#8be05f'; oval(ctx, 0, r * 0.12, r, r * 0.84); ctx.fill();
+    ctx.fillStyle = '#d9f7a8'; oval(ctx, 0, r * 0.45, r * 0.6, r * 0.38); ctx.fill();
+    [-1, 1].forEach(function (d) {
+      ctx.fillStyle = '#3f9d3a'; disc(ctx, d * r * 0.5, -r * 0.6, r * 0.42); ctx.fill();
+      ctx.fillStyle = '#ffffff'; disc(ctx, d * r * 0.5, -r * 0.62, r * 0.33); ctx.fill();
+      ctx.fillStyle = '#1d2b36'; disc(ctx, d * r * 0.5, -r * 0.58, r * 0.17); ctx.fill();
+      ctx.fillStyle = '#ffffff'; disc(ctx, d * r * 0.5 + r * 0.06, -r * 0.66, r * 0.06); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 120, 150, 0.55)'; disc(ctx, d * r * 0.68, r * 0.12, r * 0.14); ctx.fill();
+    });
+    ctx.strokeStyle = '#1d5b2a'; ctx.lineWidth = Math.max(1.5, s * 0.03); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, r * 0.05, r * 0.3, 0.25, Math.PI - 0.25); ctx.stroke();
+    ctx.restore();
+  }
+  function bud(ctx, cx, cy, s, open, t) { // a lotus bud; open: 0 closed to 1 in bloom
+    var r = s * 0.4, lotus = pic(ASSETS.lotus);
+    ctx.save(); ctx.translate(cx, cy);
+    if (open >= 1 && lotus) { stamp(ctx, lotus, 0, 0, s * 0.98); ctx.restore(); return; }
+    var k = Math.max(0, Math.min(1, open)), pulse = k ? 1 : 1 + 0.04 * Math.sin(t * 3 + cx);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = 'rgba(255, 190, 220, 0.35)'; disc(ctx, 0, 0, r * 1.05); ctx.fill();
+    for (var p = 0; p < 8; p++) { // petals swing out as it opens
+      ctx.save(); ctx.rotate(p * TAU / 8 * k + (1 - k) * (p - 3.5) * 0.09);
+      ctx.fillStyle = p % 2 ? '#ffd9ec' : '#ff8fc0';
+      oval(ctx, 0, -r * (0.25 + 0.4 * k), r * (0.3 + 0.08 * k), r * (0.72 - 0.1 * k)); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#ff6fa8'; oval(ctx, 0, -r * 0.2 * (1 - k), r * 0.3 * (1 - k), r * 0.72 * (1 - k)); ctx.fill();
+    if (k > 0.3) { ctx.fillStyle = '#ffd23f'; disc(ctx, 0, 0, r * 0.26 * k); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'; ctx.lineWidth = Math.max(1.5, s * 0.03);
+    if (!k) { disc(ctx, 0, 0, r * 1.05); ctx.stroke(); }
+    ctx.restore();
+  }
+
   window.FrogDraw = {
+    mud: mud, ice: ice, baby: baby, bud: bud,
+    goalIcon: function (kind, size) {
+      return toImage(size, function (ctx) {
+        if (kind === 'mud') mud(ctx, size / 2, size / 2, size * 1.05, 1);
+        else if (kind === 'rescue') baby(ctx, size / 2, size * 0.56, size * 1.5, 0, 0);
+        else bud(ctx, size / 2, size / 2, size * 1.1, 0, 0);
+      });
+    },
     COL: COL, pad: pad, rock: rock, bug: bug, item: item, frog: frog, crown: crown, star: star,
     background: background, splash: splash, goldBug: goldBug,
     art: function (name) { return src(ASSETS[name]); },
