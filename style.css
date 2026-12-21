@@ -17,8 +17,10 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html { height: 100%; margin: 0; background: #0c4150; }
+/* The page covers the whole screen, under the phone's status bar and home bar too; the bars at the top and bottom keep clear of them with the safe-area insets. */
 body {
+  position: fixed; inset: 0; margin: 0;
   background: radial-gradient(120% 90% at 50% 0%, #1b6f73 0%, var(--water-deep) 70%);
   color: var(--cream);
   font-family: var(--font-body);
@@ -42,6 +44,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #map { position: fixed; inset: 0; display: block; overflow: hidden; background: #2a9aa5; touch-action: none; }
 #mapView { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
 #mapView.dragging { cursor: grabbing; }
+#map.looking .map-head { opacity: 0; } /* the logo steps aside while the map is being moved */
 #river { position: absolute; left: 0; top: 0; will-change: transform;
   background:
     radial-gradient(60% 45% at 22% 18%, rgba(140, 236, 222, 0.45), transparent 70%),
@@ -52,7 +55,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #river .ripple { border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.05); }
 #river .leaf { opacity: 0.9; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.14)); }
 #river .leaf.step { opacity: 1; z-index: 1; }
-.map-head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; padding: 8px 0 34px; text-align: center; pointer-events: none;
+.map-head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 34px; transition: opacity 0.25s; text-align: center; pointer-events: none;
   background: linear-gradient(180deg, rgba(7, 32, 38, 0.6) 0%, rgba(7, 32, 38, 0.32) 55%, rgba(7, 32, 38, 0) 100%); }
 .map-head h1 { margin: 0; line-height: 0; }
 .map-head h1 img { display: block; margin: 0 auto; width: min(44vw, 24vh, 190px); height: auto; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.22)); }
@@ -84,12 +87,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #marker.hop img { animation: markerHop 0.7s ease-out; }
 @keyframes bob { 50% { transform: translateY(-5px); } }
 @keyframes markerHop { 50% { transform: translateY(-46px) scale(1.12, 0.94); } }
-.map-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 18px 16px 10px; text-align: center; pointer-events: none; background: linear-gradient(0deg, rgba(7, 32, 38, 0.4), rgba(7, 32, 38, 0)); }
+.map-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 18px 16px calc(10px + env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; background: linear-gradient(0deg, rgba(7, 32, 38, 0.4), rgba(7, 32, 38, 0)); }
 .text-btn { pointer-events: auto; background: var(--glass); border-radius: 14px; font-size: 13px; font-weight: 800; padding: 7px 14px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14); }
 
 /* ---------- Game ---------- */
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-#hud { position: relative; z-index: 2; padding: 10px 14px 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#hud { position: relative; z-index: 2; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 #hud button { pointer-events: auto; }
 .hud-top { display: flex; align-items: center; gap: 10px; }
 .round-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--glass); display: grid; place-items: center; flex: none; }
@@ -141,11 +144,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #moves.tick { animation: pop 0.2s ease-out; }
 @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
-#tip { position: absolute; left: 14px; right: 14px; bottom: 74px; z-index: 2; background: var(--cream); color: var(--ink); border-radius: 16px; padding: 10px 14px; font-size: 15px; line-height: 1.3; text-align: center; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2); pointer-events: none; text-wrap: balance; }
+#tip { position: absolute; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 2; background: var(--cream); color: var(--ink); border-radius: 16px; padding: 10px 14px; font-size: 15px; line-height: 1.3; text-align: center; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2); pointer-events: none; text-wrap: balance; }
 #mult { position: absolute; right: 14px; top: 178px; z-index: 2; background: var(--gold); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 22px; border-radius: 14px; padding: 2px 12px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); animation: pop 0.3s ease-out; pointer-events: none; }
 #tip[hidden], #mult[hidden], #card[hidden], .sheet[hidden] { display: none; }
 
-#bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 14px 14px; }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
 #bar button { flex: 1; background: var(--glass); border-radius: 14px; padding: 11px 4px; font-size: 15px; font-weight: 800; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14); }
 #bar button:active { transform: translateY(2px); }
 #bar button[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }

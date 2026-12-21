@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
 <meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across shapes of its own colour, pad to pad in any direction, corner to corner too. A line needs four or more; drag back over it to undo a step. Let go and the frog hops along the line you drew, eats every shape on it and stays on the last pad, and each one fills a jar at the top. A count beside your finger shows how long the line is and turns gold at four. The longer the line, the bigger the ending: seven makes a splash that clears the pads around the frog, ten a bigger one and leaves a bomb beetle, thirteen a wave along its row and column and a rainbow bug, seventeen a blast across the pond. Frogs fall to the bottom with the shapes when pads below them clear. The first pond is a hands-on tutorial where a finger traces two lines for you to copy. Special bugs, petals and golden fireflies are wild: a line of any colour can pass through them, and a special one goes off as the frog reaches it. New shapes tumble down into the gaps. Fill the jar before the moves run out; ponds are short, 8 to 14 moves. You can start the next line at any time, without waiting for the last move to finish. Each frog charges a power as it eats (the Chef, the Rockstar, the King and the Explorer), and it goes off by itself when its ring is full. End a line beside another frog for a high five, which fills a quarter of each power ring; three together start a frog fight, and all four make a Pond Smash. A frenzy meter lights a flame for every big move, and four in a row start a Frenzy where everything counts double. Three golden fireflies unlock a night-time Golden Feast finish, and a river map you can drag around links ten ponds. Hint shows the best line with one arrow and a glow. The shapes are plain flat tokens (a green leaf, a yellow star, a red circle, a blue drop), and the music is chill house. A casual moves-based line-drawing collect game with sounds and music.">
 <link rel="icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -95,7 +95,7 @@
       el.onload = function () { next(i + 1); }; document.body.appendChild(el);
     })(0);
   }
-  var fallback = '13b';
+  var fallback = '13c';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

@@ -1387,7 +1387,7 @@
     if (!mapDrag || e.pointerId !== mapDrag.id) return;
     var dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
     if (!mapMoved && Math.hypot(dx, dy) < 8) return;
-    mapMoved = true; mapView.classList.add('dragging');
+    mapMoved = true; mapView.classList.add('dragging'); clearTimeout(logoBack); $('map').classList.add('looking');
     var now = performance.now(), dt = Math.max(1, now - mapDrag.t);
     cam.vx = 0.6 * cam.vx + 0.4 * (mapDrag.lx - e.clientX) / dt; cam.vy = 0.6 * cam.vy + 0.4 * (mapDrag.ly - e.clientY) / dt;
     mapDrag.lx = e.clientX; mapDrag.ly = e.clientY; mapDrag.t = now;
@@ -1396,8 +1396,11 @@
   function mapRelease(e) {
     if (!mapDrag || e.pointerId !== mapDrag.id) return;
     if (!mapMoved || performance.now() - mapDrag.t > 90) cam.vx = cam.vy = 0; // held still before letting go: no glide
+    cam.vx *= 0.3; cam.vy *= 0.3; // a flick only drifts a little way
     mapDrag = null; mapView.classList.remove('dragging');
+    logoBack = setTimeout(function () { $('map').classList.remove('looking'); }, 700);
   }
+  var logoBack = 0;
   window.addEventListener('pointerup', mapRelease);
   window.addEventListener('pointercancel', mapRelease);
   mapView.addEventListener('click', function (e) { if (mapMoved) { mapMoved = false; e.stopPropagation(); e.preventDefault(); } }, true);
@@ -1405,7 +1408,7 @@
   function glide(dt) { // the map keeps sliding a little after a flick
     if (mapDrag || $('map').hidden || (Math.abs(cam.vx) < 0.02 && Math.abs(cam.vy) < 0.02)) return;
     cam.x += cam.vx * dt; cam.y += cam.vy * dt;
-    var f = Math.pow(0.995, dt); cam.vx *= f; cam.vy *= f;
+    var f = Math.pow(0.992, dt); cam.vx *= f; cam.vy *= f;
     camApply();
   }
   window.addEventListener('resize', function () { if (!$('map').hidden) showMap(-1); });
