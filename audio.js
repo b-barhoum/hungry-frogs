@@ -236,8 +236,25 @@
     };
   })();
 
+    // A cheer in a bright cartoon voice, spoken by the phone itself. Quiet when sound is off.
+    function say(text) {
+      try {
+        if (!soundOn || !window.speechSynthesis) return;
+        var u = new SpeechSynthesisUtterance(text);
+        u.pitch = 1.7; u.rate = 1.15; u.volume = 1; u.lang = 'en-US';
+        window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+      } catch (e) { /* no voice on this device */ }
+    }
+    // A rising run of bright notes and a chord on top; bigger lines get a longer run.
+    function fanfare(level) {
+      var n = 3 + Math.min(4, level) * 2;
+      for (var i = 0; i < n; i++) tone({ f: hz(penta(5 + i)), type: 'triangle', dur: 0.16, vol: 0.2, at: i * 0.055 });
+      [0, 4, 7, 12].forEach(function (s2) { tone({ f: hz(12 + s2), type: 'square', dur: 0.5, vol: 0.07, at: n * 0.055 }); });
+      tone({ f: 90, f2: 45, type: 'sine', dur: 0.3, vol: 0.4 });
+    }
   window.FrogAudio = {
     start: start, sfx: sfx, music: music,
+    say: say, fanfare: fanfare,
     setSound: function (on) { soundOn = on; if (sfxOut) sfxOut.gain.value = on ? 0.9 : 0; },
     hush: function (on) { if (sfxOut) sfxOut.gain.setTargetAtTime(!soundOn ? 0 : on ? 0.12 : 0.9, ac.currentTime, 0.02); }, // effects drop low while a waiting move hurries the last one along
     setMusic: function (on) { musicOn = on; if (musicOut) musicOut.gain.value = on ? MUSIC_VOL : 0; }

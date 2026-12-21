@@ -127,8 +127,25 @@
     var c = { text: text, s: 0.3, a: 1 }; V.callout = c;
     Snd.sfx.callout(level);
     if (level >= 2) { A.freeze = 70; shake(4 + level * 2); }
-    tw(c, { s: 1 }, 200, ease.back);
-    wait(620).then(function () { return tw(c, { a: 0, s: 1.25 }, 220, ease.lin); }).then(function () { if (V.callout === c) V.callout = null; });
+    if (text) cheer(text, level);
+    tw(c, { s: 1 + 0.12 * Math.max(0, level) }, 240, ease.back);
+    wait(620 + 140 * Math.max(0, level)).then(function () { return tw(c, { a: 0, s: 1.25 }, 220, ease.lin); }).then(function () { if (V.callout === c) V.callout = null; });
+  }
+
+  // The big moment: a voice says it, a fanfare plays, the screen flashes and confetti falls.
+  function cheer(text, level) {
+    var lv = Math.max(0, level);
+    Snd.say(text.replace('!', '')); Snd.fanfare(lv);
+    if (calmMotion) return;
+    V.flash = Math.min(0.5, 0.18 + 0.1 * lv); tw(V, { flash: 0 }, 260 + 60 * lv, ease.lin);
+    A.freeze = Math.max(A.freeze, 60 + 30 * lv); shake(5 + 3 * lv);
+    var cols = ['#ffc93c', '#ff6fb1', '#4fc3d1', '#7ee06a', '#ffffff'], n = 26 + 16 * lv;
+    for (var i = 0; i < n; i++) { // confetti from the top of the pond
+      var x = V.ox + Math.random() * V.w * V.cell, y = V.oy + V.h * V.cell * (0.1 + 0.25 * Math.random());
+      V.parts.push({ x: x, y: y, vx: (Math.random() - 0.5) * V.cell * 5, vy: -V.cell * (2 + Math.random() * 4), life: 0.9 + Math.random() * 0.7, age: 0, col: cols[i % cols.length], r: V.cell * (0.05 + Math.random() * 0.06) });
+    }
+    var mid = center((V.w - 1) / 2, V.h * 0.3 - 0.5);
+    ring(mid[0], mid[1], '#ffc93c', 2.5 + lv, 520); ring(mid[0], mid[1], '#ffffff', 1.6 + lv, 420);
   }
 
   // ---------- HUD ----------
@@ -806,6 +823,11 @@
     if (!Core.food(f, Core.at(S, x, y))) return false;
     for (var i = 0; i < n; i++) if (p[i][0] === x && p[i][1] === y) return false;
     p.push([x, y]); lift(x, y, true); Snd.sfx.tick(n);
+    for (var bi = 0; bi < Core.BITES.length; bi++) if (p.length === Core.BITES[bi][0]) { // the line has grown into a bigger ending
+      var hc2 = center(x, y);
+      Snd.sfx.ready(); ring(hc2[0], hc2[1], '#ffc93c', 1.2 + 0.3 * bi, 420); burst(hc2[0], hc2[1], '#ffc93c', 8 + 4 * bi, 0.8);
+      floatText(hc2[0], hc2[1] - V.cell * 1.3, TRAIL_CALLS[bi + 1], '#ffc93c', V.cell * 0.34);
+    }
     if (n === 0) o.look = [x - f.x, y - f.y];
     if (Core.isBounce(Core.at(S, x, y))) { // a bounce petal: the line carries on from the other petal
       var others = Core.bounces(S).filter(function (b) { return !p.some(function (q) { return q[0] === b[0] && q[1] === b[1]; }); });
