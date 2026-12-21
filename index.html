@@ -46,6 +46,7 @@
     <div id="notes"><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div>
 
     <div id="jarBox">
+      <div id="starArc" aria-label="Stars"><i></i><i></i><i></i></div>
       <div id="score"><b id="scoreNum">0</b><span>points</span></div>
       <div id="jarWrap">
         <div id="jar"><div id="jarFill"></div></div>
@@ -102,7 +103,7 @@
       el.onload = function () { next(i + 1); }; document.body.appendChild(el);
     })(0);
   }
-  var fallback = '16';
+  var fallback = '17';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

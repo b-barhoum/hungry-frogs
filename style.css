@@ -288,3 +288,23 @@ body { font-weight: 500; }
 #moves { border: 0; background: none; padding: 0; }
 #crowns .slot { width: 32px; height: 32px; }
 #crowns .slot.on { filter: drop-shadow(0 0 6px rgba(255, 201, 60, 0.9)); }
+
+/* Version 17: three stars in an arch over the points */
+#starArc { display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 36px; margin-bottom: -4px; }
+#starArc i { width: 30px; height: 30px; display: grid; place-items: center; font-style: normal; font-size: 28px; color: rgba(255, 255, 255, 0.25); transform: translateY(0) rotate(-14deg); }
+#starArc i:nth-child(2) { width: 38px; height: 38px; transform: translateY(-8px); }
+#starArc i:nth-child(3) { transform: rotate(14deg); }
+#starArc img { width: 100%; height: 100%; filter: grayscale(1) brightness(0.45) drop-shadow(0 2px 0 rgba(7, 32, 38, 0.9)); opacity: 0.85; transition: filter 0.25s; }
+#starArc i.on img { filter: drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 0 8px rgba(255, 201, 60, 0.85)); opacity: 1; }
+#starArc i.on { color: var(--gold); }
+#starArc i.pop img { animation: starLit 0.55s cubic-bezier(0.3, 1.7, 0.5, 1); }
+@keyframes starLit { 0% { transform: scale(0.3) rotate(-60deg); } 60% { transform: scale(1.45) rotate(10deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #starArc i.pop img { animation: none; } }
+/* the bottom right: the pond's job on top, firefly slots and frenzy flames side by side under it */
+.bar-right { flex-direction: row; flex-wrap: wrap-reverse; justify-content: flex-end; align-items: center; column-gap: 10px; row-gap: 8px; max-width: calc(100% - 100px); }
+.bar-right #goal { flex-basis: auto; order: 3; }
+@media (max-height: 700px) {
+  #starArc { height: 30px; } #starArc i { width: 24px; height: 24px; } #starArc i:nth-child(2) { width: 30px; height: 30px; transform: translateY(-6px); }
+  #score b { font-size: 25px; } #jarWrap { height: 42px; } #jar { top: 9px; height: 25px; }
+  #crowns .slot { width: 26px; height: 26px; } #bar { padding-bottom: calc(8px + var(--sab)); }
+}

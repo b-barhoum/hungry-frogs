@@ -83,18 +83,20 @@
     if (!V) return;
     var hud = rectIn($('hud')), bar = rectIn($('bar')), notes = $('notes'), box = $('jarBox');
     // Under the pond's name: a strip for tips and pickup labels, kept free so they never cover the pads.
-    var top = hud.y + hud.h + 6, noteH = H < 700 ? 62 : 72;
+    var top = hud.y + hud.h + 6, noteH = H < 700 ? 56 : 72;
     notes.style.top = top + 'px'; notes.style.height = noteH + 'px';
     top += noteH + 6;
     var jarH = box.offsetHeight || 80;
+    var head = 0.42; // a frog stands taller than its pad: room for its head above the top row, in pads
     var availH = bar.y - 6 - top - jarH - 4;
-    V.cell = Math.max(24, Math.min((W - 16) / V.w, availH / V.h, 86));
+    V.cell = Math.max(24, Math.min((W - 16) / V.w, availH / (V.h + head), 86));
     V.ox = (W - V.cell * V.w) / 2;
-    V.oy = top + jarH + 4 + Math.max(0, (availH - V.cell * V.h) / 2);
+    V.oy = top + jarH + 4 + V.cell * head + Math.max(0, (availH - V.cell * (V.h + head)) / 2);
     // the jar sits right on top of the pond, as wide as it
     var bw = Math.max(Math.min(W - 16, 300), V.cell * V.w);
-    box.style.left = (W - bw) / 2 + 'px'; box.style.width = bw + 'px'; box.style.top = (V.oy - jarH - 4) + 'px';
-    $('mult').style.top = (V.oy - jarH - 6) + 'px'; $('mult').style.right = ((W - bw) / 2) + 'px';
+    var jarTop = V.oy - V.cell * head - jarH - 4;
+    box.style.left = (W - bw) / 2 + 'px'; box.style.width = bw + 'px'; box.style.top = jarTop + 'px';
+    $('mult').style.top = (jarTop + 30) + 'px'; $('mult').style.right = ((W - bw) / 2) + 'px';
   }
   window.addEventListener('resize', layout);
 
@@ -171,7 +173,19 @@
     var m = $('moves'); m.classList.toggle('low', n <= 3); m.classList.remove('tick'); void m.offsetWidth; m.classList.add('tick');
     var r = rectIn(m); if (V.cell && r.w) burst(r.x + r.w / 2, r.y + r.h / 2, n <= 3 ? '#ff9a8a' : '#bff3ff', 6, 0.7);
   }
-  function addScore(p) { V.score += p; $('scoreNum').textContent = V.score; }
+  function addScore(p) { V.score += p; $('scoreNum').textContent = V.score; litStars(); }
+  // Three stars over the points light up one by one as the score passes each pond's star points.
+  function litStars(force) {
+    var n = force !== undefined ? force : L.points.filter(function (q) { return V.score >= q; }).length;
+    if (n <= (V.starsLit || 0)) return;
+    var arc = $('starArc').children;
+    for (var k = V.starsLit || 0; k < n && k < 3; k++) (function (k) {
+      var el = arc[k]; el.classList.add('on', 'pop');
+      var r = rectIn(el), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      burst(cx, cy, '#ffc93c', 16, 1.3); ring(cx, cy, '#fff4d6', 1.1, 420); Snd.sfx.starPop(k);
+    })(k);
+    V.starsLit = n;
+  }
   function jarTip() { var r = rectIn($('jar')); return [r.x + Math.max(14, r.w * V.jar / S.need), r.y + r.h / 2]; }
 
   function buildHud() {
@@ -181,6 +195,8 @@
     $('jarFill').style.width = '0%'; $('jar').classList.remove('full'); $('jarPicFill').style.height = '0%';
     $('movesNum').textContent = L.moves; $('moves').classList.remove('low');
     $('scoreNum').textContent = '0';
+    var arc = $('starArc'); arc.innerHTML = '';
+    L.points.forEach(function (q) { var i = document.createElement('i'); i.title = q + ' points'; if (STAR) { var im = document.createElement('img'); im.src = STAR; im.alt = ''; im.draggable = false; i.appendChild(im); } else i.textContent = '\u2605'; arc.appendChild(i); });
     $('mult').hidden = true;
     var marks = $('marks'); marks.textContent = '';
     L.marks.forEach(function (m) {
@@ -240,6 +256,7 @@
   }
 
   // ---------- starting a level ----------
+  var STAR = D.art('star');
   var BASE_NIGHT = 1; // the pond is drawn at dusk: the darker look of the Golden Feast, now the base
   function startLevel(i) {
     resetClock();
@@ -248,7 +265,7 @@
     V = {
       w: S.w, h: S.h, cell: 60, ox: 0, oy: 0, cells: new Array(S.w * S.h).fill(null), pads: [], frogs: [],
       parts: [], rings: [], floats: [], orbs: [], beams: [], ghosts: [], fireflies: [], splashes: [], clouds: [], callout: null, bigRun: false, heat: 0,
-      shake: 0, night: BASE_NIGHT, flash: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
+      shake: 0, night: BASE_NIGHT, flash: 0, starsLit: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
     };
     $('map').hidden = true; $('game').hidden = false; $('result').hidden = true; $('card').hidden = true;
     buildHud(); setFlames(0, false); layout();
@@ -1122,7 +1139,6 @@
   }
 
   // Three stars with the first few earned: the star picture if there is one, else the ★ letter.
-  var STAR = D.art('star');
   function starRow(got, pop) {
     var h = '';
     for (var n = 0; n < 3; n++) {
