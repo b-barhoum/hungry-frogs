@@ -192,6 +192,7 @@
     $('jarNeed').textContent = L.need; $('jarNow').textContent = '0';
     $('jarFill').style.width = '0%'; $('jar').classList.remove('full'); $('jarPicFill').style.height = '0%';
     $('movesNum').textContent = L.time || L.moves; $('moves').classList.remove('low');
+    $('btnShuffle').hidden = !!L.puzzle; setShuffles(S.shuffles);
     $('movesWord').textContent = L.time ? 'sec' : 'moves'; $('moves').classList.toggle('timed', !!L.time);
     $('moves').setAttribute('aria-label', L.time ? 'Seconds left' : 'Moves left');
     $('scoreNum').textContent = '0';
@@ -1561,6 +1562,16 @@
   function press(id, fn) { $(id).addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); fn(); }); }
   press('btnHint', showHint);
   press('btnRestart', function () { startLevel(levelIndex); });
+  // Shuffle: the shapes trade pads so every frog has something to draw. Costs no move.
+  function setShuffles(n) { $('shufN').textContent = n; $('btnShuffle').classList.toggle('empty', !(n > 0)); }
+  $('btnShuffle').addEventListener('click', function () {
+    Snd.start();
+    if (!S || S.over || busy || drag || !$('intro').hidden) return;
+    var ev = Core.reshuffle(S);
+    if (!ev) { Snd.sfx.bonk(); var b = $('btnShuffle'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
+    Snd.sfx.tap(); menu(false); setShuffles(S.shuffles);
+    act(ev);
+  });
   function menu(open) { $('menu').hidden = !open; $('btnMenu').setAttribute('aria-expanded', String(open)); }
   press('btnMenu', function () { menu($('menu').hidden); });
   $('btnHint').addEventListener('click', function () { menu(false); });

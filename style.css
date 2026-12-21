@@ -360,3 +360,16 @@ body { font-weight: 500; }
 /* the clock bubble on a timed pond */
 #moves.timed .bubble { background: radial-gradient(circle at 34% 28%, #ffffff 0 5%, #fff3c4 11%, #ffd25a 40%, #f0a020 72%, #c27510 100%); }
 #moves.timed.low .bubble { background: radial-gradient(circle at 34% 28%, #ffffff 0 5%, #ffd9d2 11%, #ff8f7d 40%, #e3503f 72%, #b8332a 100%); }
+
+/* ---------- Version 20: the Shuffle button beside the moves bubble ---------- */
+.bar-left { display: flex; align-items: center; gap: 10px; flex: none; }
+#btnShuffle { pointer-events: auto; position: relative; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px 0 9px; border-radius: 17px;
+  background: linear-gradient(180deg, #b78cff, #7b4fd6); color: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  font-family: var(--font-display); font-weight: 700; font-size: 15px; text-shadow: 0 2px 0 rgba(7, 32, 38, 0.6); }
+#btnShuffle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+#btnShuffle[hidden] { display: none; }
+#btnShuffle i { position: absolute; right: -9px; top: -10px; min-width: 21px; height: 21px; border-radius: 11px; background: var(--gold); color: var(--ink); border: 2.5px solid var(--ink); font-style: normal; font-size: 12px; line-height: 16px; text-align: center; text-shadow: none; }
+#btnShuffle.empty { filter: grayscale(1) brightness(0.75); }
+#btnShuffle.nope { animation: nope 0.3s; }
+@keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.bar-right { max-width: calc(100% - 170px); }

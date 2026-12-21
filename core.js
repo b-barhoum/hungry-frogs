@@ -129,8 +129,8 @@
   var TIMED = [7, 12, 15, 17, 22, 25, 27, 32, 35, 37, 39, 42, 45, 47, 49];
   TIMED.forEach(function (n) { var L = LEVELS[n - 1]; L.time = Math.max(50, Math.min(90, Math.round(L.moves * 6 / 5) * 5)); });
 
-  // Points for one, two and three stars on each pond, set by auto-play with stars.js.
-  var POINTS = [[4800, 5200, 5800], [5700, 6000, 6500], [6900, 7500, 8500], [9000, 10300, 11200], [15700, 17200, 19400], [16000, 18600, 20900], [16400, 18800, 21000], [17000, 18700, 22100], [15900, 20100, 25700], [7000, 7300, 7400], [16800, 19000, 23200], [22900, 24400, 29800], [18300, 20800, 23200], [23700, 29700, 35000], [15700, 18500, 20900], [18700, 21500, 26300], [21400, 23300, 26100], [20600, 23300, 27100], [19700, 23500, 33600], [8700, 9900, 10000], [18600, 20300, 21300], [23300, 24600, 26700], [19300, 22200, 25700], [20800, 24900, 35700], [19600, 21600, 23700], [19000, 21000, 23600], [18600, 20100, 21500], [19300, 23100, 28400], [18700, 20300, 25200], [5500, 5900, 6700], [18600, 20200, 21700], [19400, 21200, 24100], [20300, 21800, 25100], [27400, 31000, 36700], [22600, 24300, 26700], [21700, 23500, 29000], [22100, 23500, 24500], [23200, 27000, 31200], [14700, 18200, 24600], [6700, 6800, 6900], [19300, 20700, 22000], [24400, 25400, 28100], [13500, 15400, 19000], [19000, 24200, 28500], [23400, 25500, 28100], [19800, 21000, 22500], [14300, 15400, 16600], [20100, 22000, 29100], [16500, 18200, 20500], [4500, 4900, 5000]];
+  // Points for one, two and three stars on each pond, set by auto-play with stars.js, then eased 15% (v20).
+  var POINTS = [[3700, 4200, 4400], [4400, 4800, 5100], [5200, 6000, 6400], [7400, 7900, 8800], [11900, 13600, 14600], [12200, 14300, 15800], [13700, 14200, 16000], [13400, 14900, 15900], [12900, 13700, 17100], [5000, 6200, 6300], [13500, 14400, 16200], [18100, 19600, 20700], [14400, 15700, 17700], [17300, 21000, 25200], [13000, 13500, 15700], [14200, 16100, 18300], [17300, 18500, 19800], [16400, 17800, 19800], [16100, 17400, 20000], [6500, 7600, 8400], [15000, 16200, 17300], [18400, 19800, 20900], [15900, 17700, 18900], [16400, 18300, 21200], [15800, 16800, 18400], [15100, 16300, 17800], [15000, 16200, 17100], [14900, 17100, 19600], [15200, 16200, 17300], [4200, 4700, 5000], [15000, 15900, 17200], [15600, 16800, 18000], [16400, 17400, 18500], [20500, 24000, 26400], [18700, 19200, 20700], [17100, 18700, 20000], [18000, 19000, 20000], [19100, 19800, 23000], [11500, 12800, 15500], [5700, 5800, 5900], [15600, 16700, 17600], [19800, 20900, 21600], [10000, 12100, 13100], [14700, 16700, 20600], [18700, 20300, 21700], [15800, 17200, 17800], [11400, 12400, 13100], [16200, 17300, 18700], [12700, 14400, 15500], [3700, 3800, 4200]];
   LEVELS.forEach(function (L, i) { L.points = POINTS[i]; });
 
   function rnd(S) { // mulberry32, state kept in S.seed so a state can be copied
@@ -182,6 +182,7 @@
     openMoves(S, allBugs(S), S.frogs.length); // every frog starts with a line to draw
     if (!offers(S)) shuffle(S, null);
     S.pairs = pairsOf(S);
+    S.shuffles = L.puzzle ? 0 : SHUFFLES;
     if (L.puzzle && !L.need) L.need = Math.max(20, Math.round(solve(S) * 0.82));
     S.need = L.need;
     return S;
@@ -412,6 +413,27 @@
       if (offers(S) >= 2) break;
     }
     if (ev) ev.push({ e: 'shuffle', cells: pads.map(function (p) { var b = at(S, p[0], p[1]); return { x: p[0], y: p[1], c: b.c, gold: b.gold }; }) });
+  }
+
+  // The Shuffle button: the shapes trade pads, keeping the arrangement (of a few tried)
+  // that gives the frogs the longest lines. A few per pond, and it costs no move.
+  var SHUFFLES = 2;
+  function reshuffle(S) {
+    if (S.over || !(S.shuffles > 0)) return null;
+    var pads = [], bugs = [], i, x, y, g, best = null, bestV = -1;
+    for (y = 0; y < S.h; y++) for (x = 0; x < S.w; x++) { g = at(S, x, y); if (g && g.t === 'bug') { pads.push([x, y]); bugs.push(g); } }
+    if (bugs.length < 2) return null;
+    for (var tries = 0; tries < 10; tries++) {
+      for (i = bugs.length - 1; i > 0; i--) { var j = Math.floor(rnd(S) * (i + 1)), t = bugs[i]; bugs[i] = bugs[j]; bugs[j] = t; }
+      pads.forEach(function (p, k) { put(S, p[0], p[1], bugs[k]); });
+      openMoves(S, allBugs(S), 4);
+      var v = 0;
+      S.frogs.forEach(function (f) { var r = Math.min(reach(S, f, 10), 10); v += r * r; });
+      if (v > bestV) { bestV = v; best = pads.map(function (p) { var b = at(S, p[0], p[1]); return [b, b.c]; }); }
+    }
+    pads.forEach(function (p, k) { best[k][0].c = best[k][1]; put(S, p[0], p[1], best[k][0]); });
+    S.shuffles--;
+    return [{ e: 'shuffle', cells: pads.map(function (p) { var b = at(S, p[0], p[1]); return { x: p[0], y: p[1], c: b.c, gold: b.gold }; }), left: S.shuffles }];
   }
 
   function eat(S, x, y) { // take the bug on this pad into the jar
@@ -1007,7 +1029,7 @@
     ev.push({ e: 'smash', frogs: group, x: cx, y: cy, rounds: rounds, scatter: scatter });
   }
 
-  root.FrogCore = {
+  root.FrogCore = { reshuffle: reshuffle, SHUFFLES: SHUFFLES,
     LEVELS: LEVELS, DIRS: DIRS, LINE: LINE, newGame: newGame, draw: draw, lineOk: lineOk, preview: preview, bestMove: bestMove,
     longest: longest, reach: reach, offers: offers, food: food, feast: feast, pack: pack, at: at, BITES: BITES, PERFECT: PERFECT, isBounce: isBounce, bounces: bounces,
     CHARGE: CHARGE, plan: plan, done: done, fixed: fixed, TIPS: TIPS, shuffle: shuffle, TUNE: TUNE, FLAME: FLAME, MIN: MIN

@@ -23,7 +23,7 @@ for (let lv = from - 1; lv < to; lv++) {
     if (S.over === 'win') { C.feast(S); wins.push(S.score); }
   }
   const r = x => Math.max(100, Math.round(x / 100) * 100);
-  const p = wins.length ? [r(pct(wins, 0.15)), r(pct(wins, 0.45)), r(pct(wins, 0.75))] : [0, 0, 0];
+  const p = wins.length ? [r(pct(wins, 0.04)), r(pct(wins, 0.2)), r(pct(wins, 0.45))] : [0, 0, 0];
   if (p[1] <= p[0]) p[1] = p[0] + 100; if (p[2] <= p[1]) p[2] = p[1] + 100;
   out.push(p);
   console.error('pond', lv + 1, 'wins', wins.length + '/' + N, 'points', p.join('/'));
