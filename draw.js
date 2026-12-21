@@ -245,7 +245,7 @@
     } else if (k === 'star') {
       star(ctx, r * 1.05); ctx.fillStyle = '#ffc93c'; ctx.fill();
       ctx.lineWidth = Math.max(1, r * 0.12); ctx.strokeStyle = '#b8720a'; ctx.lineJoin = 'round'; ctx.stroke();
-      ctx.fillStyle = INK; ctx.font = '800 ' + Math.round(r * 0.72) + 'px "Baloo 2", sans-serif';
+      ctx.fillStyle = INK; ctx.font = '700 ' + Math.round(r * 0.72) + 'px Fredoka, "Baloo 2", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×2', 0, r * 0.1);
     } else if (k === 'bounce') { // a springy pink petal with a white curl
       for (var bp = 0; bp < 5; bp++) {
@@ -263,7 +263,7 @@
       dg.addColorStop(0, '#ffffff'); dg.addColorStop(0.45, '#bfeff5'); dg.addColorStop(1, '#4fc3d1');
       ctx.fillStyle = dg; disc(ctx, 0, 0, r * 0.95); ctx.fill();
       ctx.lineWidth = Math.max(1, r * 0.1); ctx.strokeStyle = '#147a8c'; ctx.stroke();
-      ctx.fillStyle = INK; ctx.font = '800 ' + Math.round(r * 0.95) + 'px "Baloo 2", sans-serif';
+      ctx.fillStyle = INK; ctx.font = '700 ' + Math.round(r * 0.95) + 'px Fredoka, "Baloo 2", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+2', 0, r * 0.1);
     } else { // dragonfly
       var flap = 0.8 + 0.2 * Math.sin(t * 10);

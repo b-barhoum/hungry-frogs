@@ -1,3 +1,6 @@
+/* Fredoka (SIL Open Font License, assets/fonts/OFL-fredoka.txt): round, bubbly letters to match the logo. */
+@font-face { font-family: Fredoka; src: url('assets/fonts/fredoka-500.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Fredoka; src: url('assets/fonts/fredoka-700.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
 /* One visual world: a pond at dusk. Layout idea: a phone-width column, the
    board in the middle, the jar across the top as the single goal. */
 :root {
@@ -11,8 +14,9 @@
   --ink: #072026;
   --coral: #ff6f5e;
   --glass: rgba(7, 32, 38, 0.55);
-  --font-display: 'Baloo 2', 'Trebuchet MS', 'Segoe UI', sans-serif;
-  --font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-display: Fredoka, 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --font-body: Fredoka, 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --outline: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 1.5px 1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink), 0 4px 0 var(--ink);
   color-scheme: dark;
 }
 
@@ -194,7 +198,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   #lvName { font-size: 20px; }
   #hud { gap: 5px; padding-top: 6px; }
   #bar button { padding: 8px 4px; }
-  #tip { bottom: 62px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #marker img, #jar.full #jarFill { animation: none; }
@@ -213,3 +216,75 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #toast b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
 @keyframes toastIn { from { transform: translateY(14px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #toast { animation: none; } }
+
+/* ---------- Version 16: cartoon look and the new layout ---------- */
+body { font-weight: 500; }
+#lvName { font-weight: 700; font-size: 24px; color: #fff; text-shadow: var(--outline); padding: 2px 3px 5px; letter-spacing: 0.3px; }
+#lvNum { font-weight: 700; color: #bff3ff; }
+.round-btn { background: rgba(255, 255, 255, 0.1); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px rgba(255, 255, 255, 0.4); color: #fff; }
+.round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink), inset 0 0 0 2px rgba(255, 255, 255, 0.4); }
+.round-btn.ghost { box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px rgba(255, 255, 255, 0.4); }
+
+/* tips and pickup labels: one strip under the pond's name */
+#notes { position: absolute; left: 12px; right: 12px; z-index: 3; pointer-events: none; }
+#tip, #toast { position: absolute; left: 0; right: 0; top: 0; bottom: auto; max-height: 100%; transform-origin: 50% 0; animation: noteIn 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
+#tip { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 rgba(7, 32, 38, 0.8); padding: 7px 12px; font-size: 15px; font-weight: 500; line-height: 1.25; }
+#toast { background: linear-gradient(180deg, #fff8e2, #ffe9a8); border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(7, 32, 38, 0.8), inset 0 0 0 3px var(--gold); padding: 6px 12px; justify-content: flex-start; text-align: left; font-weight: 500; }
+#toast b { font-weight: 700; font-size: 19px; line-height: 1.05; color: #b4560a; }
+#toast img { width: 46px; height: 46px; filter: drop-shadow(0 2px 0 rgba(7, 32, 38, 0.35)); animation: toastIcon 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes noteIn { from { transform: translateY(-14px) scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes toastIcon { 0% { transform: scale(0.3) rotate(-30deg); } 70% { transform: scale(1.2) rotate(8deg); } 100% { transform: none; } }
+
+/* the jar, the thing to watch, sits right above the pond */
+#jarBox { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: 2px; }
+#score { margin: 0; justify-content: center; }
+#score b { font-weight: 700; font-size: 30px; color: var(--gold); -webkit-text-stroke: 0; text-shadow: var(--outline); }
+#score span { font-weight: 700; text-shadow: 0 2px 0 var(--ink); }
+#jar { border: 3px solid var(--ink); top: 11px; height: 28px; border-radius: 15px; background: rgba(4, 22, 40, 0.8); box-shadow: 0 4px 0 var(--ink), inset 0 5px 8px rgba(0, 0, 0, 0.45); }
+#jarFill { border-radius: 12px; background: linear-gradient(180deg, #fff3b0 0%, #ffe27a 22%, var(--gold) 50%, var(--gold-deep) 100%); box-shadow: inset 0 -3px 0 rgba(180, 90, 0, 0.45), 0 0 14px rgba(255, 201, 60, 0.7); }
+#mult { position: absolute; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-weight: 700; z-index: 3; }
+
+/* the bottom bar: moves in a bubble on the left, the pond's job and the frenzy flames on the right */
+#bar { height: auto; left: 0; right: 0; bottom: 0; padding: 0 14px calc(12px + var(--sab)); display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.bar-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-bottom: 6px; min-width: 0; }
+#moves { width: 82px; height: 82px; flex: none; animation: bob 2.8s ease-in-out infinite; }
+#moves .bubble { position: relative; width: 100%; height: 100%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0 5%, #c9f6ff 11%, #5fd0ef 38%, #2394cf 70%, #1a6aa3 100%);
+  border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 -9px 12px rgba(10, 50, 110, 0.55), inset 0 5px 8px rgba(255, 255, 255, 0.55); }
+#moves .bubble::before { content: ''; position: absolute; left: 18%; top: 11%; width: 34%; height: 20%; border-radius: 50%; background: rgba(255, 255, 255, 0.75); transform: rotate(-28deg); filter: blur(0.5px); }
+#moves .bubble::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.45) 50%, transparent 58%); animation: shine 4.5s ease-in-out infinite; }
+#moves b { position: relative; z-index: 1; font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 0.95; color: #fff; text-shadow: var(--outline); font-variant-numeric: tabular-nums; }
+#moves span { position: relative; z-index: 1; font-weight: 700; font-size: 12px; color: #fff; text-shadow: 0 1px 0 var(--ink), 0 0 3px var(--ink); margin-top: 1px; }
+#moves.tick .bubble { animation: squish 0.38s cubic-bezier(0.3, 1.6, 0.5, 1); }
+#moves.low .bubble { background: radial-gradient(circle at 34% 28%, #ffffff 0 5%, #ffd9d2 11%, #ff8f7d 40%, #e3503f 72%, #b8332a 100%); }
+#moves.low { animation: bob 2.8s ease-in-out infinite, lowBeat 0.9s ease-in-out infinite; }
+#moves.low b { color: #fff; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes squish { 0% { transform: scale(1.25, 0.8); } 50% { transform: scale(0.9, 1.12); } 100% { transform: none; } }
+@keyframes shine { 0%, 60% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
+@keyframes lowBeat { 50% { filter: drop-shadow(0 0 10px rgba(255, 110, 90, 0.9)); } }
+.pill { background: linear-gradient(180deg, rgba(40, 110, 150, 0.95), rgba(14, 52, 86, 0.95)); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.25); border-radius: 16px; padding: 3px 12px 4px; }
+#goal { border: 3px solid var(--ink); }
+#goal b { font-weight: 700; text-shadow: var(--outline); color: #fff; font-size: 22px; }
+#goal span { font-weight: 700; }
+#goal.done { background: linear-gradient(180deg, #7fd35a, #3e9a34); border-color: var(--ink); }
+#flames { padding-right: 4px; }
+#flames i { border: 2px solid var(--ink); width: 14px; height: 14px; }
+#flamesText { font-weight: 700; text-shadow: 0 2px 0 var(--ink); font-size: 15px; }
+
+/* cards and the result sheet */
+#card .card-big { font-weight: 700; color: #fff; text-shadow: 0 3px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 0 7px 0 var(--ink), 0 0 30px rgba(255, 201, 60, 0.7); }
+#card.gold .card-big { color: var(--gold); }
+#card .card-small { font-weight: 700; text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink); }
+.sheet { background: rgba(6, 14, 46, 0.55); }
+.sheet-box { border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); }
+.sheet-box h2 { font-weight: 700; }
+.sheet-btns button { font-family: var(--font-display); font-weight: 700; font-size: 19px; background: #3fae6a; color: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.sheet-btns button.primary { background: var(--gold); color: var(--ink); text-shadow: none; box-shadow: 0 4px 0 var(--ink); }
+.sheet-btns button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+#menu button { font-weight: 700; }
+@media (max-height: 700px) { #moves { width: 70px; height: 70px; } #moves b { font-size: 30px; } #tip { font-size: 14px; padding: 5px 10px; } }
+@media (prefers-reduced-motion: reduce) { #moves, #moves.low, #moves .bubble::after, #tip, #toast, #toast img { animation: none; } }
+#moves { border: 0; background: none; padding: 0; }
+#crowns .slot { width: 32px; height: 32px; }
+#crowns .slot.on { filter: drop-shadow(0 0 6px rgba(255, 201, 60, 0.9)); }

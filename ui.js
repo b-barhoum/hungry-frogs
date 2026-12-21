@@ -81,19 +81,20 @@
     W = g.width; H = g.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
     stage.width = Math.round(W * dpr); stage.height = Math.round(H * dpr);
     if (!V) return;
-    var hud = rectIn($('hud')), bar = rectIn($('bar')), top = hud.y + hud.h + 10;
-    var tip = $('tip');
-    tip.style.top = top + 'px'; tip.style.bottom = 'auto';
-    $('mult').style.top = top + 'px';
-    // keep a strip for the tip (the pond's own, or a power's) so it never covers the pads
-    var was = tip.hidden, text = tip.textContent;
-    tip.hidden = false; if (!L.tip) tip.textContent = ITEM_TIPS.rainbow;
-    top += Math.min(tip.offsetHeight, 64) + 8;
-    tip.textContent = text; tip.hidden = was;
-    var availH = bar.y - 8 - top;
+    var hud = rectIn($('hud')), bar = rectIn($('bar')), notes = $('notes'), box = $('jarBox');
+    // Under the pond's name: a strip for tips and pickup labels, kept free so they never cover the pads.
+    var top = hud.y + hud.h + 6, noteH = H < 700 ? 62 : 72;
+    notes.style.top = top + 'px'; notes.style.height = noteH + 'px';
+    top += noteH + 6;
+    var jarH = box.offsetHeight || 80;
+    var availH = bar.y - 6 - top - jarH - 4;
     V.cell = Math.max(24, Math.min((W - 16) / V.w, availH / V.h, 86));
     V.ox = (W - V.cell * V.w) / 2;
-    V.oy = top + (availH - V.cell * V.h) / 2;
+    V.oy = top + jarH + 4 + Math.max(0, (availH - V.cell * V.h) / 2);
+    // the jar sits right on top of the pond, as wide as it
+    var bw = Math.max(Math.min(W - 16, 300), V.cell * V.w);
+    box.style.left = (W - bw) / 2 + 'px'; box.style.width = bw + 'px'; box.style.top = (V.oy - jarH - 4) + 'px';
+    $('mult').style.top = (V.oy - jarH - 6) + 'px'; $('mult').style.right = ((W - bw) / 2) + 'px';
   }
   window.addEventListener('resize', layout);
 
@@ -168,6 +169,7 @@
   function setMoves(n) {
     V.moves = n; $('movesNum').textContent = n;
     var m = $('moves'); m.classList.toggle('low', n <= 3); m.classList.remove('tick'); void m.offsetWidth; m.classList.add('tick');
+    var r = rectIn(m); if (V.cell && r.w) burst(r.x + r.w / 2, r.y + r.h / 2, n <= 3 ? '#ff9a8a' : '#bff3ff', 6, 0.7);
   }
   function addScore(p) { V.score += p; $('scoreNum').textContent = V.score; }
   function jarTip() { var r = rectIn($('jar')); return [r.x + Math.max(14, r.w * V.jar / S.need), r.y + r.h / 2]; }
@@ -238,6 +240,7 @@
   }
 
   // ---------- starting a level ----------
+  var BASE_NIGHT = 1; // the pond is drawn at dusk: the darker look of the Golden Feast, now the base
   function startLevel(i) {
     resetClock();
     levelIndex = i; L = Core.LEVELS[i];
@@ -245,7 +248,7 @@
     V = {
       w: S.w, h: S.h, cell: 60, ox: 0, oy: 0, cells: new Array(S.w * S.h).fill(null), pads: [], frogs: [],
       parts: [], rings: [], floats: [], orbs: [], beams: [], ghosts: [], fireflies: [], splashes: [], clouds: [], callout: null, bigRun: false, heat: 0,
-      shake: 0, night: 0, flash: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
+      shake: 0, night: BASE_NIGHT, flash: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
     };
     $('map').hidden = true; $('game').hidden = false; $('result').hidden = true; $('card').hidden = true;
     buildHud(); setFlames(0, false); layout();
@@ -777,7 +780,7 @@
     }).then(function () {
       Snd.sfx.smash(); shake(18);
       V.flash = 0.85; tw(V, { flash: 0 }, 450, ease.lin);
-      tw(V, { night: 0.85 }, 350);
+      tw(V, { night: Math.max(0.85, BASE_NIGHT) }, 350);
       callout('POND SMASH!', 3); V.spoke = false; speak(4);
       ring(c[0], c[1], '#ffffff', 5, 700); ring(c[0], c[1], '#ffc93c', 3.6, 560); ring(c[0], c[1], '#bfeff5', 2.2, 420);
       splashFx(c[0], c[1], 6.5, 800);
@@ -799,7 +802,7 @@
     }).then(function () { A.scale = 1; return wait(380); }).then(function () {
       // the lotuses close, the light comes back, and the frogs spring apart to the corners
       V.pads.forEach(function (p) { if (p.bloom > 0) tw(p, { bloom: 0 }, 350); });
-      tw(V, { night: 0 }, 500); Snd.music.setLively(false);
+      tw(V, { night: BASE_NIGHT }, 500); Snd.music.setLively(false);
       Snd.sfx.leap(5);
       return Promise.all(e.scatter.map(function (sc) { return jump(V.frogs[sc.f], sc.to[0], sc.to[1], 340, 1.0); }));
     });
@@ -1315,7 +1318,7 @@
     });
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     V.floats.forEach(function (f) {
-      ctx.globalAlpha = Math.max(0, f.a); ctx.font = '800 ' + Math.round(f.size * f.s) + 'px "Baloo 2", sans-serif';
+      ctx.globalAlpha = Math.max(0, f.a); ctx.font = '700 ' + Math.round(f.size * f.s) + 'px Fredoka, "Baloo 2", sans-serif';
       ctx.lineWidth = Math.max(2, f.size * 0.18); ctx.strokeStyle = 'rgba(7, 32, 38, 0.8)'; ctx.lineJoin = 'round';
       ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y);
     });
@@ -1353,16 +1356,16 @@
       var dn = drag.path.length, dh = drag.path[dn - 1], dc = center(dh[0], dh[1]), plus = 0;
       for (i = 0; i < Core.BITES.length; i++) if (dn >= Core.BITES[i][0]) plus = Core.BITES[i][1];
       var label = dn + (plus ? '  +' + plus : ''), fs = s * (dn >= Core.MIN ? 0.42 : 0.34);
-      ctx.font = '800 ' + Math.round(fs) + 'px "Baloo 2", sans-serif';
+      ctx.font = '700 ' + Math.round(fs) + 'px Fredoka, "Baloo 2", sans-serif';
       var half = ctx.measureText(label).width / 2 + 4, lx = Math.max(half, Math.min(W - half, dc[0])), ly = Math.max(fs * 0.7, dc[1] - s * 0.92);
       ctx.lineWidth = Math.max(2, fs * 0.2); ctx.strokeStyle = 'rgba(7, 32, 38, 0.85)'; ctx.lineJoin = 'round';
       ctx.strokeText(label, lx, ly); ctx.fillStyle = dn >= Core.MIN ? '#ffc93c' : '#ffffff'; ctx.fillText(label, lx, ly);
     }
     if (V.callout) {
       var co = V.callout, size = Math.min(W * 0.13, s * 0.95) * co.s;
-      ctx.font = '800 ' + Math.round(size) + 'px "Baloo 2", sans-serif';
+      ctx.font = '700 ' + Math.round(size) + 'px Fredoka, "Baloo 2", sans-serif';
       var wide = ctx.measureText(co.text).width;
-      if (wide > W * 0.9) { size *= W * 0.9 / wide; ctx.font = '800 ' + Math.round(size) + 'px "Baloo 2", sans-serif'; }
+      if (wide > W * 0.9) { size *= W * 0.9 / wide; ctx.font = '700 ' + Math.round(size) + 'px Fredoka, "Baloo 2", sans-serif'; }
       ctx.globalAlpha = Math.max(0, co.a);
       ctx.lineWidth = size * 0.16; ctx.strokeStyle = '#072026'; ctx.lineJoin = 'round';
       var cy2 = V.oy + V.h * s * 0.3;
@@ -1620,6 +1623,7 @@
   window.addEventListener('orientationchange', function () { setTimeout(fitScreen, 300); });
 
   showMap(-1);
+  if (document.fonts && document.fonts.load) { document.fonts.load('700 20px Fredoka'); document.fonts.load('500 16px Fredoka'); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!$('map').hidden) showMap(-1); });
 
   // For checks in the browser console.

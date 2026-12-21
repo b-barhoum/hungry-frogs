@@ -260,7 +260,7 @@
     }
     // Recorded cheers: assets/voice-1.mp3 to voice-5.mp3, played like any other sound, so
     // they work where the phone will not speak. clip(n) is true if that recording played.
-    var clips = {}, VOICE_VOL = 1.5;
+    var clips = {}, VOICE_VOL = 0.75;
     function loadClips() {
       if (!ac || clips.asked) return;
       clips.asked = true;
