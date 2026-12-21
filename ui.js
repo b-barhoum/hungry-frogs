@@ -339,7 +339,7 @@
   function doBonus(e) {
     var o = V.frogs[e.f], col = COL[o.c], c = center(e.x, e.y);
     A.scale = 1; V.bigRun = false;
-    callout(TRAIL_CALLS[e.level], e.level - 1);
+    callout(e.perfect ? (e.level ? 'Perfect ' + TRAIL_CALLS[e.level] : 'Perfect line!') : TRAIL_CALLS[e.level], Math.max(e.perfect ? 1 : 0, e.level - 1));
     if (e.level >= 2) {
       splashFx(c[0], c[1], 2 + 0.6 * e.level, 520);
       ring(c[0], c[1], col.main, 1.5 + 0.35 * e.level, 480); ring(c[0], c[1], '#ffffff', 1 + 0.3 * e.level, 380);
@@ -385,6 +385,13 @@
     ring(c[0], c[1], '#ffc93c', 1.6, 450);
     floatText(c[0], c[1] - V.cell * 0.4, '×' + e.mult, '#ffc93c', V.cell * 0.6);
     return wait(220);
+  }
+  function doMoves(e) { // a dewdrop: two more moves
+    var c = center(e.x, e.y);
+    Snd.sfx.star(); setMoves(e.moves);
+    ring(c[0], c[1], '#bfeff5', 1.5, 450); burst(c[0], c[1], '#bfeff5', 12, 1);
+    floatText(c[0], c[1] - V.cell * 0.4, '+' + e.add + ' moves', '#ffffff', V.cell * 0.42);
+    return wait(200);
   }
   function doFly(e) {
     var o = V.frogs[e.f], beam = { x: e.x, y: e.y, a: 1 };
@@ -729,6 +736,7 @@
           case 'bonus': return doBonus(e);
           case 'paint': return doPaint(e);
           case 'star': return doStar(e);
+          case 'moves': return doMoves(e);
           case 'fly': return doFly(e);
           case 'blast': return doBlast(e);
           case 'rainbow': return doRainbow(e);
@@ -776,7 +784,7 @@
     if (V.tutor && V.hint && V.hint.f !== o.id) { // the lesson is about one frog: the others only croak
       Snd.sfx.croak(o.c); jump(o, o.x, o.y, 220, 0.25); return;
     }
-    drag = { id: o.id, path: [], at: at || null };
+    drag = { id: o.id, path: [], at: at || null, sx: 0, sy: 0, jumps: [] }; // jumps: bounce-petal hops, each { n, dx, dy }
     if (V.hint && V.hint.f !== o.id) V.hint = null;
   }
   // Take the line onto pad (x, y) if the rules allow. Stepping back onto the pad before the head undoes a step.
@@ -785,8 +793,12 @@
     var f = S.frogs[drag.id], o = V.frogs[drag.id], p = drag.path, n = p.length, head = lineHead();
     if (x === head[0] && y === head[1]) return false;
     var prev = n > 1 ? p[n - 2] : [f.x, f.y];
+    var lastJump = drag.jumps[drag.jumps.length - 1];
+    var landed = !!lastJump && lastJump.n === n; // sitting on the far petal: only undoJump() goes back from here
+    if (landed && x === prev[0] && y === prev[1]) return false;
     if (n && x === prev[0] && y === prev[1]) {
       var off = p.pop(); lift(off[0], off[1], false); Snd.sfx.tick(Math.max(0, n - 2));
+      drag.jumps = drag.jumps.filter(function (j) { return j.n <= p.length; });
       if (!p.length) o.look = [0, 0.4];
       return true;
     }
@@ -795,18 +807,42 @@
     for (var i = 0; i < n; i++) if (p[i][0] === x && p[i][1] === y) return false;
     p.push([x, y]); lift(x, y, true); Snd.sfx.tick(n);
     if (n === 0) o.look = [x - f.x, y - f.y];
+    if (Core.isBounce(Core.at(S, x, y))) { // a bounce petal: the line carries on from the other petal
+      var others = Core.bounces(S).filter(function (b) { return !p.some(function (q) { return q[0] === b[0] && q[1] === b[1]; }); });
+      if (others.length) {
+        var to = others[0];
+        p.push(to); lift(to[0], to[1], true); Snd.sfx.leap(3);
+        var tc = center(to[0], to[1]); ring(tc[0], tc[1], '#ff8fc4', 0.9, 380);
+        drag.jumps.push({ n: p.length, dx: to[0] - x, dy: to[1] - y });
+        drag.sx += to[0] - x; drag.sy += to[1] - y;
+      }
+    }
     return true;
   }
+  // Back off a bounce: both petals leave the line and the finger is over the first one's side again.
+  function undoJump() {
+    var j = drag.jumps.pop(), p = drag.path;
+    drag.sx -= j.dx; drag.sy -= j.dy;
+    for (var k = 0; k < 2; k++) { var off = p.pop(); lift(off[0], off[1], false); }
+    Snd.sfx.tick(Math.max(0, p.length));
+    if (!p.length) V.frogs[drag.id].look = [0, 0.4];
+  }
   // The pad under the finger. Near a corner it is no pad at all, so a diagonal step does not catch the pads beside it.
-  function padAt(p) {
-    var fx = (p[0] - V.ox) / V.cell, fy = (p[1] - V.oy) / V.cell, x = Math.floor(fx), y = Math.floor(fy);
+  function padAt(p, sx, sy) {
+    var fx = (p[0] - V.ox) / V.cell + (sx || 0), fy = (p[1] - V.oy) / V.cell + (sy || 0), x = Math.floor(fx), y = Math.floor(fy);
     if (Math.hypot(fx - x - 0.5, fy - y - 0.5) > 0.42) return null;
     return [x, y];
   }
   function trace(p) { // follow the finger from where it last was, so a quick drag skips no pad
     var from = drag.at || p, d = Math.hypot(p[0] - from[0], p[1] - from[1]), steps = Math.max(1, Math.ceil(d / (V.cell * 0.2)));
     for (var k = 1; k <= steps; k++) {
-      var q = padAt([from[0] + (p[0] - from[0]) * k / steps, from[1] + (p[1] - from[1]) * k / steps]);
+      var at = [from[0] + (p[0] - from[0]) * k / steps, from[1] + (p[1] - from[1]) * k / steps];
+      var j = drag.jumps[drag.jumps.length - 1];
+      if (j && j.n === drag.path.length) { // sitting on the far petal: has the finger gone back the way it came?
+        var back = padAt(at, drag.sx - j.dx, drag.sy - j.dy), n = drag.path.length, f = S.frogs[drag.id], before = n > 2 ? drag.path[n - 3] : [f.x, f.y];
+        if (back && back[0] === before[0] && back[1] === before[1]) { undoJump(); continue; }
+      }
+      var q = padAt(at, drag.sx, drag.sy);
       if (q) extendLine(q[0], q[1]);
     }
     drag.at = p;
@@ -849,6 +885,8 @@
     rainbow: 'A rainbow bug, left by a line of thirteen. It counts as any colour. Draw through it and the frog takes every shape of its own colour.',
     paint: 'A paint flower. It counts as any colour. Draw through it to turn the shapes around into the frog\u2019s colour.',
     fly: 'A dragonfly. It counts as any colour. Draw through it to catch every shape in that row and column.',
+    bounce: 'A bounce petal. Draw onto one and your line carries on from the other, right across the pond.',
+    moves: 'A dewdrop. Draw through it for two more moves.',
     star: 'A star. It counts as any colour. Draw through it and every shape counts double for that move.'
   };
   function itemTip() { // explains an item the first two times its kind waits on a pond
@@ -1056,7 +1094,10 @@
       var lf = V.frogs[drag.id], enough = drag.path.length >= Core.MIN;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); c = center(lf.x, lf.y); ctx.moveTo(c[0], c[1]);
-      drag.path.forEach(function (q) { var qc = center(q[0], q[1]); ctx.lineTo(qc[0], qc[1]); });
+      drag.path.forEach(function (q, n) {
+        var qc = center(q[0], q[1]), hopped = drag.jumps.some(function (j) { return j.n === n + 1; });
+        if (hopped) ctx.moveTo(qc[0], qc[1]); else ctx.lineTo(qc[0], qc[1]);
+      });
       ctx.globalAlpha = enough ? 0.95 : 0.6;
       ctx.strokeStyle = 'rgba(7, 32, 38, 0.5)'; ctx.lineWidth = s * 0.3; ctx.stroke();
       ctx.strokeStyle = COL[lf.c].main; ctx.lineWidth = s * 0.22; ctx.stroke();
@@ -1258,7 +1299,12 @@
   function press(id, fn) { $(id).addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); fn(); }); }
   press('btnHint', showHint);
   press('btnRestart', function () { startLevel(levelIndex); });
-  press('btnMap', function () { showMap(-1); });
+  function menu(open) { $('menu').hidden = !open; $('btnMenu').setAttribute('aria-expanded', String(open)); }
+  press('btnMenu', function () { menu($('menu').hidden); });
+  $('btnHint').addEventListener('click', function () { menu(false); });
+  $('btnRestart').addEventListener('click', function () { menu(false); });
+  stage.addEventListener('pointerdown', function () { menu(false); });
+  press('btnMap', function () { menu(false); showMap(-1); });
   press('btnToMap', function () { showMap(-1); });
   press('btnAgain', function () { startLevel(levelIndex); });
   press('btnNext', function () { showMap(levelIndex + 1); });
@@ -1411,7 +1457,20 @@
     var f = Math.pow(0.992, dt); cam.vx *= f; cam.vy *= f;
     camApply();
   }
-  window.addEventListener('resize', function () { if (!$('map').hidden) showMap(-1); });
+  function fitScreen() {
+    var root = document.documentElement, vv = window.visualViewport;
+    root.style.setProperty('--vh', Math.round(vv ? vv.height : window.innerHeight) + 'px');
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top, 0px);visibility:hidden';
+    document.body.appendChild(probe);
+    var top = probe.offsetHeight; probe.remove();
+    var home = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    if (home && !top && /iPhone|iPad|iPod/.test(navigator.userAgent)) { root.style.setProperty('--sat', '50px'); root.style.setProperty('--sab', '30px'); }
+  }
+  fitScreen();
+  window.addEventListener('resize', function () { fitScreen(); if (!$('map').hidden) showMap(-1); else layout(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreen);
+  window.addEventListener('orientationchange', function () { setTimeout(fitScreen, 300); });
 
   showMap(-1);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!$('map').hidden) showMap(-1); });

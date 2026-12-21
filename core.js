@@ -22,28 +22,56 @@
       need: 60, moves: 12, clump: 0.14, marks: [], gold: [], pre: [], stars: [6, 8], tutor: true,
       tip: 'Put your finger on the glowing frog, drag across the four shapes of its colour, then let go.' },
     { name: 'Stepping Stones', w: 6, h: 7, rocks: [], frogs: [[0, 0, 6], [1, 5, 0], [2, 1, 2], [3, 4, 5]],
-      need: 80, moves: 8, clump: 0.14, marks: [], gold: [], pre: [], stars: [3, 5],
+      need: 90, moves: 8, clump: 0.14, marks: [], gold: [], pre: [], stars: [3, 5],
       tip: 'Draw across four or more shapes of a frog\u2019s colour, in any direction. A line of seven or more ends with a splash.' },
     { name: 'Painted Shallows', w: 6, h: 7, rocks: [], frogs: [[0, 2, 3], [1, 3, 3], [2, 1, 1], [3, 4, 5]],
-      need: 100, moves: 9, clump: 0.14, marks: [[0.3, 'paint'], [0.65, 'paint']], gold: [], pre: [['paint', 4, 1]], stars: [4, 6],
+      need: 115, moves: 9, clump: 0.14, marks: [[0.3, 'paint'], [0.65, 'paint']], gold: [], pre: [['paint', 4, 1]], stars: [4, 6],
       tip: 'A petal counts as any colour. Draw your line through it to set it off.' },
     { name: 'Huddle Cove', w: 7, h: 7, rocks: [], frogs: [[0, 2, 5], [1, 5, 2], [2, 2, 2], [3, 4, 4]],
-      need: 135, moves: 10, clump: 0.14, marks: [[0.3, 'paint'], [0.65, 'paint']], gold: [], pre: [], stars: [4, 6],
+      need: 150, moves: 10, clump: 0.14, marks: [[0.3, 'paint'], [0.6, 'moves']], gold: [], pre: [['moves', 3, 1]], stars: [4, 6],
       tip: 'End your line beside another frog for a high five. Three together start a fight. All four make a Pond Smash.' },
     { name: 'Golden Hour', w: 7, h: 8, rocks: [], frogs: [[0, 1, 6], [1, 5, 1], [2, 3, 3], [3, 3, 5]],
-      need: 220, moves: 10, clump: 0.14, marks: [[0.2, 'star'], [0.5, 'paint'], [0.75, 'star']], gold: [0.08, 0.35, 0.6], pre: [['star', 4, 1]], stars: [4, 6],
+      need: 265, moves: 10, clump: 0.14, marks: [[0.2, 'star'], [0.5, 'paint'], [0.75, 'star']], gold: [0.08, 0.35, 0.6], pre: [['star', 4, 1]], stars: [4, 6],
       tip: 'Catch all three golden fireflies to finish with a Golden Feast. A firefly counts as any colour, so any frog can catch it.' },
     { name: 'Dragonfly Bend', w: 7, h: 8, rocks: [], frogs: [[0, 1, 1], [1, 5, 6], [2, 5, 1], [3, 1, 6]],
-      need: 230, moves: 11, clump: 0.14, marks: [[0.2, 'fly'], [0.45, 'paint'], [0.72, 'fly']], gold: [0.08, 0.35, 0.6], pre: [['fly', 2, 4]], stars: [5, 7], tip: '' },
-    { name: 'Mossy Gate', w: 7, h: 8, rocks: [], frogs: [[0, 1, 6], [1, 5, 1], [2, 5, 5], [3, 1, 2]],
-      need: 285, moves: 12, clump: 0.14, marks: [[0.18, 'paint'], [0.4, 'star'], [0.62, 'fly'], [0.82, 'paint']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' },
-    { name: 'Heron Shadow', w: 7, h: 9, rocks: [], frogs: [[0, 2, 2], [1, 4, 2], [2, 2, 6], [3, 4, 6]],
-      need: 320, moves: 12, clump: 0.14, marks: [[0.18, 'star'], [0.4, 'fly'], [0.62, 'paint'], [0.82, 'star']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' },
-    { name: 'Lantern Reach', w: 7, h: 9, rocks: [], frogs: [[0, 3, 7], [1, 3, 1], [2, 1, 4], [3, 5, 4]],
-      need: 345, moves: 13, clump: 0.14, marks: [[0.18, 'fly'], [0.4, 'paint'], [0.62, 'star'], [0.82, 'fly']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 8], tip: '' },
-    { name: 'Moonlit Deep', w: 7, h: 9, rocks: [], frogs: [[0, 1, 4], [1, 5, 4], [2, 3, 1], [3, 3, 7]],
-      need: 370, moves: 14, clump: 0.14, marks: [[0.16, 'paint'], [0.36, 'star'], [0.58, 'fly'], [0.8, 'paint']], gold: [0.08, 0.36, 0.62], pre: [], stars: [6, 9], tip: '' }
+      need: 295, moves: 11, clump: 0.14, marks: [[0.25, 'fly'], [0.5, 'bounce'], [0.75, 'moves']], gold: [0.08, 0.35, 0.6], pre: [['bounce', 1, 4], ['bounce', 5, 3]], stars: [5, 7], tip: 'A bounce petal carries your line to the other petal, so one line can cross the pond.' },
+    { name: 'Mossy Gate', w: 7, h: 8, rocks: [[3, 3], [3, 4]], frogs: [[0, 1, 6], [1, 5, 1], [2, 5, 5], [3, 1, 2]],
+      need: 290, moves: 12, clump: 0.14, marks: [[0.18, 'paint'], [0.4, 'bounce'], [0.62, 'fly'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: 'Stones block a line. Look for the route around them.' },
+    { name: 'Heron Shadow', w: 7, h: 9, rocks: [[3, 4], [0, 4], [6, 4]], frogs: [[0, 2, 2], [1, 4, 2], [2, 2, 6], [3, 4, 6]],
+      need: 300, moves: 12, clump: 0.14, marks: [[0.18, 'star'], [0.4, 'bounce'], [0.62, 'paint'], [0.82, 'moves']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' },
+    { name: 'Lantern Reach', w: 7, h: 9, rocks: [[2, 2], [4, 2], [2, 6], [4, 6]], frogs: [[0, 3, 7], [1, 3, 1], [2, 1, 4], [3, 5, 4]],
+      need: 315, moves: 13, clump: 0.14, marks: [[0.18, 'bounce'], [0.4, 'paint'], [0.62, 'star'], [0.82, 'bounce']], gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 8], tip: '' },
+    { name: 'Moonlit Deep', w: 7, h: 9, rocks: [[3, 4], [1, 2], [5, 6], [2, 6], [4, 2]], frogs: [[0, 1, 4], [1, 5, 4], [2, 3, 1], [3, 3, 7]],
+      need: 340, moves: 14, clump: 0.14, marks: [[0.16, 'bounce'], [0.36, 'star'], [0.58, 'moves'], [0.8, 'bounce']], gold: [0.08, 0.36, 0.62], pre: [], stars: [6, 9], tip: '' }
   ];
+  // Ponds 11 to 50 follow a recipe: the same seven-wide pond, with more stones and
+  // a changing mix of pickups the further up the river you go. JARS holds each one's
+  // jar size, set by auto-play with tune.js.
+  var NAMES = ['Willow Bank', 'Cattail Run', 'Otter Slide', 'Pebble Ford', 'Misty Hollow', 'Fern Gully', 'Turtle Rock', 'Sunken Log', 'Minnow Pool', 'Heron Marsh',
+    'Bramble Creek', 'Firefly Glade', 'Mudskipper Flat', 'Clover Bend', 'Driftwood Bay', 'Newt Nook', 'Rushing Weir', 'Lotus Court', 'Kingfisher Perch', 'Beaver Dam',
+    'Thistle Brook', 'Glow Worm Cave', 'Slippery Steps', 'Midge Meadow', 'Old Mill Pond', 'Tadpole Deep', 'Echo Falls', 'Moss Garden', 'Starlit Shoal', 'Bulrush Maze',
+    'Amber Shallows', 'Whisper Reeds', 'Crane Landing', 'Stonefly Rapids', 'Hidden Spring', 'Twilight Fen', 'Raincatcher Pool', 'Thunder Weir', 'Silver Source', 'Frog King\u2019s Pond'];
+  var JARS = [350, 375, 375, 405, 285, 375, 390, 415, 380, 430, 415, 405, 395, 380, 370, 435, 345, 395, 390, 455, 410, 350, 420, 505, 430, 470, 405, 470, 265, 415, 460, 465, 260, 355, 445, 455, 260, 390, 340, 510];
+  (function () {
+    var kinds = ['paint', 'star', 'fly', 'bounce', 'moves'];
+    var spots = [[[1, 1], [5, 6], [5, 1], [1, 6]], [[3, 1], [3, 6], [1, 4], [5, 3]], [[2, 2], [4, 5], [4, 2], [2, 5]], [[0, 3], [6, 4], [3, 0], [3, 7]]];
+    for (var n = 10; n < 50; n++) {
+      var k = n - 10, seed = 9001 + n * 7919, w = 7, h = k % 2 ? 9 : 8;
+      var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      var frogs = spots[k % 4].map(function (q, c) { return [(c + k) % 4, q[0], q[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
+      var taken = {}, rocks = [], want = Math.min(7, 2 + Math.floor(k / 7));
+      frogs.forEach(function (f) { taken[f[1] + ',' + f[2]] = true; });
+      for (var guard = 0; rocks.length < want && guard < 200; guard++) { // stones come in mirrored pairs
+        var x = Math.floor(rnd() * w), y = 1 + Math.floor(rnd() * (h - 2)), mx = w - 1 - x, my = h - 1 - y;
+        if (taken[x + ',' + y] || taken[mx + ',' + my]) continue;
+        taken[x + ',' + y] = true; rocks.push([x, y]);
+        if ((mx !== x || my !== y) && rocks.length < want) { taken[mx + ',' + my] = true; rocks.push([mx, my]); }
+      }
+      var marks = [0.16, 0.36, 0.58, 0.8].map(function (at, i) { return [at, kinds[(k + i * 2 + Math.floor(rnd() * 2)) % kinds.length]]; });
+      LEVELS.push({ name: NAMES[k], w: w, h: h, rocks: rocks, frogs: frogs, need: JARS[k] || 340 + k * 6, moves: 12 + k % 4, clump: 0.14,
+        marks: marks, gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' });
+    }
+  })();
 
   function rnd(S) { // mulberry32, state kept in S.seed so a state can be copied
     S.seed = (S.seed + 0x6D2B79F5) | 0;
@@ -130,18 +158,34 @@
     var seen = {}, px = f.x, py = f.y;
     for (var i = 0; i < path.length; i++) {
       var x = path[i][0], y = path[i][1], k = x + ',' + y;
-      if (!inside(S, x, y) || Math.max(Math.abs(x - px), Math.abs(y - py)) !== 1 || seen[k] || !food(f, at(S, x, y))) return false;
+      var hopOver = i > 0 && isBounce(at(S, px, py)) && isBounce(at(S, x, y));
+      if (!inside(S, x, y) || (Math.max(Math.abs(x - px), Math.abs(y - py)) !== 1 && !hopOver) || seen[k] || !food(f, at(S, x, y))) return false;
       seen[k] = true; px = x; py = y;
     }
     return true;
   }
+  // Bounce petals. A line that reaches one may carry on from any other, wherever it is.
+  function isBounce(g) { return !!g && g.t === 'item' && g.k === 'bounce'; }
+  function bounces(S) {
+    var out = [];
+    for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) if (isBounce(at(S, x, y))) out.push([x, y]);
+    return out;
+  }
+  // The pads a line can step to from (x, y): the eight around it, and from a bounce petal the other petals.
+  function steps(S, x, y, B, home) {
+    var out = [];
+    for (var i = 0; i < 8; i++) out.push([x + LINE[i][0], y + LINE[i][1]]);
+    if (!home && B.length > 1 && isBounce(at(S, x, y))) B.forEach(function (b) { if (b[0] !== x || b[1] !== y) out.push(b); });
+    return out;
+  }
   // How long a line the frog could draw from where it sits, counted up to cap.
   function reach(S, f, cap) {
-    var seen = {}, best = 0;
+    var seen = {}, best = 0, B = bounces(S);
     (function go(x, y, n) {
       if (n > best) best = n;
-      for (var i = 0; i < 8 && best < cap; i++) {
-        var nx = x + LINE[i][0], ny = y + LINE[i][1], k = nx + ',' + ny;
+      var st = steps(S, x, y, B, n === 0);
+      for (var i = 0; i < st.length && best < cap; i++) {
+        var nx = st[i][0], ny = st[i][1], k = nx + ',' + ny;
         if (!inside(S, nx, ny) || seen[k] || !food(f, at(S, nx, ny))) continue;
         seen[k] = true; go(nx, ny, n + 1); seen[k] = false;
       }
@@ -151,11 +195,12 @@
   // The longest line the frog could draw, as a list of pads. The search stops
   // after `budget` steps, so on a big patch it is the longest one found by then.
   function longest(S, f, budget) {
-    var seen = {}, best = [], cur = [], left = budget || 4000;
+    var seen = {}, best = [], cur = [], left = budget || 4000, B = bounces(S);
     (function go(x, y) {
       if (cur.length > best.length) best = cur.slice();
-      for (var i = 0; i < 8 && left > 0; i++) {
-        var nx = x + LINE[i][0], ny = y + LINE[i][1], k = nx + ',' + ny;
+      var st = steps(S, x, y, B, !cur.length);
+      for (var i = 0; i < st.length && left > 0; i++) {
+        var nx = st[i][0], ny = st[i][1], k = nx + ',' + ny;
         if (!inside(S, nx, ny) || seen[k] || !food(f, at(S, nx, ny))) continue;
         left--; seen[k] = true; cur.push([nx, ny]); go(nx, ny); cur.pop(); seen[k] = false;
       }
@@ -271,6 +316,9 @@
     } else if (k === 'star') {
       S.mult++;
       ev.push({ e: 'star', f: f.id, x: p.x, y: p.y, mult: S.mult });
+    } else if (k === 'moves') { // a dewdrop: two more moves
+      S.moves += 2;
+      ev.push({ e: 'moves', f: f.id, x: p.x, y: p.y, add: 2, moves: S.moves });
     } else if (k === 'paint') {
       paintAround(S, f, p, 1, ev);
     } else if (k === 'fly') {
@@ -343,6 +391,7 @@
   var CHARGE = 22; // bugs a frog eats along its trails to fill its power
   var CHAIN = [0, 0, 3, 6, 9, 12]; // bonus bugs for the second, third... trail set off by one move
   var FLAME = { min: 12, need: 3, moves: 3 }; // frenzy meter: bugs a move must eat for a flame, flames for a Frenzy, moves it lasts
+  var PERFECT = [6, 8]; // a line of at least this many that is the frog's longest earns this bonus
   var HIGH_FIVE = 7; // charge each frog gains from a high five: a quarter of its ring
 
   // The frog lands on pad t. A bug of its colour is eaten, any other bug flits back
@@ -465,6 +514,11 @@
       put(S, p[0], p[1], { t: 'item', k: k });
       ev.push({ e: 'drop', k: k, x: p[0], y: p[1], mark: S.markIdx - 1 });
       dropped++;
+      if (k === 'bounce') { // its partner lands as far away as it can
+        var rest = any.filter(function (q) { return q[0] !== p[0] || q[1] !== p[1]; }), far = null, fd = -1;
+        rest.forEach(function (q) { var d = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]); if (d > fd) { fd = d; far = q; } });
+        if (far) { put(S, far[0], far[1], { t: 'item', k: k }); ev.push({ e: 'drop', k: k, x: far[0], y: far[1], mark: S.markIdx - 1 }); }
+      }
     }
     return dropped;
   }
@@ -590,6 +644,7 @@
     var f = S.frogs[fid];
     if (!f || !lineOk(S, f, path)) return null;
     var ev = [], hot = S.frenzyLeft > 0, lead = null, eaten = [];
+    var top = longest(S, f, 5000).length; // the longest line this frog had
     S.moves--; S.n = 0; S.mult = hot ? 2 : 1; S.combo = 0; S.fired = {}; S.fights = 0;
     path.forEach(function (t) {
       var e = hop(S, f, [t[0], t[1]], ev, false);
@@ -599,10 +654,12 @@
     // The longer the line, the bigger the bonus, and a long one leaves a special bug behind.
     var level = 0, bonus = 0, len = path.length;
     for (var b = 0; b < BITES.length; b++) if (len >= BITES[b][0]) { level = b + 1; bonus = BITES[b][1] * S.mult; }
+    var perfect = len >= top && len >= PERFECT[0]; // the frog's longest line, found
+    if (perfect) bonus += PERFECT[1] * S.mult;
     lead.move = true; lead.first = true; lead.level = level; lead.drawn = true;
     if (bonus) {
       S.jar += bonus; S.score += bonus * 50;
-      ev.push({ e: 'bonus', f: f.id, x: f.x, y: f.y, n: len, level: level, bonus: bonus, bonusPts: bonus * 50, jar: Math.min(S.jar, S.need) });
+      ev.push({ e: 'bonus', f: f.id, x: f.x, y: f.y, n: len, level: level, perfect: perfect, bonus: bonus, bonusPts: bonus * 50, jar: Math.min(S.jar, S.need) });
     }
     if (level >= 2 && S.jar < S.need) {
       var free = eaten.filter(function (q) { return !at(S, q[0], q[1]); });
@@ -782,7 +839,7 @@
 
   root.FrogCore = {
     LEVELS: LEVELS, DIRS: DIRS, LINE: LINE, newGame: newGame, draw: draw, lineOk: lineOk, preview: preview, bestMove: bestMove,
-    longest: longest, reach: reach, offers: offers, food: food, feast: feast, pack: pack, at: at, BITES: BITES,
+    longest: longest, reach: reach, offers: offers, food: food, feast: feast, pack: pack, at: at, BITES: BITES, PERFECT: PERFECT, isBounce: isBounce, bounces: bounces,
     CHARGE: CHARGE, plan: plan, shuffle: shuffle, TUNE: TUNE, FLAME: FLAME, MIN: MIN
   };
 })(typeof window !== 'undefined' ? window : globalThis);

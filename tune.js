@@ -27,7 +27,9 @@ function total(lv, seed, style, need, moves) { // shapes caught in the level's m
   return { jar: S.jar, hit };
 }
 const pct = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
-for (let lv = 0; lv < C.LEVELS.length; lv++) {
+const from = +process.argv[3] || 0, to = Math.min(C.LEVELS.length, +process.argv[4] || C.LEVELS.length);
+for (let lv = 10; lv < 50; lv++) target[lv] = 0.92 - 0.2 * (lv - 10) / 39; // the later ponds ask for more
+for (let lv = from; lv < to; lv++) {
   const L = C.LEVELS[lv]; let need = L.need;
   for (let pass = 0; pass < 3; pass++) {
     const T = []; for (let i = 0; i < N; i++) T.push(total(lv, 500 + i * 7919 + lv * 17, 'casual', need, L.moves).jar);
