@@ -21,6 +21,8 @@ window.FROG_ASSETS = {
   bugSize: 0.64,              // bugs drawn at this share of their old size, so the frogs stand out
   tokens: true,               // true: plain flat shapes (leaf, star, circle, drop) stand in for the bug pictures below
   tokenSize: 0.56,            // how much of its pad a token covers
+  tokenPics: ['assets/token-green.webp', 'assets/token-yellow.webp', 'assets/token-red.webp', 'assets/token-blue.webp'], // pictures for the tokens: clover, star, gem, drop. Leave one as '' for the flat shape
+  tokenPicSize: 0.7,          // how much of its pad a token picture covers
   padSize: 0.92,              // and the pads a touch smaller, so water shows between them
   frogSize: 1.27,             // height of a plain pose, in pads
   bugs: ['assets/bug-green.webp', 'assets/bug-yellow.webp', 'assets/bug-red.webp', 'assets/bug-blue.webp'],

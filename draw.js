@@ -130,11 +130,18 @@
   function bugSprite(c, s) {
     var im = ASSETS.tokens ? null : pic(ASSETS.bugs[c]);
     if (!im && !ASSETS.tokens) return null;
-    var px = Math.max(16, Math.round(s * Math.min(window.devicePixelRatio || 1, 2))), key = c + ':' + px;
+    var art = ASSETS.tokens && ASSETS.tokenPics ? pic(ASSETS.tokenPics[c]) : null; // a picture for the token, once it has loaded
+    var px = Math.max(16, Math.round(s * Math.min(window.devicePixelRatio || 1, 2))), key = c + ':' + px + (art ? 'p' : '');
     if (sprites[key]) return sprites[key];
     if (spriteCount++ > 40) { sprites = {}; spriteCount = 0; }
     var cv = document.createElement('canvas'); cv.width = cv.height = px;
     var x = cv.getContext('2d'), k = COL[c], m = px / 2, B = ASSETS.bugSize || 1, u = px * B, R = u * 0.325; // B shrinks the whole bug inside its pad
+    if (art) {
+      var side = px * (ASSETS.tokenPicSize || 0.66);
+      x.shadowColor = 'rgba(7, 32, 38, 0.45)'; x.shadowBlur = px * 0.05; x.shadowOffsetY = px * 0.025;
+      x.drawImage(art, m - side / 2, m - side / 2, side, side);
+      return (sprites[key] = cv);
+    }
     if (ASSETS.tokens) { token(x, c, m, px * (ASSETS.tokenSize || 0.56) / 2); return (sprites[key] = cv); }
     x.fillStyle = 'rgba(7, 32, 38, 0.5)'; disc(x, m, m, R + u * 0.062); x.fill();
     x.fillStyle = k.main; disc(x, m, m, R + u * 0.04); x.fill();
