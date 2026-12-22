@@ -1594,14 +1594,17 @@
   // The map is a stretch of river bigger than the screen. Drag it with a finger (or
   // the mouse, or scroll) to look around, and tap a pond to play it.
   var FA = window.FROG_ASSETS || {}, MAP = D.art('map'), STOPS = FA.mapStops || [];
-  var nodePos = [], world = { w: 0, h: 0 }, cam = { x: 0, y: 0, vx: 0, vy: 0 }, mapDrag = null, mapMoved = false;
+  var nodePos = [], world = { w: 0, h: 0, x: 0 }, cam = { x: 0, y: 0, vx: 0, vy: 0 }, mapDrag = null, mapMoved = false;
   var mapView = $('mapView'), river = $('river');
+  // The map is one tall column: the islands stack upward, one screen wide each, and it scrolls up and down only.
+  function viewTop() { return $('mapHead').offsetHeight; }       // the logo bar covers the top of the view
+  function viewBottom() { return $('mapFoot').offsetHeight; }    // the play bar covers the bottom
   function camApply() {
-    cam.x = Math.max(0, Math.min(world.w - mapView.clientWidth, cam.x));
-    cam.y = Math.max(0, Math.min(world.h - mapView.clientHeight, cam.y));
-    river.style.transform = 'translate3d(' + (-cam.x) + 'px,' + (-cam.y) + 'px,0)';
+    cam.x = 0;
+    cam.y = Math.max(-viewTop() + 10, Math.min(world.h - mapView.clientHeight + viewBottom() - 10, cam.y));
+    river.style.transform = 'translate3d(' + world.x + 'px,' + (-cam.y) + 'px,0)';
   }
-  function camOn(i) { return { x: nodePos[i][0] - mapView.clientWidth / 2, y: nodePos[i][1] - mapView.clientHeight * 0.54 }; }
+  function camOn(i) { var free = mapView.clientHeight - viewTop() - viewBottom(); return { x: 0, y: nodePos[i][1] - viewTop() - free * 0.55 }; }
   function deco(cls, x, y, size, src) {
     var el = document.createElement(src ? 'img' : 'div');
     el.className = 'deco ' + cls; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = el.style.height = size + 'px';
@@ -1609,69 +1612,80 @@
     river.appendChild(el);
     return el;
   }
+  // Each island: a picture, its shape (width / height) and where its ponds sit, as [across, down] shares of
+  // the picture, from the first pond to the last. assets.js islands lists them in order; without it the one
+  // map picture repeats with mapStops.
+  function islandAt(k) {
+    var list = FA.islands && FA.islands.length ? FA.islands : null;
+    if (list) { var it = list[Math.min(k, list.length - 1)]; return { pic: D.art ? (it.pic || MAP) : MAP, shape: it.shape || FA.mapShape || 0.55, stops: it.stops && it.stops.length ? it.stops : STOPS }; }
+    return { pic: MAP, shape: FA.mapShape || 0.55, stops: STOPS.length ? STOPS : [[0.3, 0.85], [0.7, 0.68], [0.3, 0.5], [0.7, 0.32], [0.35, 0.15]] };
+  }
+  var CHAPTERS = ['Lily Shallows', 'Willow Bend', 'Misty Reeds', 'Moonlit Marsh', 'Frog King\u2019s Waters'];
+  function starsIn(from, to) { var g = 0; for (var j = from; j < to; j++) g += save.stars[j] || 0; return g; }
   function buildMap() {
-    var n = Core.LEVELS.length, vw = mapView.clientWidth || 360, vh = mapView.clientHeight || 640, i, k;
-    var art = !!(MAP && STOPS.length), per = art ? STOPS.length : 5, count = Math.ceil(n / per);
-    // Islands sit side by side, each one a little higher than the last, like steps up the river.
-    var iw = Math.min(vw * 0.94, 470), ih = iw / (FA.mapShape || 0.55), gap = iw * 0.04, rise = ih * 0.4;
-    var groupW = count * iw + (count - 1) * gap, groupH = ih + (count - 1) * rise, edge = Math.max(36, vw * 0.1), topRoom = 150, lowRoom = 90;
-    world.w = Math.max(groupW + 2 * edge, vw * 1.25); world.h = Math.max(groupH + topRoom + lowRoom, vh * 1.2);
-    var x0 = (world.w - groupW) / 2, y0 = topRoom + (world.h - topRoom - lowRoom - groupH) / 2, boxes = [];
-    river.textContent = ''; river.style.width = world.w + 'px'; river.style.height = world.h + 'px';
-    river.classList.toggle('art', art);
+    var n = Core.LEVELS.length, vw = mapView.clientWidth || 360, i, k;
+    var iw = Math.min(vw, 520), gap = Math.round(iw * 0.16), islands = [], placed = 0;
+    for (k = 0; placed < n; k++) { var isl = islandAt(k); isl.first = placed; isl.count = Math.min(isl.stops.length, n - placed); placed += isl.count; isl.h = iw / isl.shape; islands.push(isl); }
+    // the first island is at the bottom, the last at the top
+    var y = 40; for (k = islands.length - 1; k >= 0; k--) { islands[k].top = y; y += islands[k].h + gap; }
+    world.w = iw; world.h = y + 30; world.x = Math.round((vw - iw) / 2);
+    river.textContent = ''; river.style.width = iw + 'px'; river.style.height = world.h + 'px';
+    river.classList.add('art');
     nodePos = [];
-    for (i = 0; i < count; i++) {
-      var left = x0 + i * (iw + gap), top = y0 + (count - 1 - i) * rise;
-      boxes.push([left, top]);
-      for (k = 0; k < per && nodePos.length < n; k++) {
-        nodePos.push(art ? [left + iw * STOPS[k][0], top + ih * STOPS[k][1]] : [left + iw * (k % 2 ? 0.7 : 0.3), top + ih * (0.88 - k * 0.19)]);
-      }
-    }
-    // Loose lily pads, lotuses and ripples on the open water, in the same places every visit.
+    islands.forEach(function (isl) { for (k = 0; k < isl.count; k++) nodePos.push([iw * isl.stops[k][0], isl.top + isl.h * isl.stops[k][1]]); });
     var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    var padPic = D.art('pad'), lotusPic = D.art('lotus'), spots = Math.round(world.w * world.h / 26000);
-    for (i = 0; i < spots; i++) {
-      var dx = rnd() * world.w, dy = rnd() * world.h, kind = rnd(), size = 22 + rnd() * 30, onLand = false;
-      boxes.forEach(function (b) { if (dx > b[0] + iw * 0.02 && dx < b[0] + iw * 0.98 && dy > b[1] + ih * 0.02 && dy < b[1] + ih * 0.98) onLand = true; });
-      if (onLand) continue;
-      if (kind < 0.45) deco('ripple', dx, dy, size * 1.6);
-      else if (kind < 0.85 && padPic) deco('leaf', dx, dy, size, padPic).style.transform = 'translate(-50%, -50%) rotate(' + Math.round(rnd() * 360) + 'deg)';
-      else if (lotusPic) deco('leaf', dx, dy, size * 1.15, lotusPic);
-    }
-    for (i = 0; i < count; i++) {
-      if (art) {
+    var padPic = D.art('pad'), lotusPic = D.art('lotus');
+    islands.forEach(function (isl, k) {
+      if (isl.pic) {
         var im = document.createElement('img');
-        im.className = 'island'; im.alt = ''; im.src = MAP; im.draggable = false;
-        im.style.left = boxes[i][0] + 'px'; im.style.top = boxes[i][1] + 'px'; im.style.width = iw + 'px'; im.style.height = ih + 'px';
+        im.className = 'island'; im.alt = ''; im.src = isl.pic; im.draggable = false;
+        im.style.left = '0px'; im.style.top = isl.top + 'px'; im.style.width = iw + 'px'; im.style.height = isl.h + 'px';
         river.appendChild(im);
       }
-      var a = nodePos[(i + 1) * per - 1], b = nodePos[(i + 1) * per];
-      if (a && b && padPic) { // stepping pads across the water to the next island
-        var mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.18, my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.18;
-        for (k = 1; k <= 5; k++) {
-          var u = k / 6, w = 1 - u;
-          deco('leaf step', w * w * a[0] + 2 * w * u * mx + u * u * b[0], w * w * a[1] + 2 * w * u * my + u * u * b[1], 30, padPic);
-        }
+      // a few lily pads and ripples in the water between islands
+      var wy = isl.top + isl.h, wh = gap;
+      for (var d = 0; d < 4 && k > 0; d++) {
+        var dx = rnd() * iw, dy = wy + rnd() * wh;
+        if (rnd() < 0.5) deco('ripple', dx, dy, 30 + rnd() * 30);
+        else if (padPic) deco('leaf', dx, dy, 22 + rnd() * 18, rnd() < 0.8 ? padPic : lotusPic).style.transform = 'translate(-50%, -50%) rotate(' + Math.round(rnd() * 360) + 'deg)';
       }
-    }
+      var a = nodePos[isl.first + isl.count - 1], b = nodePos[isl.first + isl.count];
+      if (a && b && padPic) { // stepping pads across the water up to the next island
+        for (var q = 1; q <= 4; q++) { var u = q / 5; deco('leaf step', a[0] + (b[0] - a[0]) * u + Math.sin(u * Math.PI) * iw * 0.12, a[1] + (b[1] - a[1]) * u, 28, padPic); }
+      }
+      // the chapter sign: every ten ponds a new part of the river, with its stars
+      var ch = Math.floor(isl.first / 10);
+      if (isl.first % 10 === 0 || k === 0) {
+        var last = Math.min(n, (ch + 1) * 10), sign = document.createElement('div');
+        sign.className = 'chapter'; sign.style.top = (isl.top + isl.h + gap * 0.5) + 'px';
+        sign.innerHTML = '<b></b><span><img alt="" src="' + (STAR || '') + '"><i></i></span>';
+        sign.querySelector('b').textContent = CHAPTERS[ch] || ('Ponds ' + (ch * 10 + 1) + '\u2013' + last);
+        sign.querySelector('i').textContent = starsIn(ch * 10, last) + ' / ' + (last - ch * 10) * 3;
+        river.appendChild(sign);
+      }
+    });
     var current = Math.min(save.unlocked, n) - 1;
     Core.LEVELS.forEach(function (lv, j) {
       var bt = document.createElement('button'), open = j < save.unlocked, got = save.stars[j] || 0;
       bt.type = 'button';
-      bt.className = 'node ' + (j % 2 ? 'right' : 'left') + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '');
+      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (lv.puzzle ? ' puzzle' : '');
       bt.style.left = nodePos[j][0] + 'px'; bt.style.top = nodePos[j][1] + 'px';
       bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + lv.name + (open ? '' : ', locked'));
-      bt.innerHTML = '<span class="pad">' + (j + 1) + '</span><span class="name"></span><span class="stars">' + starRow(got) + '</span>';
+      bt.innerHTML = '<span class="pad">' + (j + 1) + '</span><span class="stars">' + starRow(got) + '</span><span class="name"></span>';
       bt.querySelector('.name').textContent = (lv.time ? '\u23F1 ' : '') + lv.name;
       if (save.gold[j]) { var cr = document.createElement('img'); cr.className = 'crownBadge'; cr.alt = 'Golden Feast'; cr.src = D.crownIcon(30); bt.appendChild(cr); }
       if (open) bt.addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); startLevel(j); });
       else bt.disabled = true;
       bt.addEventListener('focus', function () { // reached with the keyboard: bring it into view
         if (!bt.matches(':focus-visible')) return;
-        var t = camOn(j); cam.x = t.x; cam.y = t.y; cam.vx = cam.vy = 0; camApply();
+        var t = camOn(j); cam.y = t.y; cam.vx = cam.vy = 0; camApply();
       });
       river.appendChild(bt);
     });
+    // the bars over the map: stars for the whole river, and a big button for the next pond
+    $('mapStars').textContent = starsIn(0, n) + ' / ' + n * 3;
+    $('btnPlay').textContent = 'Play pond ' + (current + 1);
+    $('btnPlay').onclick = function () { Snd.start(); Snd.sfx.tap(); startLevel(current); };
     var mk = document.createElement('div'); mk.id = 'marker';
     var mi = document.createElement('img'); mi.alt = ''; mi.draggable = false; mi.src = D.frogIcon(0, 64); mk.appendChild(mi);
     river.appendChild(mk);
@@ -1684,13 +1698,13 @@
     var mk = buildMap(), n = Core.LEVELS.length;
     var at = travelTo > 0 ? travelTo - 1 : Math.min(save.unlocked, n) - 1, t0 = camOn(at);
     mk.style.left = nodePos[at][0] + 'px'; mk.style.top = nodePos[at][1] + 'px';
-    cam.x = t0.x; cam.y = t0.y; cam.vx = cam.vy = 0; camApply();
+    cam.y = t0.y; cam.vx = cam.vy = 0; camApply();
     if (travelTo > 0 && travelTo < n) {
       wait(350).then(function () {
         var t1 = camOn(travelTo);
         mk.classList.add('hop'); Snd.sfx.leap(4);
         mk.style.left = nodePos[travelTo][0] + 'px'; mk.style.top = nodePos[travelTo][1] + 'px';
-        tw(cam, { x: t1.x, y: t1.y }, 750, ease.io, camApply); // the view follows the frog
+        tw(cam, { y: t1.y }, 750, ease.io, camApply); // the view follows the frog
         return wait(700);
       }).then(function () { Snd.sfx.land(); return wait(550); }).then(function () { if (!$('map').hidden) startLevel(travelTo); });
     }
@@ -1706,24 +1720,23 @@
     if (!mapDrag || e.pointerId !== mapDrag.id) return;
     var dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
     if (!mapMoved && Math.hypot(dx, dy) < 8) return;
-    mapMoved = true; mapView.classList.add('dragging'); clearTimeout(logoBack); $('map').classList.add('looking');
+    mapMoved = true; mapView.classList.add('dragging');
     var now = performance.now(), dt = Math.max(1, now - mapDrag.t);
     cam.vx = 0.6 * cam.vx + 0.4 * (mapDrag.lx - e.clientX) / dt; cam.vy = 0.6 * cam.vy + 0.4 * (mapDrag.ly - e.clientY) / dt;
     mapDrag.lx = e.clientX; mapDrag.ly = e.clientY; mapDrag.t = now;
-    cam.x = mapDrag.cx - dx; cam.y = mapDrag.cy - dy; camApply();
+    cam.vx = 0; cam.y = mapDrag.cy - dy; camApply();
   });
   function mapRelease(e) {
     if (!mapDrag || e.pointerId !== mapDrag.id) return;
     if (!mapMoved || performance.now() - mapDrag.t > 90) cam.vx = cam.vy = 0; // held still before letting go: no glide
     cam.vx *= 0.3; cam.vy *= 0.3; // a flick only drifts a little way
     mapDrag = null; mapView.classList.remove('dragging');
-    logoBack = setTimeout(function () { $('map').classList.remove('looking'); }, 700);
   }
   var logoBack = 0;
   window.addEventListener('pointerup', mapRelease);
   window.addEventListener('pointercancel', mapRelease);
   mapView.addEventListener('click', function (e) { if (mapMoved) { mapMoved = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  mapView.addEventListener('wheel', function (e) { e.preventDefault(); cam.vx = cam.vy = 0; cam.x += e.deltaX; cam.y += e.deltaY; camApply(); }, { passive: false });
+  mapView.addEventListener('wheel', function (e) { e.preventDefault(); cam.vx = cam.vy = 0; cam.y += e.deltaY; camApply(); }, { passive: false });
   function glide(dt) { // the map keeps sliding a little after a flick
     if (mapDrag || $('map').hidden || (Math.abs(cam.vx) < 0.02 && Math.abs(cam.vy) < 0.02)) return;
     cam.x += cam.vx * dt; cam.y += cam.vy * dt;

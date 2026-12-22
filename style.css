@@ -373,3 +373,41 @@ body { font-weight: 500; }
 #btnShuffle.nope { animation: nope 0.3s; }
 @keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .bar-right { max-width: calc(100% - 170px); }
+
+/* ---------- Version 21: the map ---------- */
+#map { background: linear-gradient(180deg, #1f7f95, #2d9faa 50%, #45bdb6); }
+#mapView { cursor: grab; }
+#river { background: none; }
+#map.looking .map-head { opacity: 1; }
+/* the logo bar stays put at the top */
+.map-head { padding: calc(8px + var(--sat)) 12px 10px; background: linear-gradient(180deg, rgba(6, 40, 58, 0.92) 0%, rgba(6, 40, 58, 0.78) 70%, rgba(6, 40, 58, 0) 100%); display: flex; align-items: center; justify-content: center; }
+.map-head h1 img { width: min(34vw, 15vh, 150px); filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.3)); }
+.map-stars { position: absolute; right: 12px; top: calc(14px + var(--sat)); display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(40, 110, 150, 0.95), rgba(14, 52, 86, 0.95)); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.map-stars img { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 var(--ink)); }
+.map-stars b { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: #fff; text-shadow: 0 2px 0 var(--ink); }
+/* the play bar at the bottom */
+.map-foot { padding: 30px 16px calc(12px + var(--sab)); background: linear-gradient(0deg, rgba(6, 40, 58, 0.85) 0%, rgba(6, 40, 58, 0.6) 60%, rgba(6, 40, 58, 0) 100%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.play-btn { pointer-events: auto; font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--ink); padding: 10px 34px; border-radius: 22px; background: linear-gradient(180deg, #ffe27a, var(--gold) 55%, var(--gold-deep)); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.6); animation: playPulse 1.6s ease-in-out infinite; }
+.play-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+@keyframes playPulse { 50% { transform: scale(1.05); } }
+.map-foot .text-btn { font-size: 11px; padding: 4px 10px; opacity: 0.7; }
+/* ponds on the islands */
+#river.art .island { filter: drop-shadow(0 12px 0 rgba(0, 0, 0, 0.18)); }
+#river.art .node { width: 70px; height: 70px; margin: -38px 0 0 -35px; }
+#river.art .node .pad { font-weight: 700; font-size: 30px; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink); }
+#river.art .node .stars { bottom: -15px; padding: 2px 6px; border: 2px solid var(--ink); background: rgba(7, 32, 38, 0.8); }
+#river.art .node .stars img { width: 16px; height: 16px; }
+#river.art .node .name { bottom: -38px; font-family: var(--font-display); font-weight: 700; font-size: 13px; text-shadow: 0 2px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+#river.art .node.current { box-shadow: 0 0 0 4px var(--gold), 0 0 22px 8px rgba(255, 201, 60, 0.8); animation: nodeGlow 1.2s ease-in-out infinite alternate; }
+@keyframes nodeGlow { to { box-shadow: 0 0 0 6px var(--gold), 0 0 30px 12px rgba(255, 201, 60, 0.9); } }
+#river.art .node.locked .name, #river.art .node.locked .stars { opacity: 0.6; }
+#river.art .node.puzzle::after { content: '\1F9E9'; position: absolute; left: -6px; top: -8px; font-size: 18px; }
+/* chapter signs in the water between the parts of the river */
+.chapter { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 18px; white-space: nowrap; pointer-events: none;
+  background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.chapter b { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: #b4560a; }
+.chapter span { display: flex; align-items: center; gap: 3px; font-weight: 700; font-size: 14px; }
+.chapter img { width: 20px; height: 20px; }
+.chapter i { font-style: normal; }
+@media (prefers-reduced-motion: reduce) { .play-btn, #river.art .node.current { animation: none; } }

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
 <meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across four or more shapes of its colour, in any direction; the frog hops the line and eats it, filling a jar within a set number of moves. Long lines end in splashes and leave special bugs. Version 15 adds five pond types across 50 ponds: muddy pads to wash, frozen shapes to crack, baby frogs to drop to the bottom, lotus buds to open, and three-move puzzle ponds with no new shapes. A label names each pickup and says what it does when collected. Frogs have powers, high fives, fights, a Pond Smash and a Frenzy meter. Original prototype, no gambling.">
-<link rel="icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-180.png?v=21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
-<link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=21">
+<link rel="manifest" href="manifest.webmanifest?v=21">
 <link rel="stylesheet" id="sheet" href="style.css">
 </head>
 <body>
@@ -20,10 +20,12 @@
 
   <section id="map" class="screen">
     <div id="mapView"><div id="river"></div></div>
-    <header class="map-head">
+    <header class="map-head" id="mapHead">
       <h1><img id="logo" src="assets/logo.webp" alt="Hungry Frogs" draggable="false"></h1>
+      <div id="mapStarBox" class="map-stars" aria-label="Stars collected"><img alt="" src="assets/star.webp" draggable="false"><b id="mapStars">0 / 150</b></div>
     </header>
-    <footer class="map-foot">
+    <footer class="map-foot" id="mapFoot">
+      <button id="btnPlay" class="play-btn" type="button">Play</button>
       <button id="btnUnlock" class="text-btn" type="button">Unlock all ponds</button>
     </footer>
   </section>
@@ -107,7 +109,7 @@
       el.onload = function () { next(i + 1); }; document.body.appendChild(el);
     })(0);
   }
-  var fallback = '20';
+  var fallback = '21'; 
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });
