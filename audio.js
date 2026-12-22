@@ -1,13 +1,12 @@
-/* All sound is made in the browser with WebAudio: no audio files.
+/* Sound is made in the browser with WebAudio, apart from the pickup sound and the voice clips in assets/.
    FrogAudio.sfx.<name>() plays an effect; FrogAudio.music runs the loop. */
 (function () {
   'use strict';
   var ac = null, sfxOut = null, musicOut = null, musicTone = null, MUSIC_VOL = 0.55;
-  var soundOn = true, musicOn = true;
+  var soundOn = true, musicOn = true, voiceOn = true, voiceOut = null;
   var PENTA = [0, 2, 4, 7, 9]; // major pentatonic steps
 
   function start() { // must be called from a tap or key press
-    primeVoice();
     if (ac) loadClips();
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -17,12 +16,15 @@
       var comp = ac.createDynamicsCompressor();
       comp.connect(ac.destination);
       sfxOut = ac.createGain(); sfxOut.gain.value = soundOn ? 0.9 : 0; sfxOut.connect(comp);
+      voiceOut = ac.createGain(); voiceOut.gain.value = voiceOn ? VOICE_VOL : 0; voiceOut.connect(comp);
       musicTone = ac.createBiquadFilter(); musicTone.type = 'lowpass'; musicTone.frequency.value = 3800; musicTone.Q.value = 0.4; musicTone.connect(comp);
       musicOut = ac.createGain(); musicOut.gain.value = musicOn ? MUSIC_VOL : 0; musicOut.connect(musicTone);
+      loadClips();
       music.begin();
     } catch (e) { ac = null; }
   }
 
+  var pickup = null, chirps = 0, PICKUP_VOL = 0.32;
   function hz(semis) { return 261.63 * Math.pow(2, semis / 12); } // semitones above middle C
   function penta(i) { return PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5); }
 
@@ -82,6 +84,15 @@
       var f = [98, 110, 123, 87][c || 0];
       tone({ f: f, f2: f * 1.25, type: 'sawtooth', dur: 0.07, vol: 0.07 });
       tone({ f: f * 1.1, f2: f * 1.5, type: 'sawtooth', dur: 0.09, vol: 0.07, at: 0.09 });
+    },
+    // The pickup sound (a recorded clip): each one in the same line a step higher, and never quite the same pitch twice.
+    chirp: function (n) {
+      if (!ac || !pickup) return;
+      var src = ac.createBufferSource(), g = ac.createGain();
+      chirps++;
+      src.buffer = pickup; g.gain.value = PICKUP_VOL;
+      src.playbackRate.value = Math.pow(2, (Math.min(4, n || 0) * 1.5 + [0, 0.7, -0.6, 0.35][chirps % 4]) / 12);
+      src.connect(g); g.connect(sfxOut); src.start();
     },
     bonk: function () { tone({ f: 150, f2: 90, type: 'triangle', dur: 0.12, vol: 0.16 }); },
     paint: function () {
@@ -170,12 +181,6 @@
       noise({ dur: 0.5, vol: 0.08, f: 500, f2: 1800, q: 0.8 });
       for (var k = 0; k < 3; k++) tone({ f: 140 - 14 * k, f2: 70, type: 'triangle', dur: 0.12, vol: 0.2, at: 0.1 + k * 0.17 });
     },
-    flame: function (n) { noise({ dur: 0.16, vol: 0.06, f: 900, f2: 3200, q: 1 }); tone({ f: hz(penta(9 + n)), type: 'triangle', dur: 0.2, vol: 0.13, at: 0.03 }); },
-    fizzle: function () { noise({ dur: 0.3, vol: 0.06, f: 3000, f2: 500, q: 0.8 }); tone({ f: hz(7), f2: hz(0), type: 'sine', dur: 0.25, vol: 0.08 }); },
-    frenzy: function () { // the meter is full: a quick run up and a whoosh
-      for (var k = 0; k < 5; k++) tone({ f: hz(penta(10 + k)), type: 'triangle', dur: 0.14, vol: 0.14, at: k * 0.06 });
-      noise({ dur: 0.5, vol: 0.09, f: 700, f2: 4200, q: 0.9, at: 0.1 });
-    },
     tap: function () { tone({ f: 660, type: 'sine', dur: 0.05, vol: 0.08 }); }
   };
 
@@ -230,7 +235,7 @@
     }
     return {
       begin: function () { if (timer) return; nextT = ac.currentTime + 0.1; timer = setInterval(schedule, 80); },
-      setLively: function (on) { // the finish, a Frenzy and the Pond Smash: a touch faster and brighter
+      setLively: function (on) { // the finish and the Pond Smash: a touch faster and brighter
         lively = on; bpm = on ? LIVELY : CALM;
         if (musicTone) musicTone.frequency.setTargetAtTime(on ? 5200 : 3800, ac.currentTime, 0.3);
       },
@@ -238,63 +243,34 @@
     };
   })();
 
-    // A cheer in a bright cartoon voice, spoken by the phone itself. Quiet when sound is off.
-    // An iPhone only lets a page speak once it has spoken during a touch, so the first
-    // touch says nothing, silently (primeVoice), and the cheers after it are allowed.
-    var voiceReady = false, voice = null;
-    function pickVoice() {
-      try {
-        var all = window.speechSynthesis.getVoices() || [];
-        voice = all.filter(function (v) { return /^en/i.test(v.lang) && /Samantha|Karen|Daniel|Google US English/i.test(v.name); })[0] || all.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
-      } catch (e) { voice = null; }
-    }
-    function primeVoice() {
-      if (voiceReady || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-      voiceReady = true;
-      try {
-        pickVoice();
-        if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
-        var u = new SpeechSynthesisUtterance(' '); u.volume = 0;
-        window.speechSynthesis.speak(u);
-      } catch (e) { /* no voice on this device */ }
-    }
-    // Recorded cheers: assets/voice-1.mp3 to voice-5.mp3, played like any other sound, so
-    // they work where the phone will not speak. clip(n) is true if that recording played.
-    var clips = {}, VOICE_VOL = 0.525;
+    // Spoken lines, for the big moments only. Two recordings for each, taken in turn so the same one never
+    // plays twice running. Put the files in assets/ and list them here; an empty list stays silent.
+    // The recorded lines: 1, 2 power; 3, 4 fight; 5, 6 smash; 7, 8 won. How often they play is up to speak() in ui.js.
+    var LINES = { power: ['voice-1.mp3', 'voice-2.mp3'], fight: ['voice-3.mp3', 'voice-4.mp3'], smash: ['voice-5.mp3', 'voice-6.mp3'], won: ['voice-7.mp3', 'voice-8.mp3'] }, VOICE_VOL = 0.6;
+    var clips = {};
     function loadClips() {
       if (!ac || clips.asked) return;
       clips.asked = true;
-      [1, 2, 3, 4, 5].forEach(function (n) {
-        try {
-          fetch('assets/voice-' + n + '.mp3' + (window.FROG_VERSION ? '?v=' + window.FROG_VERSION : '')).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
-            if (buf) ac.decodeAudioData(buf, function (d) { clips[n] = d; }, function () { /* this one stays silent */ });
-          }).catch(function () { /* this one stays silent */ });
-        } catch (e) { /* no fetch here */ }
+      loadClip('pickup.wav', function (d) { pickup = d; });
+      Object.keys(LINES).forEach(function (what) {
+        clips[what] = [];
+        LINES[what].forEach(function (file, n) { loadClip(file, function (d) { clips[what][n] = d; }); });
       });
     }
-    function clip(n) {
-      if (!ac || !clips[n]) return false;
-      if (!soundOn) return true;
+    function loadClip(file, done) { // a clip that can't be loaded just stays silent
+      fetch('assets/' + file + (window.FROG_VERSION ? '?v=' + window.FROG_VERSION : '')).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+        if (buf) ac.decodeAudioData(buf, done, function () { /* silent */ });
+      }).catch(function () { /* silent */ });
+    }
+    function say(what, n) { // the nth version of a line; true if it could be played
+      var d = clips[what] && clips[what][n % LINES[what].length];
+      if (!ac || !voiceOn || !d) return false;
       try {
         if (clips.playing) { try { clips.playing.stop(); } catch (e) { /* already over */ } }
-        var src = ac.createBufferSource(), g = ac.createGain();
-        src.buffer = clips[n]; g.gain.value = VOICE_VOL; src.connect(g); g.connect(sfxOut || ac.destination);
-        src.start(); clips.playing = src;
+        var at = ac.createBufferSource();
+        at.buffer = d; at.connect(voiceOut); at.start(); clips.playing = at;
+        return true;
       } catch (e) { return false; }
-      return true;
-    }
-    function say(text, n) {
-      if (n && clip(n)) return;
-      try {
-        if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-        var u = new SpeechSynthesisUtterance(text);
-        if (!voice) pickVoice();
-        if (voice) u.voice = voice;
-        u.pitch = 1.6; u.rate = 1.1; u.volume = 1; u.lang = voice ? voice.lang : 'en-US';
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      } catch (e) { /* no voice on this device */ }
     }
     // A rising run of bright notes and a chord on top; bigger lines get a longer run.
     function fanfare(level) {
@@ -305,9 +281,10 @@
     }
   window.FrogAudio = {
     start: start, sfx: sfx, music: music,
-    say: say, fanfare: fanfare, primeVoice: primeVoice, loadClips: loadClips,
+    say: say, fanfare: fanfare, loadClips: loadClips,
     setSound: function (on) { soundOn = on; if (sfxOut) sfxOut.gain.value = on ? 0.9 : 0; },
     hush: function (on) { if (sfxOut) sfxOut.gain.setTargetAtTime(!soundOn ? 0 : on ? 0.12 : 0.9, ac.currentTime, 0.02); }, // effects drop low while a waiting move hurries the last one along
+    setVoice: function (on) { voiceOn = on; if (voiceOut) voiceOut.gain.value = on ? VOICE_VOL : 0; },
     setMusic: function (on) { musicOn = on; if (musicOut) musicOut.gain.value = on ? MUSIC_VOL : 0; }
   };
 })();

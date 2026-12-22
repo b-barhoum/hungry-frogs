@@ -20,10 +20,10 @@
   var LEVELS = [
     { name: 'Reed Corner', w: 6, h: 6, rocks: [], frogs: [[0, 1, 4], [1, 4, 1], [2, 1, 1], [3, 4, 4]],
       need: 60, moves: 12, clump: 0.14, marks: [], gold: [], pre: [], stars: [6, 8], tutor: true,
-      tip: 'Put your finger on the glowing frog, drag across the four shapes of its colour, then let go.' },
+      tip: 'Put your finger on the glowing frog, drag across the three shapes of its colour, then let go.' },
     { name: 'Stepping Stones', w: 6, h: 7, rocks: [], frogs: [[0, 0, 6], [1, 5, 0], [2, 1, 2], [3, 4, 5]],
       need: 100, moves: 8, clump: 0.14, marks: [], gold: [], pre: [], stars: [3, 5],
-      tip: 'Draw across four or more shapes of a frog\u2019s colour, in any direction. A line of five or more ends with a splash.' },
+      tip: 'Draw across three or more shapes of a frog\u2019s colour, in any direction. A line of five or more ends with a splash.' },
     { name: 'Painted Shallows', w: 6, h: 7, rocks: [], frogs: [[0, 2, 3], [1, 3, 3], [2, 1, 1], [3, 4, 5]],
       need: 125, moves: 9, clump: 0.14, marks: [[0.3, 'paint'], [0.65, 'paint']], gold: [], pre: [['paint', 4, 1]], stars: [4, 6],
       tip: 'A petal counts as any colour. Draw your line through it to set it off.' },
@@ -72,14 +72,21 @@
         marks: marks, gold: [0.08, 0.36, 0.62], pre: [], stars: [5, 7], tip: '' });
     }
   })();
-  var KINDS = ['lotus', 'ice', 'mud', 'rescue', 'plain'];
+  // Ponds 11 to 50 in order. A number after eat: how many colours have to be eaten. A star marks a tough pond.
+  var ORDER = ('plain lotus ice mud eat2* rescue glow eat1 ice* puzzle ' + 'glow eat1 lotus mud rescue* eat2 plain ice eat3* puzzle ' +
+    'mud glow eat4 lotus ice* rescue eat2 plain mud* puzzle ' + 'eat2 ice rescue glow lotus* mud eat3 plain eat4* puzzle').split(' ');
 
   // Pond types. mud: muddy pads, washed when the shape on them is caught (goal).
   // ice: frozen shapes, cracked by a line that passes beside them or by a splash.
   // rescue: baby frogs that must drop to the bottom (goal). lotus: buds that open
   // when a line ends beside them or a splash reaches them (goal). puzzle: a fixed
-  // pond with no new shapes and three moves.
+  // pond with no new shapes and three moves. eat: a number of each colour to eat (L.eat,
+  // by colour) instead of filling the jar.
+  // glow: golden fireflies to catch (L.glow); two are out on the pond at a time.
+  // On both the jar shows how far along the goal is.
   var TIPS = {
+    eat: 'Eat as many of each colour as the goal says. Splashes and pickups count too.',
+    glow: 'Catch the golden fireflies. Any frog can take one, with a line or a splash.',
     mud: 'Muddy pads! Catch the shape on a muddy pad to wash it. Wash them all and fill the jar.',
     ice: 'Frozen shapes cannot be eaten. Draw a line right beside the ice, or splash it, to crack it open.',
     rescue: 'Baby frogs are stuck! Clear the shapes under them so they drop to the bottom. Save them all and fill the jar.',
@@ -110,6 +117,11 @@
       L.pre = L.pre.concat(many(3, 1, L.h - 2).map(function (q, i) { return [kinds[(k + i) % 4], q[0], q[1]]; }));
       return;
     }
+    if (kind.slice(0, 3) === 'eat') {
+      var cols = +kind[3] || 1; kind = L.kind = 'eat'; L.goal = 'eat'; L.tip = TIPS.eat; L.gold = []; L.eat = [0, 0, 0, 0];
+      for (var ec = 0; ec < cols; ec++) L.eat[(2 + k + ec) % 4] = 30; // how many is set by NEEDS below
+    }
+    if (kind === 'glow') { L.goal = 'glow'; L.gold = []; L.glow = 5; }
     if (kind === 'ice') L.ice = many(Math.min(16, 8 + Math.floor(k / 3)), 1, L.h - 1).map(function (q, i) { return [q[0], q[1], k >= 8 && i % 2 === 0 ? 2 : 1]; });
     if (kind === 'rescue') { L.goal = 'rescue'; L.babies = many(Math.min(5, 3 + Math.floor(k / 12)), 0, 1); }
     if (kind === 'lotus') { L.goal = 'lotus'; L.buds = many(Math.min(8, 4 + Math.floor(k / 6)), 1, L.h - 2); }
@@ -121,16 +133,35 @@
     L.moves += kind === 'rescue' ? 2 : 1;
     L.need = Math.round(L.need * (kind === 'ice' ? 1 : 0.85) / 5) * 5;
   }
-  for (var gi = 10; gi < 50; gi++) dress(LEVELS[gi], (gi + 1) % 10 === 0 ? 'puzzle' : KINDS[(gi - 10) % 5], gi - 9, 5003 + gi * 977);
+  for (var gi = 10; gi < 50; gi++) {
+    var type = ORDER[gi - 10];
+    LEVELS[gi].tough = type.indexOf('*') > 0;
+    dress(LEVELS[gi], type.replace('*', ''), gi - 9, 5003 + gi * 977);
+  }
+  dress(LEVELS[4], 'glow', 0, 511); dress(LEVELS[6], 'eat1', 0, 711);
   dress(LEVELS[5], 'mud', 0, 611); dress(LEVELS[7], 'ice', 0, 811); dress(LEVELS[8], 'rescue', 0, 911); dress(LEVELS[9], 'puzzle', 0, 1011);
+
+  // Puzzle ponds: the start and the jar, picked by puzzles.js so that no single line fills it. [pond, seed, jar]
+  [[10, 10909, 95], [20, 41529, 190], [30, 11575, 140], [40, 12885, 160], [50, 49367, 195]].forEach(function (q) { var L = LEVELS[q[0] - 1]; L.seed = q[1]; L.need = q[2]; });
 
   // Timed ponds: 15 of the 50 race a clock instead of counting moves, never more than 90 seconds.
   // L.time is in seconds; L.moves stays as the auto-player's budget for tuning.
-  var TIMED = [7, 12, 15, 17, 22, 25, 27, 32, 35, 37, 39, 42, 45, 47, 49];
+  // Set by tune.js so an ordinary player wins the share meant for that pond; 0 leaves it as it is.
+  var NEEDS = [0, 0, 0, 0, 9, 619, 75, 573, 389, 0, 481, 813, 619, 721, 250, 739, 19, 112, 905, 0, 26, 131, 426, 638, 758, 186, 555, 638, 361, 0, 702, 20, 389, 592, 647, 942, 204, 684, 675, 0, 177, 582, 463, 17, 610, 739, 195, 619, 343, 0];
+  function size(L, n) { // how much a pond asks for: shapes in the jar, shapes to eat in all, or fireflies
+    if (L.goal === 'eat') {
+      var cols = L.eat.filter(Boolean).length, each = Math.max(10, Math.round(n / cols / 5) * 5);
+      L.eat = L.eat.map(function (v) { return v ? each : 0; }); L.need = each * cols;
+    } else if (L.goal === 'glow') { L.glow = Math.max(2, Math.round(n)); L.need = L.glow * GLOW; }
+    else if (!L.puzzle) L.need = Math.round(n / 5) * 5;
+  }
+  var GLOW = 10; // how much of the jar a firefly fills on a firefly pond
+  LEVELS.forEach(function (L, i) { size(L, NEEDS[i] || (L.goal === 'glow' ? L.glow : L.goal === 'eat' ? 40 * L.eat.filter(Boolean).length : L.need)); });
+  var TIMED = [11, 12, 14, 17, 22, 24, 27, 32, 34, 37, 39, 42, 44, 47, 49];
   TIMED.forEach(function (n) { var L = LEVELS[n - 1]; L.time = Math.max(50, Math.min(90, Math.round(L.moves * 6 / 5) * 5)); });
 
-  // Points for one, two and three stars on each pond, set by auto-play with stars.js, then eased 15% (v20). Puzzle ponds (v21): from a sloppy player's winning scores, 3rd/35th/75th percentile.
-  var POINTS = [[3700, 4200, 4400], [4400, 4800, 5100], [5200, 6000, 6400], [7400, 7900, 8800], [11900, 13600, 14600], [12200, 14300, 15800], [13700, 14200, 16000], [13400, 14900, 15900], [12900, 13700, 17100], [4500, 5900, 7300], [13500, 14400, 16200], [18100, 19600, 20700], [14400, 15700, 17700], [17300, 21000, 25200], [13000, 13500, 15700], [14200, 16100, 18300], [17300, 18500, 19800], [16400, 17800, 19800], [16100, 17400, 20000], [5200, 6600, 8700], [15000, 16200, 17300], [18400, 19800, 20900], [15900, 17700, 18900], [16400, 18300, 21200], [15800, 16800, 18400], [15100, 16300, 17800], [15000, 16200, 17100], [14900, 17100, 19600], [15200, 16200, 17300], [3800, 4400, 5300], [15000, 15900, 17200], [15600, 16800, 18000], [16400, 17400, 18500], [20500, 24000, 26400], [18700, 19200, 20700], [17100, 18700, 20000], [18000, 19000, 20000], [19100, 19800, 23000], [11500, 12800, 15500], [4000, 4700, 5500], [15600, 16700, 17600], [19800, 20900, 21600], [10000, 12100, 13100], [14700, 16700, 20600], [18700, 20300, 21700], [15800, 17200, 17800], [11400, 12400, 13100], [16200, 17300, 18700], [12700, 14400, 15500], [2800, 3200, 4100]];
+  // Points for one, two and three stars on each pond, set by stars.js.
+  var POINTS = [[6200, 7000, 7400], [5100, 6300, 7000], [5900, 7600, 8300], [9400, 10900, 12100], [16900, 24000, 29700], [25900, 29700, 31400], [16800, 19600, 22900], [23800, 27900, 30000], [17800, 22100, 26500], [3300, 4500, 4800], [19700, 22500, 25400], [32400, 35700, 38700], [24800, 26300, 28900], [29300, 31100, 34800], [30000, 32300, 34900], [30500, 31400, 33500], [23400, 29200, 34200], [24600, 28700, 31900], [35900, 36900, 39400], [10600, 11500, 11600], [29800, 33300, 37200], [28800, 32600, 37300], [16700, 17900, 21100], [26000, 29700, 32200], [29300, 30000, 31400], [22700, 26200, 29400], [22500, 23600, 26100], [25700, 27500, 31000], [29900, 33700, 36600], [4800, 5200, 5300], [27700, 29200, 32100], [26500, 31400, 36200], [25300, 28100, 31200], [22500, 23600, 26500], [25400, 26200, 27300], [36800, 38800, 41900], [24300, 26500, 28500], [27400, 28900, 32600], [26300, 27300, 29300], [5600, 5700, 8700], [19300, 22600, 25700], [23100, 24000, 25100], [18500, 19800, 22800], [20400, 24600, 28400], [22000, 23000, 24500], [28900, 30000, 31300], [16100, 18000, 21100], [24200, 26300, 30100], [20000, 23300, 25400], [6800, 6900, 9200]];
   LEVELS.forEach(function (L, i) { L.points = POINTS[i]; });
 
   function rnd(S) { // mulberry32, state kept in S.seed so a state can be copied
@@ -160,8 +191,8 @@
     var S = {
       level: index, w: L.w, h: L.h, grid: new Array(L.w * L.h).fill(null), frogs: [], colors: [],
       jar: 0, need: L.need, moves: L.moves, crowns: 0, goldSent: 0, markIdx: 0, score: 0,
-      n: 0, mult: 1, combo: 0, fired: {}, fights: 0, pairs: [], flames: 0, frenzyLeft: 0, over: null, seed: seed | 0, quiet: false,
-      goal: L.goal || null, left: 0, total: 0, mud: null, noRefill: !!L.puzzle
+      n: 0, mult: 1, combo: 0, fired: {}, fights: 0, pairs: [], over: null, seed: seed | 0, quiet: false,
+      goal: L.goal || null, eat: L.eat ? L.eat.slice() : null, left: 0, total: 0, mud: null, noRefill: !!L.puzzle
     };
     L.rocks.forEach(function (r) { put(S, r[0], r[1], { t: 'rock' }); });
     L.frogs.forEach(function (f, i) {
@@ -174,18 +205,42 @@
     (L.babies || []).forEach(function (b) { put(S, b[0], b[1], { t: 'baby' }); });
     (L.ice || []).forEach(function (b) { put(S, b[0], b[1], { t: 'ice', n: b[2], c: bugColour(S, b[0], b[1]) }); });
     if (L.mud) { S.mud = new Array(L.w * L.h).fill(0); L.mud.forEach(function (m) { S.mud[m[1] * L.w + m[0]] = 1; }); }
-    S.left = S.total = (L[{ mud: 'mud', rescue: 'babies', lotus: 'buds' }[S.goal]] || []).length;
+    S.left = S.total = S.eat ? L.need : L.glow || (L[{ mud: 'mud', rescue: 'babies', lotus: 'buds' }[S.goal]] || []).length;
     for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
       if (!at(S, x, y)) put(S, x, y, { t: 'bug', c: bugColour(S, x, y), gold: false });
     }
     (L.set || []).forEach(function (b) { var g = at(S, b[0], b[1]); if (g && g.t === 'bug') g.c = b[2]; });
     openMoves(S, allBugs(S), S.frogs.length); // every frog starts with a line to draw
     if (!offers(S)) shuffle(S, null);
+    glows(S, allBugs(S));
     S.pairs = pairsOf(S);
     S.shuffles = L.puzzle ? 0 : SHUFFLES;
     if (L.puzzle && !L.need) L.need = Math.max(20, Math.round(solve(S) * 0.6));
     S.need = L.need;
     return S;
+  }
+  // Firefly ponds: two golden fireflies are out until the last ones are caught. spots: [bug, x, y] they may land on.
+  function glows(S, spots) {
+    var out = [];
+    if (S.goal !== 'glow') return out;
+    var here = S.grid.filter(function (g) { return g && g.t === 'bug' && g.gold; }).length;
+    while (here < Math.min(2, S.left) && spots.length) {
+      var calm = spots.filter(function (q) { return !anyFrogTouches(S, q[1], q[2]); }), q = pick(S, calm.length ? calm : spots);
+      q[0].gold = true; here++; out.push(q);
+      spots = spots.filter(function (o) { return o !== q; });
+    }
+    return out;
+  }
+  // A pickup handed out at the start (the win streak's gift). It lands near the middle, beside no frog. Returns its pad.
+  function gift(S, kind) {
+    var best = null, bd = 1e9;
+    allBugs(S).forEach(function (q) {
+      var d = Math.hypot(q[1] - (S.w - 1) / 2, q[2] - (S.h - 1) / 2) + (anyFrogTouches(S, q[1], q[2]) ? 50 : 0);
+      if (d < bd) { bd = d; best = q; }
+    });
+    if (!best) return null;
+    put(S, best[1], best[2], { t: 'item', k: kind });
+    return [best[1], best[2]];
   }
   // The most a puzzle pond gives up in its moves, trying every order of the frogs' longest lines.
   function solve(S0) {
@@ -205,6 +260,14 @@
   }
   // Pieces that never move or fall.
   function fixed(g) { return !!g && (g.t === 'rock' || g.t === 'ice' || g.t === 'bud' || g.t === 'bloom'); }
+  // n shapes go into the jar. c: the colour they count for on an "Eat 30 Red" pond. A firefly pond's jar only fills with fireflies.
+  function gain(S, n, c, extra) { // extra: a bonus on top; it fills a jar, but only shapes really eaten count for an eating goal
+    if (S.goal === 'glow' || (extra && S.eat)) return 0;
+    if (S.eat) { n = Math.min(n, S.eat[c]); S.eat[c] -= n; S.left -= n; }
+    S.jar += n;
+    return n;
+  }
+  function tell(S, e) { if (S.eat) e.eat = S.eat.slice(); return e; } // what is still to eat, for the screen
   function done(S) { return S.jar >= S.need && !S.left; }
   function wash(S, x, y) { // a muddy pad comes clean
     var i = y * S.w + x;
@@ -259,7 +322,7 @@
   }
   // How far the pond's own job is from done, for comparing moves.
   function potential(S) {
-    var p = S.left * 10;
+    var p = S.left * (S.eat ? 1 : S.goal === 'glow' ? 14 : 10);
     for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
       var g = at(S, x, y);
       if (g && g.t === 'baby') p += (S.h - 1 - y) * 2;
@@ -301,8 +364,9 @@
 
   // The player's move is a line. It starts on a pad beside the frog and runs from
   // pad to pad in any of the eight directions, over food of that frog,
-  // using no pad twice. It must be at least MIN pads long.
-  var MIN = 4;
+  // using no pad twice. It must be at least MIN pads long: the frog and 3 of its colour (v24, was 4).
+  // A line that short scores half points (SHORT_PTS), so longer lines still pay much better.
+  var MIN = 3, SHORT = 4, SHORT_PTS = 0.5;
   function lineOk(S, f, path) {
     if (!path || path.length < MIN) return false;
     var seen = {}, px = f.x, py = f.y;
@@ -440,13 +504,14 @@
     var g = at(S, x, y);
     put(S, x, y, null);
     S.n++;
-    S.jar += S.mult;
-    var pts = (10 + 2 * Math.min(S.n - 1, 20)) * S.mult;
+    gain(S, S.mult, g.c);
+    var pts = Math.round((10 + 2 * Math.min(S.n - 1, 20)) * S.mult * (S.short ? SHORT_PTS : 1));
     S.score += pts;
-    if (g.gold) S.crowns++;
+    if (g.gold) { S.crowns++; if (S.goal === 'glow' && S.left > 0) { S.left--; S.jar += GLOW; } }
     var out = { x: x, y: y, c: g.c, gold: g.gold, pts: pts, n: S.n, jar: Math.min(S.jar, S.need), crowns: S.crowns };
     if (wash(S, x, y)) { out.mud = true; out.left = S.left; }
-    return out;
+    if (S.goal === 'glow') out.left = S.left;
+    return tell(S, out);
   }
 
   // Every bug within r pads of the frog, corners included, nearest first.
@@ -481,36 +546,75 @@
 
   // p: where the item goes off. The frog's own pad if it landed on the item, or
   // the item's pad if the frog set it off from beside its trail.
-  function useItem(S, f, k, ev, p) {
-    p = p || f;
+  // boost: how many other pickups the same line took (v24). Pickups taken together go off together,
+  // each one stronger: wider blasts and paint, more colours for the rainbow, more lines for the dragonfly.
+  // line: what the line itself caught, so a star can double it.
+  function useItem(S, f, k, ev, p, boost, line) {
+    p = p || f; boost = boost || 0;
+    var n0 = ev.length;
     if (k === 'bomb') { // the bomb beetle: every bug on the pads around it
-      blastAround(S, f, p, 1, ev);
-    } else if (k === 'rainbow') { // the rainbow bug: every bug of the frog's colour on the pond
+      blastAround(S, f, p, Math.min(3, 1 + boost), ev);
+    } else if (k === 'rainbow') { // the rainbow bug: every bug of the frog's colour on the pond, and one more colour per boost
+      var cols = [f.c], count = [0, 0, 0, 0], ry, rx, rb;
+      for (ry = 0; ry < S.h; ry++) for (rx = 0; rx < S.w; rx++) { rb = at(S, rx, ry); if (rb && rb.t === 'bug') count[rb.c]++; }
+      for (var extra = 0; extra < boost; extra++) {
+        var bc = -1; for (var c = 0; c < 4; c++) if (cols.indexOf(c) < 0 && (bc < 0 || count[c] > count[bc])) bc = c;
+        if (bc >= 0) cols.push(bc);
+      }
       var all = [];
-      for (var ry = 0; ry < S.h; ry++) for (var rx = 0; rx < S.w; rx++) {
-        var rb = at(S, rx, ry);
-        if (rb && rb.t === 'bug' && rb.c === f.c) all.push([rx, ry, Math.abs(rx - p.x) + Math.abs(ry - p.y)]);
+      for (ry = 0; ry < S.h; ry++) for (rx = 0; rx < S.w; rx++) {
+        rb = at(S, rx, ry);
+        if (rb && rb.t === 'bug' && cols.indexOf(rb.c) >= 0) all.push([rx, ry, Math.abs(rx - p.x) + Math.abs(ry - p.y)]);
       }
       all.sort(function (a, b) { return a[2] - b[2]; });
-      ev.push({ e: 'rainbow', f: f.id, x: p.x, y: p.y, c: f.c, cells: all.map(function (q) { return eat(S, q[0], q[1]); }) });
-    } else if (k === 'star') {
-      S.mult++;
-      ev.push({ e: 'star', f: f.id, x: p.x, y: p.y, mult: S.mult });
-    } else if (k === 'moves') { // a dewdrop: two more moves
-      S.moves += 2;
-      ev.push({ e: 'moves', f: f.id, x: p.x, y: p.y, add: 2, moves: S.moves });
-    } else if (k === 'paint') {
-      paintAround(S, f, p, 1, ev);
-    } else if (k === 'fly') {
-      var got = [], reach = Math.max(S.w, S.h);
-      for (var r = 1; r < reach; r++) for (var i = 0; i < 4; i++) {
-        var x2 = p.x + DIRS[i][0] * r, y2 = p.y + DIRS[i][1] * r;
-        if (!inside(S, x2, y2)) continue;
-        var g2 = at(S, x2, y2);
-        if (g2 && g2.t === 'bug') got.push(eat(S, x2, y2));
+      ev.push({ e: 'rainbow', f: f.id, x: p.x, y: p.y, c: f.c, cols: cols, cells: all.map(function (q) { return eat(S, q[0], q[1]); }) });
+    } else if (k === 'star') { // everything counts double (or more) for the rest of the move, and the line just drawn too
+      var add = 1 + boost; S.mult += add;
+      var st = { e: 'star', f: f.id, x: p.x, y: p.y, mult: S.mult };
+      if (line && (line.pts || line.jar)) {
+        st.bonusPts = line.pts * add; st.bonus = gain(S, line.jar * add, f.c); tell(S, st);
+        S.score += st.bonusPts; st.jar = Math.min(S.jar, S.need);
       }
-      ev.push({ e: 'fly', f: f.id, x: p.x, y: p.y, cells: got });
+      ev.push(st);
+    } else if (k === 'moves') { // a dewdrop: two more moves, one more per boost
+      var mv = 2 + boost; S.moves += mv;
+      ev.push({ e: 'moves', f: f.id, x: p.x, y: p.y, add: mv, moves: S.moves });
+    } else if (k === 'paint') {
+      paintAround(S, f, p, Math.min(3, 1 + boost), ev);
+    } else if (k === 'fly') { // its row and column; boosted, the diagonals too, then the rows and columns beside it
+      var got = [], reach = Math.max(S.w, S.h), dirs = boost >= 1 ? LINE : DIRS, lanes = boost >= 2 ? [-1, 0, 1] : [0];
+      lanes.forEach(function (o) {
+        for (var r = (o ? 0 : 1); r < reach; r++) for (var i = 0; i < 4; i++) {
+          var x2 = p.x + DIRS[i][0] * r + (DIRS[i][0] ? 0 : o), y2 = p.y + DIRS[i][1] * r + (DIRS[i][1] ? 0 : o);
+          if (!inside(S, x2, y2)) continue;
+          var g2 = at(S, x2, y2);
+          if (g2 && g2.t === 'bug') got.push(eat(S, x2, y2));
+        }
+      });
+      if (boost >= 1) for (var r2 = 1; r2 < reach; r2++) for (var j = 4; j < 8; j++) {
+        var x3 = p.x + dirs[j][0] * r2, y3 = p.y + dirs[j][1] * r2;
+        if (!inside(S, x3, y3)) continue;
+        var g3 = at(S, x3, y3);
+        if (g3 && g3.t === 'bug') got.push(eat(S, x3, y3));
+      }
+      ev.push({ e: 'fly', f: f.id, x: p.x, y: p.y, cells: got, diag: boost >= 1, wide: boost >= 2 });
     }
+    if (p.pk !== undefined && ev.length > n0) { ev[n0].pk = p.pk; ev[n0].boost = boost; } // the screen sends that pickup's icon back to go off
+  }
+  // The pickups a drawn line took go off when it ends, all together. Two or more make a combo:
+  // each one is boosted and the jar gets a bonus. The star goes first so it doubles the rest.
+  var MIX_BONUS = 4; // jar bonus per pickup in a combo
+  var MIX_ORDER = ['star', 'paint', 'rainbow', 'fly', 'bomb', 'moves'];
+  function fireItems(S, f, pocket, ev, line) {
+    if (!pocket.length) return;
+    var boost = pocket.length - 1;
+    if (pocket.length >= 2) {
+      var bonus = MIX_BONUS * pocket.length * S.mult, pts = bonus * 50;
+      S.score += pts; bonus = gain(S, bonus, f.c, true);
+      ev.push(tell(S, { e: 'mix', f: f.id, x: f.x, y: f.y, items: pocket.map(function (q) { return q.k; }), bonus: bonus, bonusPts: pts, jar: Math.min(S.jar, S.need) }));
+    }
+    pocket.slice().sort(function (a, b) { return MIX_ORDER.indexOf(a.k) - MIX_ORDER.indexOf(b.k); })
+      .forEach(function (q) { useItem(S, f, q.k, ev, q, boost, line); });
   }
 
   // In the finish and the Pond Smash, frogs eat every colour: the bug beside them first.
@@ -570,13 +674,12 @@
   var BITES = [[5, 6], [7, 14], [10, 26], [13, 45]];
   var CHARGE = 22; // bugs a frog eats along its trails to fill its power
   var CHAIN = [0, 0, 3, 6, 9, 12]; // bonus bugs for the second, third... trail set off by one move
-  var FLAME = { min: 12, need: 3, moves: 3 }; // frenzy meter: bugs a move must eat for a flame, flames for a Frenzy, moves it lasts
   var PERFECT = [6, 8]; // a line of at least this many that is the frog's longest earns this bonus
   var HIGH_FIVE = 7; // charge each frog gains from a high five: a quarter of its ring
 
   // The frog lands on pad t. A bug of its colour is eaten, any other bug flits back
   // to the pad the frog left, an item is used. Returns the event it added.
-  function hop(S, f, t, ev, far) {
+  function hop(S, f, t, ev, far, pocket) {
     var g = at(S, t[0], t[1]), from = [f.x, f.y], e = { e: 'hop', f: f.id, from: from, to: t, far: !!far };
     put(S, from[0], from[1], null);
     if (g && g.t === 'item') {
@@ -584,7 +687,8 @@
       e.item = g.k; e.charge = f.charge;
       if (wash(S, t[0], t[1])) { e.mud = true; e.left = S.left; }
       ev.push(e);
-      useItem(S, f, g.k, ev);
+      if (pocket) { e.pk = pocket.length; pocket.push({ k: g.k, x: t[0], y: t[1], pk: e.pk }); } // a drawn line: it goes off when the line ends
+      else useItem(S, f, g.k, ev);
       return e;
     }
     if (!g) e.back = true; // a cleared pad, crossed on the way back from a side branch
@@ -607,8 +711,8 @@
     S.combo++;
     var extra = CHAIN[Math.min(S.combo, CHAIN.length - 1)] * S.mult;
     if (S.combo > 1) {
-      S.jar += extra; S.score += S.combo * 40;
-      ev.push({ e: 'combo', f: f.id, x: f.x, y: f.y, n: S.combo, bonus: extra, bonusPts: S.combo * 40, jar: Math.min(S.jar, S.need) });
+      S.score += S.combo * 40; extra = gain(S, extra, f.c, true);
+      ev.push(tell(S, { e: 'combo', f: f.id, x: f.x, y: f.y, n: S.combo, bonus: extra, bonusPts: S.combo * 40, jar: Math.min(S.jar, S.need) }));
     }
     walked[f.x + ',' + f.y] = true;
     for (var guard = 0; guard < 60; guard++) {
@@ -628,8 +732,8 @@
     for (var b = 0; b < BITES.length; b++) if (n >= BITES[b][0]) { level = b + 1; bonus = BITES[b][1] * S.mult; }
     if (lead) { lead.first = true; lead.level = level; } // the screen plays the frog's own moment before a big trail
     if (bonus) {
-      S.jar += bonus; S.score += bonus * 50;
-      ev.push({ e: 'bonus', f: f.id, x: f.x, y: f.y, n: n, level: level, bonus: bonus, bonusPts: bonus * 50, jar: Math.min(S.jar, S.need) });
+      var extraPts = bonus * 50; S.score += extraPts; bonus = gain(S, bonus, f.c, true);
+      ev.push(tell(S, { e: 'bonus', f: f.id, x: f.x, y: f.y, n: n, level: level, bonus: bonus, bonusPts: extraPts, jar: Math.min(S.jar, S.need) }));
     }
     if (level >= 2 && !done(S)) { // a special bug appears where the trail began
       var free = visited.filter(function (q) { return !at(S, q[0], q[1]); });
@@ -678,6 +782,7 @@
       var s = pick(S, spots.length ? spots : cells);
       at(S, s.x, s.y).gold = true; s.gold = true; S.goldSent++;
     }
+    if (cells.length && !done(S)) glows(S, cells.map(function (c) { return [at(S, c.x, c.y), c.x, c.y]; })).forEach(function (q) { cells.forEach(function (c) { if (c.x === q[1] && c.y === q[2]) c.gold = true; }); });
     if (falls.length || cells.length) ev.push({ e: 'tumble', falls: falls, cells: cells });
     return falls.length + cells.length;
   }
@@ -685,6 +790,7 @@
   function dropItems(S, ev) {
     var L = LEVELS[S.level], dropped = 0;
     while (S.markIdx < L.marks.length && S.jar >= Math.round(L.marks[S.markIdx][0] * S.need) && !done(S)) {
+      if (L.cap && S.grid.filter(function (g) { return g && g.t === 'item'; }).length >= L.cap) { S.markIdx++; continue; } // DAILY: a race has only so many pickups waiting at once
       var k = L.marks[S.markIdx][1], calm = [], any = [];
       for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
         var g = at(S, x, y);
@@ -748,6 +854,76 @@
     }
   }
 
+  // Frog teamwork. A line that ends right beside another frog sets off that pair's own move,
+  // straight away and once a move. Three together fight, four make a Pond Smash.
+  // By the two colours: [key, name, what it does]. All of them use pieces the game already has.
+  var DUOS = {
+    '0-1': ['plate', 'Hot Plate', 'Big Blast'],
+    '0-2': ['banquet', 'Royal Feast', 'Clears 3 Rows'],
+    '0-3': ['drop', 'Air Drop', '2 Bomb Beetles'],
+    '1-2': ['encore', 'Encore', 'Paints a Big Patch'],
+    '1-3': ['tour', 'World Tour', 'Every Yellow and Blue'],
+    '2-3': ['flight', 'Royal Flight', 'Clears a Big Cross']
+  };
+  function duoOf(a, b) { return DUOS[Math.min(a.c, b.c) + '-' + Math.max(a.c, b.c)]; }
+  // The frogs that would be touching frog f if it sat on pad (x, y): f first, then the rest, joined side by side.
+  function crowd(S, f, x, y) {
+    var got = [f.id], todo = [[x, y]];
+    while (todo.length) {
+      var p = todo.pop();
+      S.frogs.forEach(function (g) {
+        if (got.indexOf(g.id) < 0 && Math.abs(g.x - p[0]) + Math.abs(g.y - p[1]) === 1) { got.push(g.id); todo.push([g.x, g.y]); }
+      });
+    }
+    return got;
+  }
+  // What a line would set off by where it ends: null, or { ids, n, name, text }. For the glow while drawing.
+  function meets(S, fid, path) {
+    if (!path || path.length < MIN) return null;
+    var f = S.frogs[fid], end = path[path.length - 1], ids = crowd(S, f, end[0], end[1]);
+    if (ids.length < 2) return null;
+    if (ids.length > 2) return { ids: ids, n: ids.length, key: ids.length === 3 ? 'fight' : 'smash', name: ids.length === 3 ? 'Frog Fight' : 'Pond Smash', text: ids.length === 3 ? 'Big Brawl' : 'Clears the Pond' };
+    var d = duoOf(f, S.frogs[ids[1]]);
+    return { ids: ids, n: 2, key: d[0], name: d[1], text: d[2] };
+  }
+  function sweepRows(S, f, ev) { // every bug in the frog's row and the rows above and below
+    var got = [];
+    for (var y = f.y - 1; y <= f.y + 1; y++) for (var x = 0; x < S.w; x++) {
+      var b = inside(S, x, y) && at(S, x, y);
+      if (b && b.t === 'bug') got.push([x, y, Math.abs(x - f.x) * 2 + Math.abs(y - f.y)]);
+    }
+    got.sort(function (a, b2) { return a[2] - b2[2]; });
+    ev.push({ e: 'sweep', f: f.id, x: f.x, y: f.y, cells: got.map(function (q) { return eat(S, q[0], q[1]); }) });
+  }
+  function teamwork(S, f, ev) {
+    var ids = crowd(S, f, f.x, f.y);
+    if (ids.length < 2) return;
+    if (ids.length > 3) { smash(S, ids, ev); return; }
+    if (ids.length === 3) { S.fights++; fight(S, ids, ev); return; }
+    var g = S.frogs[ids[1]], d = duoOf(f, g), key = d[0];
+    [f, g].forEach(function (o) { if (!S.fired[o.id]) o.charge = Math.min(CHARGE, o.charge + HIGH_FIVE); });
+    S.score += 100;
+    S.pairs.push(Math.min(f.id, g.id) + '-' + Math.max(f.id, g.id)); // they have met: no second high five this move
+    ev.push({ e: 'highfive', a: f.id, b: g.id, charge: [f.charge, g.charge], pts: 100, duo: key, name: d[1], text: d[2] });
+    if (key === 'plate') blastAround(S, f, f, 2, ev);
+    else if (key === 'banquet') sweepRows(S, f, ev);
+    else if (key === 'flight') { useItem(S, f, 'fly', ev); useItem(S, g, 'fly', ev); }
+    else if (key === 'encore') {
+      paintAround(S, f, f, 2, ev);
+    } else if (key === 'tour') {
+      var all = [];
+      for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) { var b = at(S, x, y); if (b && b.t === 'bug' && (b.c === f.c || b.c === g.c)) all.push([x, y, Math.abs(x - f.x) + Math.abs(y - f.y)]); }
+      all.sort(function (p, q) { return p[2] - q[2]; });
+      ev.push({ e: 'rainbow', f: f.id, x: f.x, y: f.y, c: f.c, cols: [f.c, g.c], tour: true, cells: all.map(function (q) { return eat(S, q[0], q[1]); }) });
+    } else for (var n = 0; n < 2; n++) { // two bomb beetles parachute in, well apart from the frogs
+      var cap = LEVELS[S.level].cap, here = S.grid.filter(function (q) { return q && q.t === 'item'; }).length, list = allBugs(S);
+      if (!list.length || (cap && here >= cap)) break;
+      var calm = list.filter(function (q) { return !anyFrogTouches(S, q[1], q[2]); }), p = pick(S, calm.length ? calm : list);
+      put(S, p[1], p[2], { t: 'item', k: 'bomb' });
+      ev.push({ e: 'drop', k: 'bomb', x: p[1], y: p[2], mark: -1, from: [f.x, f.y] });
+    }
+  }
+
   // Frogs sitting side by side, as 'a-b' with the lower id first.
   function pairsOf(S) {
     var out = [];
@@ -771,13 +947,7 @@
     if (f.c === 0) blastAround(S, f, f, 2, ev);
     else if (f.c === 1) { paintAround(S, f, f, 2, ev); if (plan(S, f).length) collect(S, f, ev); }
     else if (f.c === 2) {
-      var got = [];
-      for (var y = f.y - 1; y <= f.y + 1; y++) for (var x = 0; x < S.w; x++) {
-        var b = inside(S, x, y) && at(S, x, y);
-        if (b && b.t === 'bug') got.push([x, y, Math.abs(x - f.x) * 2 + Math.abs(y - f.y)]);
-      }
-      got.sort(function (a, b2) { return a[2] - b2[2]; });
-      ev.push({ e: 'sweep', f: f.id, x: f.x, y: f.y, cells: got.map(function (q) { return eat(S, q[0], q[1]); }) });
+      sweepRows(S, f, ev);
     } else {
       for (var leap = 0; leap < 2; leap++) {
         var t = biggestPatch(S, f);
@@ -829,15 +999,20 @@
     if (S.over || S.moves <= 0) return null;
     var f = S.frogs[fid];
     if (!f || !lineOk(S, f, path)) return null;
-    var ev = [], hot = S.frenzyLeft > 0, lead = null, eaten = [];
+    var ev = [], lead = null, eaten = [];
     var top = S.quiet && S.topHint ? S.topHint : longest(S, f, 5000).length; // the longest line this frog had
-    S.moves--; S.n = 0; S.mult = hot ? 2 : 1; S.combo = 0; S.fired = {}; S.fights = 0;
+    S.moves--; S.n = 0; S.mult = 1; S.combo = 0; S.fired = {}; S.fights = 0;
+    var pocket = [], line = { pts: 0, jar: 0 }, score0 = S.score, jar0 = S.jar;
+    S.short = path.length < SHORT; // a three-shape line scores half
     path.forEach(function (t) {
-      var e = hop(S, f, [t[0], t[1]], ev, false);
+      var e = hop(S, f, [t[0], t[1]], ev, false, pocket);
       if (!lead) lead = e;
       if (e.bug) eaten.push(t);
     });
+    S.short = false;
+    line.pts = S.score - score0; line.jar = S.jar - jar0;
     touch(S, around(S, path, 1, 'ice'), around(S, [[f.x, f.y]], 1, 'bud'), ev);
+    fireItems(S, f, pocket, ev, line);
     // The longer the line, the bigger the bonus, and a long one leaves a special bug behind.
     var level = 0, bonus = 0, len = path.length;
     for (var b = 0; b < BITES.length; b++) if (len >= BITES[b][0]) { level = b + 1; bonus = BITES[b][1] * S.mult; }
@@ -845,8 +1020,8 @@
     if (perfect) bonus += PERFECT[1] * S.mult;
     lead.move = true; lead.first = true; lead.level = level; lead.drawn = true;
     if (bonus) {
-      S.jar += bonus; S.score += bonus * 50;
-      ev.push({ e: 'bonus', f: f.id, x: f.x, y: f.y, n: len, level: level, perfect: perfect, bonus: bonus, bonusPts: bonus * 50, jar: Math.min(S.jar, S.need) });
+      var linePts = bonus * 50; S.score += linePts; bonus = gain(S, bonus, f.c, true);
+      ev.push(tell(S, { e: 'bonus', f: f.id, x: f.x, y: f.y, n: len, level: level, perfect: perfect, bonus: bonus, bonusPts: linePts, jar: Math.min(S.jar, S.need) }));
     }
     if (level >= 2 && !done(S)) {
       var free = eaten.filter(function (q) { return !at(S, q[0], q[1]); });
@@ -861,20 +1036,10 @@
       if (level === 3) useItem(S, f, 'fly', ev); // a wave along the frog's row and column
       blastAround(S, f, f, level >= 4 ? 3 : level >= 2 ? 2 : 1, ev);
     }
+    if (!done(S)) teamwork(S, f, ev);
     settle(S, fid, ev);
     // On the last move a ring that filled too late still gets its power.
     for (var extra = 0; extra < 4 && S.moves <= 0 && !done(S) && S.frogs.some(ready); extra++) { S.fired = {}; settle(S, fid, ev); }
-    // The frenzy meter. A move that eats FLAME.min bugs or more lights a flame, a
-    // smaller one puts them all out. FLAME.need flames start a Frenzy: every bug
-    // counts double for the next FLAME.moves moves.
-    if (!done(S)) {
-      if (hot) { S.frenzyLeft--; ev.push({ e: 'frenzy', on: S.frenzyLeft > 0, left: S.frenzyLeft }); }
-      else if (S.n >= FLAME.min) {
-        S.flames++;
-        if (S.flames >= FLAME.need) { S.flames = 0; S.frenzyLeft = FLAME.moves; ev.push({ e: 'frenzy', on: true, start: true, left: S.frenzyLeft }); }
-        else ev.push({ e: 'flame', n: S.flames });
-      } else if (S.flames) { S.flames = 0; ev.push({ e: 'flame', n: 0 }); }
-    }
     return finish(S, ev);
   }
 
@@ -932,19 +1097,48 @@
     return rounds;
   }
 
-  // The finish: every frog eats anything, in rounds, until the pond is clear.
+  // The finish. With no moves left over the frogs eat the pond clear, in rounds. Every spare move is a
+  // bomb beetle: the frogs run round lighting them, and each wave of bombs clears the whole pond, which
+  // fills up again for the next. Up to three waves. A race has no spare moves.
+  // Finishing with 40% of the moves left is always worth three stars.
+  var PARTY = { bomb: 400, shape: 20, waves: [1, 4, 8], show: 12, early: 0.4 };
   function feast(S) {
-    var golden = S.crowns >= 3, spare = S.moves;
+    var L = LEVELS[S.level], golden = S.crowns >= 3, spare = L.daily === 'race' ? 0 : S.moves, waves = [], rounds = [], shown = Math.min(PARTY.show, spare), left = shown;
     S.mult = golden ? 3 : 1;
-    S.score += spare * 150;
-    var rounds = frenzy(S, function (x, y) {
-      var b = at(S, x, y), pts = 20 * S.mult;
-      S.score += pts;
+    function take(x, y) {
+      var b = at(S, x, y), pts = PARTY.shape * S.mult;
+      put(S, x, y, null); S.score += pts;
       return { x: x, y: y, c: b.c, gold: b.gold, pts: pts };
-    });
-    var L = LEVELS[S.level];
+    }
+    var many = PARTY.waves.filter(function (n) { return shown >= n; }).length;
+    var items = []; // pickups still waiting go off with the first wave
+    if (many) S.grid.forEach(function (g, i) { if (g && g.t === 'item') { items.push([i % S.w, Math.floor(i / S.w)]); S.grid[i] = null; } });
+    for (var w = 0; w < many; w++) {
+      var fill = [], bombs = [], size = Math.round(left / (many - w)), pads = [], x, y; left -= size;
+      if (w) for (y = 0; y < S.h; y++) for (x = 0; x < S.w; x++) if (!at(S, x, y)) { var c = bugColour(S, x, y); put(S, x, y, { t: 'bug', c: c, gold: false }); fill.push({ x: x, y: y, c: c, gold: false }); }
+      for (y = 0; y < S.h; y++) for (x = 0; x < S.w; x++) { var g = at(S, x, y); if (g && g.t === 'bug') pads.push([x, y]); }
+      for (var n = 0; n < size && pads.length; n++) { // spread out: each on the pad furthest from the others
+        var best = null, bd = -1;
+        pads.forEach(function (p) {
+          var d = 1e9; bombs.forEach(function (b) { d = Math.min(d, Math.hypot(b.x - p[0], b.y - p[1])); });
+          if (!bombs.length) d = 50 - Math.hypot(p[0] - (w % 2 ? S.w - 2 : 1), p[1] - 1); // the first near a top corner
+          if (d > bd) { bd = d; best = p; }
+        });
+        bombs.push({ x: best[0], y: best[1], f: S.frogs[n % S.frogs.length].id, cells: [] });
+      }
+      var pay = Math.round(PARTY.bomb * (spare / shown)); // spare moves past the twelve shown add to the others' worth
+      bombs.forEach(function (b) { b.pts = pay; S.score += pay; });
+      pads.forEach(function (p) { // every shape goes with the bomb nearest to it
+        var by = bombs[0], d0 = 1e9; bombs.forEach(function (b) { var d = Math.hypot(b.x - p[0], b.y - p[1]); if (d < d0) { d0 = d; by = b; } });
+        by.cells.push(take(p[0], p[1]));
+      });
+      waves.push({ fill: fill, bombs: bombs });
+    }
+    if (!many) rounds = frenzy(S, take);
+    var top = L.points && L.points[2], budget = L.time ? L.time / 5 : L.moves, early = 0;
+    if (top && L.daily !== 'race' && spare >= Math.ceil(budget * PARTY.early) && S.score < top) { early = top - S.score; S.score = top; }
     var stars = Math.max(1, L.points.filter(function (p) { return S.score >= p; }).length); // a win is always worth one
-    return { golden: golden, rounds: rounds, spare: spare, spareBonus: spare * 150, score: S.score, stars: stars };
+    return { golden: golden, rounds: rounds, waves: waves, items: items, spare: spare, early: early, score: S.score, stars: stars };
   }
 
   // The biggest group of frogs that touch each other, as a list of frog ids.
@@ -1029,9 +1223,9 @@
     ev.push({ e: 'smash', frogs: group, x: cx, y: cy, rounds: rounds, scatter: scatter });
   }
 
-  root.FrogCore = { reshuffle: reshuffle, SHUFFLES: SHUFFLES,
+  root.FrogCore = { size: size, gift: gift, meets: meets, DUOS: DUOS, reshuffle: reshuffle, SHUFFLES: SHUFFLES,
     LEVELS: LEVELS, DIRS: DIRS, LINE: LINE, newGame: newGame, draw: draw, lineOk: lineOk, preview: preview, bestMove: bestMove,
     longest: longest, reach: reach, offers: offers, food: food, feast: feast, pack: pack, at: at, BITES: BITES, PERFECT: PERFECT, isBounce: isBounce, bounces: bounces,
-    CHARGE: CHARGE, plan: plan, done: done, fixed: fixed, TIPS: TIPS, shuffle: shuffle, TUNE: TUNE, FLAME: FLAME, MIN: MIN
+    CHARGE: CHARGE, SHORT: SHORT, plan: plan, done: done, fixed: fixed, TIPS: TIPS, shuffle: shuffle, TUNE: TUNE, MIN: MIN
   };
 })(typeof window !== 'undefined' ? window : globalThis);

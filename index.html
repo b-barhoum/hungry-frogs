@@ -4,23 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
-<meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across four or more shapes of its colour, in any direction; the frog hops the line and eats it, filling a jar within a set number of moves. Long lines end in splashes and leave special bugs. Version 15 adds five pond types across 50 ponds: muddy pads to wash, frozen shapes to crack, baby frogs to drop to the bottom, lotus buds to open, and three-move puzzle ponds with no new shapes. A label names each pickup and says what it does when collected. Frogs have powers, high fives, fights, a Pond Smash and a Frenzy meter. Original prototype, no gambling.">
-<link rel="icon" href="assets/icon-180.png?v=21">
+<meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across four or more shapes of its colour, in any direction; the frog hops the line and eats it, filling a jar within a set number of moves. Long lines end in splashes and leave special bugs. Version 15 adds five pond types across 50 ponds: muddy pads to wash, frozen shapes to crack, baby frogs to drop to the bottom, lotus buds to open, and three-move puzzle ponds with no new shapes. A label names each pickup and says what it does when collected. Every pair of frogs has a team move, three have a fight and all four a Pond Smash. Original prototype, no gambling.">
+<link rel="icon" href="assets/icon-180.png?v=26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
-<link rel="apple-touch-icon" href="assets/icon-180.png?v=21">
-<link rel="manifest" href="manifest.webmanifest?v=21">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=26">
+<link rel="manifest" href="manifest.webmanifest?v=26">
 <link rel="stylesheet" id="sheet" href="style.css">
 </head>
 <body>
 <div id="app">
 
-  <section id="map" class="screen">
-    <div id="mapView"><div id="river"></div></div>
+  <section id="title" class="screen" hidden>
+    <div class="title-bg"></div>
+    <div class="title-falls" aria-hidden="true"><div></div></div>
+    <div class="title-shine" aria-hidden="true"><div></div></div>
+    <div class="title-glints" aria-hidden="true" id="titleGlints"></div>
+    <div class="title-stars map-stars" aria-label="Stars collected"><img alt="" src="assets/star.webp" draggable="false"><b id="titleStars">0 / 150</b></div>
+    <h1 class="title-logo"><img src="assets/logo.webp" alt="Hungry Frogs" draggable="false"></h1>
+    <div class="title-frogs" id="titleFrogs"></div>
+    <div class="title-actions">
+      <button id="btnTitlePlay" class="play-btn title-play" type="button">Play</button>
+      <button id="btnTitleMap" class="map-btn" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+        Map
+      </button>
+    </div>
+  </section>
+
+  <section id="map" class="screen" hidden>
+    <div id="mapView"><div id="water" aria-hidden="true"><div></div><div></div></div><div id="river"></div></div>
     <header class="map-head" id="mapHead">
+      <button id="btnHome" class="round-btn map-home" type="button" aria-label="Home">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 11l8-7 8 7 M6 10v10h4v-6h4v6h4V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <h1><img id="logo" src="assets/logo.webp" alt="Hungry Frogs" draggable="false"></h1>
       <div id="mapStarBox" class="map-stars" aria-label="Stars collected"><img alt="" src="assets/star.webp" draggable="false"><b id="mapStars">0 / 150</b></div>
     </header>
@@ -32,6 +52,7 @@
 
   <section id="game" class="screen" hidden>
     <canvas id="stage" aria-label="Pond board"></canvas>
+    <div id="pocket" aria-hidden="true"></div>
 
     <header id="hud">
       <div class="hud-top">
@@ -43,6 +64,7 @@
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13.9 2l.5 2.6 1.7.7 2.2-1.5 2 2-1.6 2.1.7 1.8 2.6.4v2.8l-2.6.5-.7 1.7 1.5 2.2-2 2-2.1-1.6-1.8.7-.4 2.6h-2.8l-.5-2.6-1.7-.7-2.2 1.5-2-2 1.6-2.1-.7-1.8L2 13.9v-2.8l2.6-.5.7-1.7-1.5-2.2 2-2 2.1 1.6 1.8-.7.4-2.6zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>
         </button>
       </div>
+      <span id="tough" hidden>Tough</span>
       <div id="starArc" aria-label="Stars"><i></i><i></i><i></i></div>
     </header>
 
@@ -67,29 +89,47 @@
       <div class="bar-right">
         <div id="crowns" aria-label="Golden fireflies caught"></div>
         <div id="goal" class="pill" hidden><img id="goalIcon" alt="" draggable="false"><b id="goalNum"></b><span id="goalWord"></span></div>
-        <div id="flames" aria-label="Frenzy meter"><i></i><i></i><i></i><i></i><span id="flamesText"></span></div>
       </div>
     </footer>
-    <div id="menu" hidden>
-      <button id="btnHint" type="button">Hint</button>
-      <button id="btnRestart" type="button">Restart</button>
-      <button id="btnSound" type="button" aria-pressed="true">Sound</button>
-      <button id="btnMusic" type="button" aria-pressed="true">Music</button>
-    </div>
+    <div id="menu" class="panel" hidden><div class="panel-in">
+      <button id="btnHint" class="btn btn-gold" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.8H9.300c0-.8-.2-1.300-.8-1.800z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hint</span></button>
+      <button id="btnMoves" class="btn btn-gold" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM16 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 19c.5-3 2.500-4.500 5-4.500s3.500 1 4 2c.5-1 1.500-2 4-2s4.500 1.500 5 4.500" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Frog Moves</span></button>
+      <button id="btnRestart" class="btn btn-green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Restart</span></button>
+      <div class="menu-row">
+        <button id="btnSound" class="btn btn-blue btn-ico" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sound</span></button>
+        <button id="btnMusic" class="btn btn-blue btn-ico" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Music</span></button>
+        <button id="btnVoice" class="btn btn-blue btn-ico" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.500h14a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2h-7l-5 4.500V16H5a2 2 0 0 1-2-2V6.500a2 2 0 0 1 2-2zM8 10.300h.1M12 10.300h.1M16 10.300h.1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voice</span></button>
+      </div>
+    </div></div>
 
-    <div id="intro" hidden><div class="spot"></div><div class="intro-card"><b class="intro-title"></b><p class="intro-text"></p><small>Tap to continue</small></div></div>
-    <div id="card" hidden><div class="card-big"></div><div class="card-small"></div></div>
+    <div id="movesPanel" hidden><div class="panel"><div class="ribbon"><b>Frog Moves</b></div><div class="panel-in"><p>End a line beside another frog.</p><ul id="movesList"></ul><button id="btnMovesClose" class="btn btn-green" type="button"><span>Got It</span></button></div></div></div>
+    <div id="intro" hidden><div class="spot"></div><div class="intro-card panel"><div class="ribbon"><b class="intro-title"></b></div><div class="panel-in"><img class="intro-pic" alt="" hidden><p class="intro-text"></p><small>Tap to continue</small></div></div></div>
 
     <div id="result" class="sheet" hidden>
-      <div class="sheet-box">
-        <h2 id="resTitle">Pond clear</h2>
-        <div id="resStars" aria-label="Stars earned"></div>
-        <p id="resLine"></p>
-        <p id="resGold" hidden>Golden Feast</p>
-        <div class="sheet-btns">
-          <button id="btnNext" class="primary" type="button">Next pond</button>
-          <button id="btnAgain" type="button">Play again</button>
-          <button id="btnToMap" type="button">Map</button>
+      <div class="rays" aria-hidden="true"></div>
+      <div class="panel-wrap">
+        <div id="resFrogs" class="panel-frogs" aria-hidden="true"></div>
+        <div class="panel sheet-box">
+          <div class="ribbon"><h2 id="resTitle">Pond clear</h2></div>
+          <div class="panel-in">
+            <div id="resStars" aria-label="Stars earned"></div>
+            <div id="resJar" hidden>
+              <div class="res-jar-pic"><img src="assets/jar.webp" alt="" draggable="false"><div class="res-jar-in"><i id="resJarFill"></i></div></div>
+              <div class="res-jar-txt"><strong><b id="resJarNow">0</b> / <span id="resJarNeed">0</span></strong><div class="res-bar"><i id="resBar"></i></div></div>
+            </div>
+            <div id="resScore" hidden><b id="resPts">0</b><span>points</span></div>
+            <p id="resLine"></p>
+            <p id="resGold" hidden>Golden Feast</p>
+            <div id="resStreak"></div>
+            <div class="sheet-btns">
+              <button id="btnNext" class="btn btn-gold primary" type="button"><span>Next pond</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="btn-row">
+                <button id="btnAgain" class="btn btn-green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="againText">Play again</span></button>
+                <button id="btnToMap" class="btn btn-blue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Map</span></button>
+              </div>
+            </div>
+          </div>
+          <img class="corner l" src="assets/lotus.webp" alt="" draggable="false"><img class="corner r" src="assets/lotus.webp" alt="" draggable="false">
         </div>
       </div>
     </div>
@@ -99,7 +139,8 @@
 <script>
 // Load the game's files under the newest version stamp, so a phone that kept old copies still gets every update.
 (function () {
-  var files = ['assets.js', 'core.js', 'audio.js', 'draw.js', 'ui.js'];
+  var files = ['assets.js', 'core.js', 'audio.js', 'draw.js', 'ui.js',
+    'rules.js', 'scores-config.js', 'scores.js', 'challenges.js', 'daily-level.js', 'daily.js'];
   function go(v) {
     window.FROG_VERSION = v;
     document.getElementById('sheet').href = 'style.css?v=' + v;
@@ -109,7 +150,7 @@
       el.onload = function () { next(i + 1); }; document.body.appendChild(el);
     })(0);
   }
-  var fallback = '21'; 
+  var fallback = '26'; 
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

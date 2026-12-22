@@ -231,7 +231,13 @@
       for (var q = 0; q < 4; q++) { ctx.strokeStyle = COL[q].main; ctx.beginPath(); ctx.arc(0, 0, s * 0.37, t * 1.2 + q * TAU / 4, t * 1.2 + (q + 1) * TAU / 4); ctx.stroke(); }
     }
     var im = pic(ASSETS.items[k]);
-    if (im) stamp(ctx, im, 0, 0, s * (special ? 0.8 : 0.72));
+    if (im) {
+      stamp(ctx, im, 0, 0, s * (k === 'moves' ? 1.06 : special ? 0.9 : 0.72));
+      if (k === 'moves') { // how many it gives, on the bubble
+        ctx.font = '700 ' + Math.round(s * 0.3) + 'px Fredoka, "Baloo 2", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        ctx.lineWidth = s * 0.09; ctx.strokeStyle = INK; ctx.strokeText('+2', 0, s * 0.27); ctx.fillStyle = '#ffffff'; ctx.fillText('+2', 0, s * 0.27);
+      }
+    }
     else if (special) {
       ctx.fillStyle = k === 'bomb' ? '#2b2f3a' : '#ffffff'; disc(ctx, 0, 0, r * 0.9); ctx.fill();
       ctx.fillStyle = k === 'bomb' ? '#ff9a3c' : COL[Math.floor(t * 3) % 4].main; star(ctx, r * 0.5); ctx.fill();
@@ -310,15 +316,17 @@
       ctx.globalAlpha = 1;
     }
     if (pw > 0) { // power-up glow
-      var gl = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * (1.9 + 0.5 * pw));
+      var gy = cy - z * s * 0.85, gl = ctx.createRadialGradient(cx, gy, r * 0.5, cx, gy, r * (1.9 + 0.5 * pw));
       gl.addColorStop(0, 'rgba(255, 255, 255, ' + (0.75 * pw) + ')'); gl.addColorStop(0.5, k.main); gl.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.globalAlpha = pw * 0.8; ctx.fillStyle = gl; disc(ctx, cx, cy, r * (1.9 + 0.5 * pw)); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = pw * 0.8; ctx.fillStyle = gl; disc(ctx, cx, gy, r * (1.9 + 0.5 * pw)); ctx.fill(); ctx.globalAlpha = 1;
     }
     ctx.save(); ctx.translate(cx, cy - z * s * 0.85); if (o.rot) ctx.rotate(o.rot); ctx.scale((o.sx || 1) * lift, (o.sy || 1) * lift);
 
     var set = ASSETS.frogs[o.c] || {}, pose = o.pose || (z > 0.06 ? 'jump' : (o.mouth || 0) > 0.3 ? 'eat' : 'idle');
+    if (!set[pose]) pose = { fight: 'power', five: 'jump' }[pose] || pose; // until those pictures are made
     var im = pic(set[pose]) || pic(set.idle);
     if (im) {
+      if (o.flip < 0) ctx.scale(-1, 1);
       var entry = pic(set[pose]) ? set[pose] : set.idle, size = s * (Array.isArray(entry) ? entry[1] : ASSETS.frogSize || 1.1);
       stamp(ctx, im, 0, -s * 0.08, size); ctx.restore(); return;
     }
@@ -437,6 +445,7 @@
   // ---- pieces of the special ponds
   function mud(ctx, cx, cy, s, a) { // a muddy pad
     ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha *= Math.max(0, Math.min(1, a));
+    var im = pic(ASSETS.mud); if (im) { stamp(ctx, im, 0, 0, s * 1.08); ctx.restore(); return; }
     ctx.fillStyle = '#5b3a1e'; oval(ctx, 0, s * 0.02, s * 0.43, s * 0.39, 0.3); ctx.fill();
     ctx.fillStyle = '#7a5230'; oval(ctx, -s * 0.03, -s * 0.02, s * 0.36, s * 0.31, 0.3); ctx.fill();
     ctx.fillStyle = '#5b3a1e'; disc(ctx, s * 0.3, s * 0.27, s * 0.09); ctx.fill(); disc(ctx, -s * 0.33, s * 0.22, s * 0.07); ctx.fill(); disc(ctx, s * 0.25, -s * 0.3, s * 0.06); ctx.fill();
@@ -448,8 +457,12 @@
     ctx.quadraticCurveTo(r, r, r - k, r); ctx.lineTo(-r + k, r); ctx.quadraticCurveTo(-r, r, -r, r - k); ctx.lineTo(-r, -r + k); ctx.quadraticCurveTo(-r, -r, -r + k, -r); ctx.closePath();
   }
   function ice(ctx, cx, cy, s, n) { // a block of ice over a shape; n: layers left
-    var r = s * 0.42;
+    var r = s * 0.42, im = pic(ASSETS.ice);
     ctx.save(); ctx.translate(cx, cy);
+    if (im) { // the block has an open middle; thick ice is frosted over there as well
+      if (n >= 2) { box(ctx, s * 0.36, s * 0.08); ctx.fillStyle = 'rgba(206, 238, 255, 0.5)'; ctx.fill(); }
+      ctx.globalAlpha *= n >= 2 ? 1 : 0.72; stamp(ctx, im, 0, 0, s * (n >= 2 ? 1.02 : 0.94)); ctx.restore(); return;
+    }
     box(ctx, r, r * 0.3);
     ctx.fillStyle = n >= 2 ? 'rgba(170, 222, 250, 0.86)' : 'rgba(196, 236, 255, 0.55)'; ctx.fill();
     ctx.strokeStyle = '#f2fbff'; ctx.lineWidth = Math.max(2, s * (n >= 2 ? 0.07 : 0.045)); ctx.stroke();
@@ -462,6 +475,12 @@
   function baby(ctx, cx, cy, s, t, ph) { // a baby frog waiting to be rescued
     var r = s * 0.32, bob = Math.sin(t * 3 + (ph || 0)) * s * 0.02;
     ctx.save(); ctx.translate(cx, cy + bob);
+    var im = pic(ASSETS.baby);
+    if (im) {
+      var hop = Math.sin(t * 6 + (ph || 0)) * 0.03, gl = ctx.createRadialGradient(0, 0, s * 0.2, 0, 0, s * 0.6);
+      gl.addColorStop(0, 'rgba(255, 246, 190, 0.75)'); gl.addColorStop(1, 'rgba(255, 246, 190, 0)'); ctx.fillStyle = gl; disc(ctx, 0, 0, s * 0.6); ctx.fill();
+      ctx.scale(1 + hop, 1 - hop); stamp(ctx, im, 0, -s * 0.02, s * 1.0); ctx.restore(); return;
+    }
     ctx.fillStyle = 'rgba(4, 28, 34, 0.25)'; oval(ctx, 0, r * 1.05 - bob, r * 0.95, r * 0.3); ctx.fill();
     ctx.fillStyle = '#3f9d3a'; oval(ctx, 0, r * 0.2, r * 1.08, r * 0.92); ctx.fill();
     ctx.fillStyle = '#8be05f'; oval(ctx, 0, r * 0.12, r, r * 0.84); ctx.fill();
@@ -483,6 +502,13 @@
     if (open >= 1 && lotus) { stamp(ctx, lotus, 0, 0, s * 0.98); ctx.restore(); return; }
     var k = Math.max(0, Math.min(1, open)), pulse = k ? 1 : 1 + 0.04 * Math.sin(t * 3 + cx);
     ctx.scale(pulse, pulse);
+    var im = pic(ASSETS.bud);
+    if (im && lotus) { // the closed bud swells and gives way to the flower
+      var a0 = ctx.globalAlpha;
+      if (k > 0) { ctx.globalAlpha = a0 * Math.min(1, k * 1.6); stamp(ctx, lotus, 0, 0, s * (0.4 + 0.58 * k)); }
+      if (k < 0.7) { ctx.globalAlpha = a0 * (1 - k / 0.7); stamp(ctx, im, 0, -s * 0.03, s * (0.98 + 0.4 * k)); }
+      ctx.restore(); return;
+    }
     ctx.fillStyle = 'rgba(255, 190, 220, 0.35)'; disc(ctx, 0, 0, r * 1.05); ctx.fill();
     for (var p = 0; p < 8; p++) { // petals swing out as it opens
       ctx.save(); ctx.rotate(p * TAU / 8 * k + (1 - k) * (p - 3.5) * 0.09);
@@ -502,14 +528,19 @@
     goalIcon: function (kind, size) {
       return toImage(size, function (ctx) {
         if (kind === 'mud') mud(ctx, size / 2, size / 2, size * 1.05, 1);
+        else if (kind === 'glow') { var gb = pic(ASSETS.goldBug); if (gb) stamp(ctx, gb, size / 2, size / 2, size * 0.98); else crown(ctx, size / 2, size / 2, size * 0.38); }
         else if (kind === 'rescue') baby(ctx, size / 2, size * 0.56, size * 1.5, 0, 0);
         else bud(ctx, size / 2, size / 2, size * 1.1, 0, 0);
       });
     },
     COL: COL, pad: pad, rock: rock, bug: bug, item: item, frog: frog, crown: crown, star: star,
     background: background, splash: splash, goldBug: goldBug,
+    picture: function (name) { return pic(ASSETS[name]); }, // a loaded picture, or null
+    frogPic: function (c) { return pic((ASSETS.frogs[c] || {}).idle); },
     art: function (name) { return src(ASSETS[name]); },
     itemIcon: function (k, size) { return src(ASSETS.items[k]) || toImage(size, function (ctx) { item(ctx, k, size / 2, size / 2, size * 1.25, 0); }); },
+    tokenIcon: function (c, size) { return src((ASSETS.tokenPics || [])[c]) || toImage(size, function (ctx) { bug(ctx, c, false, size / 2, size / 2, size * 1.4, 0, 0); }); },
+    frogFace: function (c) { return src((ASSETS.frogs[c] || {}).idle); },
     crownIcon: function (size) { return src(ASSETS.goldBug) || toImage(size, function (ctx) { crown(ctx, size / 2, size / 2 + size * 0.05, size * 0.38); }); },
     frogIcon: function (c, size) { return src(ASSETS.marker) || src((ASSETS.frogs[c] || {}).idle) || toImage(size, function (ctx) { frog(ctx, { c: c, sx: 1, sy: 1, plain: true }, size / 2, size / 2 + size * 0.12, size * 1.0); }); }
   };
