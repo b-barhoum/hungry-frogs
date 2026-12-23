@@ -1351,7 +1351,7 @@
     mud: ['Muddy pads', 'Catch the shape on a muddy pad to wash it. Wash every pad and fill the jar to win.'],
     ice: ['Frozen shapes', 'Frozen shapes can\u2019t be eaten. Draw a line right beside the ice, or splash it, to crack it open.'],
     ice2: ['Thick ice', 'Thick ice takes two cracks before the shape inside is free.'],
-    baby: ['Baby frogs', 'Clear the shapes under a baby frog so it drops to the bottom. Save them all and fill the jar to win.'],
+    baby: ['Baby frogs', 'Clear the shapes under a baby frog so it drops to the bottom. It slips past the big frogs. Save them all and fill the jar to win.'],
     bud: ['Lotus buds', 'End a line right beside a bud, or splash it, and it blooms. Open them all and fill the jar to win.'],
     eat: ['New Goal', 'Eat the colours shown at the bottom right. Splashes and pickups count too.'],
     glow: ['Catch the Fireflies', 'Any frog can catch a golden firefly, with a line or a splash. Catch them all to win.'],
