@@ -19,9 +19,21 @@ function choose(S, box) {
   m.path = m.path.slice(0, least + Math.floor(rand(box) * (m.path.length - least + 1)));
   return m;
 }
-function play(lv, seed) { // one whole game; returns the finished state
-  const S = C.newGame(lv, seed), box = { s: (seed * 2654435761) >>> 0 };
-  while (!S.over) { const m = choose(S, box); if (!m) break; C.draw(S, m.f, m.path); }
+// One whole game; returns the finished state. layout: see newGame. On a timed pond the clock runs: a line costs 2.5 to 5
+// seconds of looking, the time to draw it and the time the shapes take to land; a Pond Smash holds the clock.
+// quick: the share of lines on a moves pond that start fast enough for the quick streak (0 unless asked).
+function play(lv, seed, layout, quick) {
+  const S = C.newGame(lv, seed, layout), box = { s: (seed * 2654435761) >>> 0 }, L = C.LEVELS[lv];
+  let t = L.daily ? 0 : L.time || 0; S.clock = 0; S.lines = 0;
+  if (t) S.moves = 999;
+  while (!S.over) {
+    const m = choose(S, box); if (!m) break;
+    const ev = C.draw(S, m.f, m.path, quick ? rand(box) < quick : false); S.lines++;
+    if (ev.some(e => e.e === 'smash')) S.smashed = true;
+    const spent = 2.5 + 2.5 * rand(box) + 0.55 + 0.07 * m.path.length; S.clock += spent;
+    if (t) { t += 5 * ev.filter(e => e.e === 'moves').length - spent; if (t <= 0 && !S.over) S.over = 'lose'; }
+  }
+  if (t) S.moves = Math.max(0, Math.floor(t / 5)); // what is left of the clock, as the finish counts it
   return S;
 }
 module.exports = { play };

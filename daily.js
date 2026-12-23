@@ -126,8 +126,8 @@
   var G = null; // { kind, V, S, log, t0, run }
   var realDraw = Core.draw, realShuffle = Core.reshuffle;
   function stamp() { return Math.max(0, Math.min(Days.RACE_SECONDS * 1000, Math.round(performance.now() - G.p0))); }
-  Core.draw = function (S, f, path) { // the moves of a race are noted down, for the score server to play again
-    var ev = realDraw(S, f, path);
+  Core.draw = function (S, f, path, quick) { // the moves of a race are noted down, for the score server to play again
+    var ev = realDraw(S, f, path, quick);
     if (ev && G && G.S === S && G.kind === 'race') G.log.push([stamp(), f, Days.pack(path)]);
     if (ev && G && G.S === S && G.kind === 'challenge') {
       G.log.push([f, Days.pack(path)]);
@@ -235,8 +235,20 @@
     if (t <= 0) up();
   }
 
+  // A beaten challenge is kept as soon as the last line is let go (ui.js bankWin); the celebration comes after.
+  function won(F) {
+    var g = G; if (!g || g.kind !== 'challenge' || g.kept) return;
+    g.kept = true;
+    var kept = mem.lastWin && Days.dayNumber(g.day) - Days.dayNumber(mem.lastWin) === 1;
+    mem.streak = (kept ? mem.streak : 0) + 1; mem.lastWin = g.day; mem.total++;
+    if (Scores.on()) { mem.pend = { id: g.id, moves: g.log }; sending = ''; }
+    var c = chMem();
+    if (g.day === c.day) { c.won = c.used; c.pct = 100; c.score = F.score; } // else midnight passed: this try belonged to yesterday's pond
+    store();
+  }
+
   // ---------- a daily pond has ended ----------
-  function ended(won, F) {
+  function ended(didWin, F) {
     var g = G, S = g.S; G = null;
     UI.leave();
     if (g.kind === 'race') {
@@ -247,19 +259,10 @@
       show('race'); if (last.record) Snd.sfx.win();
       return;
     }
-    if (won) {
-      var kept = mem.lastWin && Days.dayNumber(g.day) - Days.dayNumber(mem.lastWin) === 1;
-      mem.streak = (kept ? mem.streak : 0) + 1; mem.lastWin = g.day; mem.total++;
-      if (Scores.on()) { mem.pend = { id: g.id, moves: g.log }; sending = ''; }
-    }
     var c = chMem();
-    if (g.day !== c.day) { store(); show('challenge'); return; } // midnight passed: this try belonged to yesterday's pond
-    c.pct = Math.max(c.pct, Math.min(100, Math.floor(100 * S.jar / S.need)));
-    if (won) {
-      c.won = c.used; c.pct = 100;
-      c.score = F.score;
-    }
-    store(); lastTry = won ? null : { pct: Math.min(100, Math.floor(100 * S.jar / S.need)), left: S.left, goal: S.goal, stuck: S.moves > 0 }; show('challenge');
+    if (g.day !== c.day) { show('challenge'); return; } // midnight passed: this try belonged to yesterday's pond
+    if (!didWin) c.pct = Math.max(c.pct, Math.min(100, Math.floor(100 * S.jar / S.need)));
+    store(); lastTry = didWin ? null : { pct: Math.min(100, Math.floor(100 * S.jar / S.need)), left: S.left, goal: S.goal, stuck: S.moves > 0 }; show('challenge');
   }
   function send(name) {
     var l = last; l.state = 'sending';
@@ -353,7 +356,7 @@
   entry($('mapFoot'), $('btnPlay').nextSibling);
 
   window.FrogDaily = {
-    open: open, started: started, tick: tick, ended: ended,
+    open: open, started: started, tick: tick, ended: ended, won: won,
     seed: function (L) { return L.seed; },
     speed: 1.3, // a race plays a little quicker than a normal pond
     leave: function () { G = null; show(tab); },

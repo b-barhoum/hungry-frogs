@@ -105,7 +105,7 @@
     L.pre = B.many(1, 2, h - 2).map(function (q) { return [n % 2 ? 'bomb' : 'fly', q[0], q[1]]; });
     if (job === 'mud') L.mud = B.many(20, 0, h - 1);
     var k = shuffled(['paint', 'star', 'fly', 'bomb'], rnd);
-    L.marks = [[0.25, k[0]], [0.5, k[1]], [0.75, k[2]]];
+    L.marks = [[0.2, k[0]], [0.4, k[1]], [0.6, k[2]], [0.8, k[3]]];
     return L;
   }
   function challenge(day) {

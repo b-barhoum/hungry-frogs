@@ -4,18 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
-<meta name="claude:search" content="Hungry Frogs, a playable puzzle game prototype set on a lily pond. You put a finger on one of four coloured frogs and draw a line across four or more shapes of its colour, in any direction; the frog hops the line and eats it, filling a jar within a set number of moves. Long lines end in splashes and leave special bugs. Version 15 adds five pond types across 50 ponds: muddy pads to wash, frozen shapes to crack, baby frogs to drop to the bottom, lotus buds to open, and three-move puzzle ponds with no new shapes. A label names each pickup and says what it does when collected. Every pair of frogs has a team move, three have a fight and all four a Pond Smash. Original prototype, no gambling.">
-<link rel="icon" href="assets/icon-180.png?v=26">
+<meta name="claude:search" content="Hungry Frogs, a puzzle game set on a lily pond, for phones. You put a finger on one of four coloured frogs and draw a line across three or more shapes of its colour; the frog hops the line and eats it, filling five small jars before the moves or the clock run out. 50 ponds with mud, ice, baby frogs, lotus buds, fireflies and puzzles, laid out differently on every try. Pairs of frogs have team moves, three have a fight and four a Pond Smash. Also a daily race and a daily challenge. Similar to match and line-drawing puzzle games.">
+<link rel="icon" href="assets/icon-180.png?v=27.4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
-<link rel="apple-touch-icon" href="assets/icon-180.png?v=26">
-<link rel="manifest" href="manifest.webmanifest?v=26">
-<link rel="stylesheet" id="sheet" href="style.css">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=27.4">
+<link rel="manifest" href="manifest.webmanifest?v=27.4">
+<link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/jar.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/chef-idle.webp" fetchpriority="high">
+<style>
+/* The loading screen. Its styles are here so that it shows at once, before anything else has arrived. */
+html { background: #0c4150; }
+#load { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; background: radial-gradient(120% 90% at 50% 0%, #2a9aa5 0%, #14606a 45%, #0b3742 100%); transition: opacity 0.35s; }
+#load.gone { opacity: 0; pointer-events: none; }
+#load .l-logo { width: min(70vw, 300px); aspect-ratio: 1; }
+#load .l-row { display: flex; align-items: flex-end; gap: 34px; height: 130px; }
+#load .l-frog { width: 104px; height: 104px; object-fit: contain; animation: lFrog 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+#load .l-jar { position: relative; width: 120px; height: 120px; }
+#load .l-jar img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#load .l-in { position: absolute; left: 16%; right: 16%; top: 39%; bottom: 10%; border-radius: 30% 30% 38% 38% / 24% 24% 30% 30%; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+#load .l-in i { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0.04); background: linear-gradient(180deg, #fff0a8, #ffc93c 30%, #e89a14); transition: transform 0.35s ease-out; }
+#load u { position: absolute; left: -70px; top: 34px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #072026; opacity: 0; animation: lHop 1.1s linear infinite; }
+#load u:nth-of-type(1) { background: #7ee06a; } #load u:nth-of-type(2) { background: #ff6f5e; animation-delay: 0.37s; } #load u:nth-of-type(3) { background: #4fc3d1; animation-delay: 0.73s; }
+#load button { font: 600 17px system-ui, sans-serif; color: #fff4d6; background: #072026; border: 0; border-radius: 16px; padding: 12px 20px; }
+@keyframes lFrog { 0%, 100% { transform: scale(1.06, 0.92); } 50% { transform: scale(0.96, 1.07); } }
+@keyframes lHop { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(62px, -48px); } 88% { opacity: 1; } 100% { transform: translate(124px, 14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #load .l-frog, #load u { animation: none; } }
+</style>
+<link rel="stylesheet" id="sheet">
 </head>
 <body>
+<div id="load" role="status" aria-label="Loading Hungry Frogs">
+  <img class="l-logo" src="assets/logo.webp" alt="Hungry Frogs">
+  <div class="l-row" aria-hidden="true"><img class="l-frog" src="assets/chef-idle.webp" alt=""><div class="l-jar"><u></u><u></u><u></u><div class="l-in"><i id="loadFill"></i></div><img src="assets/jar.webp" alt=""></div></div>
+</div>
 <div id="app">
 
   <section id="title" class="screen" hidden>
@@ -72,10 +98,9 @@
 
     <div id="jarBox">
       <div id="jarWrap">
-        <div id="jar"><div id="jarFill"></div></div>
+        <div id="jarBar" aria-hidden="true"><i></i></div>
+        <div id="jar" aria-label="A bar with five jars to reach"></div>
         <div id="score"><b id="scoreNum">0</b><span>points</span></div>
-        <div id="marks"></div>
-        <div id="jarPic" aria-hidden="true"><img src="assets/jar.webp" alt="" draggable="false"><div id="jarPicIn"><div id="jarPicFill"></div></div></div>
       </div>
       <span hidden><b id="jarNow">0</b><i id="jarNeed">45</i></span>
     </div>
@@ -141,16 +166,31 @@
 (function () {
   var files = ['assets.js', 'core.js', 'audio.js', 'draw.js', 'ui.js',
     'rules.js', 'scores-config.js', 'scores.js', 'challenges.js', 'daily-level.js', 'daily.js'];
+  function fill(k) { document.getElementById('loadFill').style.transform = 'scaleY(' + Math.max(0.04, k) + ')'; }
+  function open() { // the loading screen steps aside
+    var el = document.getElementById('load'); if (!el || el.className) return;
+    el.className = 'gone'; setTimeout(function () { el.remove(); }, 400);
+  }
+  function pictures() {
+    window.FrogDraw.preload(function (n, all) { fill(0.3 + 0.7 * n / all); if (n === all) setTimeout(open, 200); });
+    setTimeout(open, 20000); // a picture that never comes must not lock anyone out
+  }
+  function stuck() { // a file never came: say so, and let a tap try again
+    var el = document.getElementById('load'); if (!el || el.querySelector('button')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'No connection. Tap to try again.';
+    b.onclick = function () { location.reload(); }; el.appendChild(b);
+  }
   function go(v) {
     window.FROG_VERSION = v;
     document.getElementById('sheet').href = 'style.css?v=' + v;
-    (function next(i) {
-      if (i >= files.length) return;
-      var el = document.createElement('script'); el.src = files[i] + '?v=' + v;
-      el.onload = function () { next(i + 1); }; document.body.appendChild(el);
-    })(0);
+    var left = files.length;
+    files.forEach(function (f) { // fetched side by side, run in this order
+      var el = document.createElement('script'); el.src = f + '?v=' + v; el.async = false;
+      el.onload = function () { left--; if (!left) pictures(); else fill(0.3 * (1 - left / files.length)); };
+      el.onerror = stuck; document.body.appendChild(el);
+    });
   }
-  var fallback = '26'; 
+  var fallback = '27.4';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

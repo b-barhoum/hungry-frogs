@@ -135,6 +135,7 @@
       [0, 4, 7, 12, 16].forEach(function (s, i) { tone({ f: hz(12 + s), type: 'triangle', dur: 0.4, vol: 0.16, at: i * 0.09 }); });
       tone({ f: hz(24), type: 'sine', dur: 1.1, vol: 0.14, at: 0.5 });
     },
+    quick: function (i) { tone({ f: hz(12 + i * 2), type: 'triangle', dur: 0.12, vol: 0.13 }); tone({ f: hz(19 + i * 2), type: 'triangle', dur: 0.2, vol: 0.13, at: 0.07 }); }, // a quick streak: a step higher each time
     starPop: function (i) { tone({ f: hz(19 + i * 4), type: 'triangle', dur: 0.35, vol: 0.2 }); },
     lose: function () {
       tone({ f: hz(7), type: 'triangle', dur: 0.4, vol: 0.14 });

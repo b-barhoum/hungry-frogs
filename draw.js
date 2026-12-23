@@ -24,11 +24,25 @@
     if (!im) { im = cache[path] = new Image(); im.src = path + (window.FROG_VERSION ? '?v=' + window.FROG_VERSION : ''); }
     return im.complete && im.naturalWidth ? im : null;
   }
-  // Start loading every picture straight away, so none pops in halfway through a pond.
-  (function preload(v) {
-    if (typeof v === 'string') { if (/\.(webp|png|jpe?g)$/.test(v)) pic(v); }
-    else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { preload(v[k]); });
-  })(ASSETS);
+  // Loading, in two goes. First what the first screen and a pond look like: the loading screen (index.html) waits for
+  // that. Then the frogs' other poses (until one is in, the frog keeps its plain pose) and the islands of the map.
+  // preload(step): step(done, all) is called as the first lot arrives.
+  function preload(step) {
+    var first = [], later = [], done = 0, LATER = ['jump', 'eat', 'power', 'celebrate', 'fight', 'five', 'fightCloud', 'pic', 'water', 'waterShine', 'marker'];
+    (function walk(v, key) {
+      if (key === 'day' || key === 'map' || key === 'logo' || (key === 'bugs' && ASSETS.tokens)) return; // not drawn at the moment
+      if (typeof v === 'string') { if (/\.(webp|png|jpe?g)$/.test(v)) (LATER.indexOf(key) >= 0 ? later : first).push(v); }
+      else if (Array.isArray(v)) v.forEach(function (q) { walk(q, key); });
+      else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], k); });
+    })(ASSETS, '');
+    first.push('assets/pad.webp');
+    function one() { done++; step(done, first.length + 1); if (done === first.length + 1) later.forEach(pic); }
+    var bg = new Image(); bg.onload = bg.onerror = one; bg.src = 'assets/title-bg.webp'; // the style sheet's own picture, under the same name
+    first.forEach(function (path) {
+      pic(path); var im = cache[path];
+      if (im.complete && im.naturalWidth) one(); else { im.addEventListener('load', one); im.addEventListener('error', one); }
+    });
+  }
   function stamp(ctx, im, cx, cy, size) { ctx.drawImage(im, cx - size / 2, cy - size / 2, size, size); }
 
   function oval(ctx, x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot || 0, 0, TAU); }
@@ -423,8 +437,8 @@
     return cv;
   }
   function background(ctx, W, H, night) {
-    var day = pic(ASSETS.day), dark = pic(ASSETS.night);
-    if (!day) return false;
+    var dark = pic(ASSETS.night), day = night >= 1 && dark ? null : pic(ASSETS.day);
+    if (!day && !(night >= 1 && dark)) return false;
     if (!(night >= 1 && dark)) ctx.drawImage(backdrop(day, W, H, 'day'), 0, 0, W, H);
     if (night > 0 && dark) { ctx.globalAlpha = Math.min(1, night); ctx.drawImage(backdrop(dark, W, H, 'night'), 0, 0, W, H); ctx.globalAlpha = 1; }
     else if (night > 0) { ctx.fillStyle = 'rgba(12, 14, 60, ' + (0.75 * night) + ')'; ctx.fillRect(0, 0, W, H); }
@@ -523,7 +537,7 @@
     ctx.restore();
   }
 
-  window.FrogDraw = {
+  window.FrogDraw = { preload: preload,
     mud: mud, ice: ice, baby: baby, bud: bud,
     goalIcon: function (kind, size) {
       return toImage(size, function (ctx) {

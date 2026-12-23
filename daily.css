@@ -59,7 +59,7 @@
 #dyHud { pointer-events: none; } #dyHud[hidden] { display: none; }
 #game.race #starArc, #game.race #jarBox > *, #game.race #moves, #game.race #crowns, #game.race #lvNum, #game.challenge #lvNum, #game.race #btnHint, #game.challenge #btnHint, #game.challenge #starArc { display: none; }
 #game.race #jarBox { height: 4px; }
-#game.race #jarBox > #jarWrap { display: block; visibility: hidden; height: 0; } #game.race #jar { left: 50%; top: -34px; }
+#game.race #jarBox > #jarWrap { display: block; visibility: hidden; height: 0; }
 #game.challenge #dyHud .dy-clock, #game.challenge #dyHud .dy-score, #game.race .dy-pips { display: none; }
 #game.race #dyHud { display: flex; align-items: center; gap: 12px; padding: 0 4px 4px; }
 .dy-clock { flex: none; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 34% 28%, #fff 0 5%, #fff3c4 11%, #ffd25a 40%, #f0a020 72%, #c27510 100%); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 -7px 9px rgba(140, 70, 0, 0.45); }

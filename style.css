@@ -110,24 +110,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #crowns[hidden] { display: none; }
 
 #jarWrap { position: relative; height: 46px; margin: 0 2px; }
-#jar { position: absolute; left: 0; right: 46px; top: 12px; height: 26px; border-radius: 13px; background: rgba(5, 30, 38, 0.55); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45), inset 0 6px 10px rgba(0, 0, 0, 0.3); overflow: hidden; }
-#jarFill { height: 100%; width: 0%; border-radius: 13px; background: linear-gradient(180deg, #ffe58a, var(--gold) 45%, var(--gold-deep)); box-shadow: 0 0 14px rgba(255, 201, 60, 0.7); transition: width 0.18s ease-out; }
-#jar.pulse { animation: jarPulse 0.2s ease-out; }
-#jar.full #jarFill { animation: jarGlow 0.9s ease-in-out infinite alternate; }
-@keyframes jarPulse { 40% { transform: scaleY(1.22); } }
-@keyframes jarGlow { to { filter: brightness(1.35); } }
-/* the jar picture at the end of the bar fills up with the bar */
-#jarPic { position: absolute; right: -6px; top: -8px; width: 62px; height: 62px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35)); }
-#jarPic img { position: absolute; inset: 0; width: 100%; height: 100%; }
-#jarPicIn { position: absolute; left: 16%; right: 16%; top: 41%; bottom: 10%; border-radius: 30% 30% 38% 38% / 24% 24% 30% 30%; overflow: hidden; }
-#jarPicFill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(180deg, #fff0a8, var(--gold) 30%, var(--gold-deep)); opacity: 0.82; transition: height 0.18s ease-out; }
-#jar.full ~ #jarPic { animation: jarPicGlow 0.9s ease-in-out infinite alternate; }
-@keyframes jarPicGlow { to { filter: drop-shadow(0 0 10px rgba(255, 201, 60, 0.95)); } }
-#marks { position: absolute; left: 0; right: 46px; top: 0; height: 46px; pointer-events: none; }
-#marks .mark { position: absolute; top: 3px; width: 34px; height: 34px; margin-left: -17px; transition: opacity 0.3s, transform 0.3s; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
-#marks .mark img { width: 100%; height: 100%; }
-#marks .mark::after { content: ''; position: absolute; left: 50%; top: 9px; width: 2px; height: 26px; margin-left: -1px; background: rgba(255, 255, 255, 0.5); z-index: -1; }
-#marks .mark.used { opacity: 0; transform: scale(0.4); }
 
 .hud-row { display: flex; justify-content: flex-start; align-items: center; gap: 12px; }
 #moves { border: 2px solid rgba(255, 255, 255, 0.35); }
@@ -185,7 +167,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   #bar button { padding: 8px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #marker img, #jar.full #jarFill { animation: none; }
+  #marker img { animation: none; }
 }
 
 /* the pond's own job (mud, baby frogs, lotus buds) and the pickup label */
@@ -225,8 +207,6 @@ body { font-weight: 500; }
 #score { margin: 0; justify-content: center; }
 #score b { font-weight: 700; font-size: 30px; color: var(--gold); -webkit-text-stroke: 0; text-shadow: var(--outline); }
 #score span { font-weight: 700; text-shadow: 0 2px 0 var(--ink); }
-#jar { border: 3px solid var(--ink); top: 11px; height: 28px; border-radius: 15px; background: rgba(4, 22, 40, 0.8); box-shadow: 0 4px 0 var(--ink), inset 0 5px 8px rgba(0, 0, 0, 0.45); }
-#jarFill { border-radius: 12px; background: linear-gradient(180deg, #fff3b0 0%, #ffe27a 22%, var(--gold) 50%, var(--gold-deep) 100%); box-shadow: inset 0 -3px 0 rgba(180, 90, 0, 0.45), 0 0 14px rgba(255, 201, 60, 0.7); }
 #mult { position: absolute; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-weight: 700; z-index: 3; }
 
 /* the bottom bar: moves in a bubble on the left, the pond's job on the right */
@@ -284,7 +264,7 @@ body { font-weight: 500; }
 .bar-right #goal { flex-basis: auto; order: 3; }
 @media (max-height: 700px) {
   #starArc { height: 30px; } #starArc i { width: 24px; height: 24px; } #starArc i:nth-child(2) { width: 30px; height: 30px; transform: translateY(-6px); }
-  #score b { font-size: 25px; } #jarWrap { height: 42px; } #jar { top: 9px; height: 25px; }
+  #score b { font-size: 25px; }
   #crowns .slot { width: 26px; height: 26px; } #bar { padding-bottom: calc(8px + var(--sab)); }
 }
 
@@ -296,7 +276,6 @@ body { font-weight: 500; }
 #score { position: absolute; left: 0; right: 46px; top: 11px; height: 28px; display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; pointer-events: none; z-index: 1; }
 #score b { font-size: 21px; color: #fff; }
 #score span { font-size: 12px; }
-#marks { z-index: 2; }
 /* moves: a small bubble in the bottom left */
 #bar { align-items: center; padding: 0 10px calc(6px + var(--sab)); }
 #moves { width: 44px; height: 44px; animation-name: bobSmall; }
@@ -540,7 +519,6 @@ body { font-weight: 500; }
 /* the bars around the pond */
 .round-btn, .round-btn.ghost { color: #fff; background: linear-gradient(180deg, #7fdcf8, #2ea3dc 55%, #1b6cae); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 -4px 0 rgba(0, 0, 0, 0.2), inset 0 3px 0 rgba(255, 255, 255, 0.55); }
 .round-btn svg { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4)); }
-#jar { border-color: var(--ink); background: linear-gradient(180deg, #2a1204, #5b3517); outline: 3px solid #c07a38; outline-offset: 0; box-shadow: 0 0 0 6px var(--ink), 0 8px 0 2px rgba(7, 32, 38, 0.65), inset 0 5px 8px rgba(0, 0, 0, 0.6); }
 .pill { background: linear-gradient(180deg, #d58a45, #a5602a 60%, #7e4319); box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 var(--wood-hi), inset 0 -3px 0 rgba(60, 26, 4, 0.4); }
 .map-stars { background: linear-gradient(180deg, #d58a45, #a5602a 60%, #7e4319); box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 var(--wood-hi); }
 .chapter { background: #b0682f url(assets/ui-wood.webp) center / 180px; border: 3px solid var(--ink); color: #fff; box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 var(--wood-hi); text-shadow: 0 2px 0 var(--ink); } .chapter b { color: #ffe27a; text-shadow: 0 2px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
@@ -589,3 +567,25 @@ body { font-weight: 500; }
 /* three or four colours to eat need the room, so Shuffle shows only its arrows */
 #game:has(#goal[data-asks="4"]:not([hidden])) #btnShuffle > span:not([id]), #game:has(#goal[data-asks="3"]:not([hidden])) #btnShuffle > span:not([id]) { display: none; }
 #goal[data-asks="4"] .ask { margin-left: 5px; gap: 2px; }
+
+/* ---------- Version 27 ---------- */
+/* the goal: one bar that fills, with five jars standing on it. Each jar the gold reaches fills, pops, and its pickup
+   drops into the pond. --end is half a jar: the bar runs on that far past the middle of the last one */
+#jarWrap { height: 56px; --end: 21px; }
+#jarBar { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(180deg, #2a1204, #5b3517); box-shadow: inset 0 0 0 2px #c07a38, inset 0 5px 6px rgba(0, 0, 0, 0.55), 0 3px 0 var(--ink); overflow: hidden; --fill: 0; }
+#jarBar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc((100% - var(--end)) * var(--fill)); border-radius: 0 8px 8px 0; background: linear-gradient(180deg, #fff3b0, #ffe27a 25%, var(--gold) 55%, var(--gold-deep)); box-shadow: 0 0 10px rgba(255, 201, 60, 0.8); transition: width 0.18s ease-out; }
+#jarBar.full i { width: 100%; }
+#jarBar.pulse { animation: jarPulse 0.2s ease-out; }
+#jar, #jar.pulse { position: absolute; left: 0; right: 0; top: 0; height: 44px; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0; overflow: visible; animation: none; }
+.mini { position: absolute; bottom: 0; left: calc((100% - var(--end)) * var(--at)); margin-left: -21px; width: 42px; height: 42px; transform-origin: 50% 100%; }
+.mini .glass { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 1px rgba(7, 32, 38, 0.6)); }
+.mini .fill { position: absolute; left: 16%; right: 16%; top: 38%; bottom: 10%; border-radius: 30% 30% 38% 38% / 24% 24% 30% 30%; overflow: hidden; z-index: 1; }
+.mini .fill i { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0); background: linear-gradient(180deg, #fff0a8, var(--gold) 30%, var(--gold-deep)); opacity: 0.85; transition: transform 0.22s ease-out; }
+.mini.full .fill i { transform: none; }
+.mini .gift { position: absolute; left: 50%; top: 58%; width: 24px; height: 24px; margin: -12px 0 0 -12px; z-index: 2; filter: drop-shadow(0 1px 1px rgba(7, 32, 38, 0.6)); transition: opacity 0.15s; }
+.mini.out .gift { opacity: 0; }
+.mini.full { animation: miniPop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.mini.full .glass { filter: drop-shadow(0 0 5px rgba(255, 214, 90, 0.95)); }
+@keyframes miniPop { 0% { transform: scale(1); } 35% { transform: scale(1.42) rotate(-6deg); } 65% { transform: scale(0.92) rotate(3deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mini.full, #jarBar.pulse { animation: none; } }
+@keyframes jarPulse { 40% { transform: scaleY(1.14); } }
