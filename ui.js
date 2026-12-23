@@ -209,7 +209,7 @@
     $('lvName').textContent = L.name;
     $('jarNeed').textContent = L.need; $('jarNow').textContent = '0';
     $('movesNum').textContent = L.time || L.moves; $('moves').classList.remove('low');
-    $('btnShuffle').hidden = !!L.puzzle; setShuffles(S.shuffles);
+    $('btnShuffle').hidden = false; setShuffles(S.shuffles);
     $('movesWord').textContent = L.time ? 'sec' : 'moves'; $('moves').classList.toggle('timed', !!L.time);
     $('moves').setAttribute('aria-label', L.time ? 'Seconds left' : 'Moves left');
     $('scoreNum').textContent = '0';
@@ -230,11 +230,10 @@
       var c = document.createElement('img'); c.className = 'slot'; c.alt = ''; c.src = D.crownIcon(30); crowns.appendChild(c);
     }
     $('tip').hidden = true; $('intro').hidden = true;
-    var goal = $('goal'); goal.hidden = !(S.goal || L.puzzle); goal.className = 'pill' + (L.puzzle ? ' puzzle' : '') + (S.eat ? ' eat' : '');
+    var goal = $('goal'); goal.hidden = !S.goal; goal.className = 'pill' + (S.eat ? ' eat' : '');
     $('goalIcon').hidden = !S.goal || !!S.eat;
     if (S.eat) { V.eat = null; setEat(S.eat, true); }
     else if (S.goal) { $('goalIcon').src = D.goalIcon(S.goal, 48); setGoal(S.left, true); }
-    else if (L.puzzle) { $('goalNum').textContent = ''; $('goalWord').textContent = 'Puzzle Pond'; }
     $('tough').hidden = !L.tough;
     $('toast').hidden = true;
   }
@@ -315,7 +314,7 @@
     if (L.time) S.moves = 999; // on a timed pond the clock is the limit, not moves
     V = {
       w: S.w, h: S.h, cell: 60, ox: 0, oy: 0, cells: new Array(S.w * S.h).fill(null), pads: [], frogs: [],
-      ribbons: [], comics: [], dim: 0, lit: null, lean: { id: -1, x: 0, y: 0 }, parts: [], rings: [], floats: [], orbs: [], beams: [], ghosts: [], fireflies: [], splashes: [], clouds: [], note: null, bigRun: false, said: [], powered: false,
+      ribbons: [], comics: [], dim: 0, lit: null, lean: { id: -1, x: 0, y: 0 }, parts: [], rings: [], floats: [], orbs: [], beams: [], ghosts: [], hops: [], fireflies: [], splashes: [], clouds: [], note: null, bigRun: false, said: [], powered: false,
       shake: 0, night: BASE_NIGHT, flash: 0, starsLit: 0, timed: !!L.time, timeLeft: L.time || 0, clockOn: false, hold: false, idle: 1e9, at: { jar: 0, left: S.left, score: 0 }, earned: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
     };
     $('map').hidden = true; $('title').hidden = true; $('game').hidden = false; $('result').hidden = true;
@@ -348,7 +347,7 @@
     if (ownStart) return; // DAILY
     wait(gift ? 1150 : 700).then(function () {
       busy = false;
-      introduce(function () {
+      goalCard(function () {
         V.clockOn = true;
         if (L.tutor) { V.tutor = { step: 0 }; tutorStep(); }
         else if (i < 2 && !save.stars[i]) showHint(); // a line is shown only in the teaching ponds
@@ -1050,12 +1049,13 @@
       if (Object.keys(fresh).length) Snd.sfx.tumble();
       drops.forEach(function (q) { dropItem(q[0], q[1], q[2], cells); });
       if (drops.length) last = Math.max(last, 60 + 360);
-      saved.forEach(function (q, n) { // a baby frog drops to the bottom and hops away
+      saved.forEach(function (q, n) { // a baby frog drops to the bottom, then hops up into the sign that counts it
         var sp = q[0]; V.ghosts.push(sp);
-        fall(sp, q[1].x, q[1].y, 120 + 34 * Math.abs(q[1].y - sp.y), START).then(function () {
-          var c = center(q[1].x, q[1].y); ring(c[0], c[1], '#9be36b', 1.2, 450); burst(c[0], c[1], '#bfeff5', 10, 1); Snd.sfx.croak(0); setGoal(q[1].left);
-          return tw(sp, { y: q[1].y - 0.7, s: 1.25 }, 150, ease.out);
-        }).then(function () { return tw(sp, { y: q[1].y + 1.6, a: 0, s: 0.8 }, 260, ease.inn); }).then(function () { V.ghosts.splice(V.ghosts.indexOf(sp), 1); });
+        fall(sp, q[1].x, q[1].y, 120 + 34 * Math.abs(q[1].y - sp.y), START).then(function () { return wait(n * 130); }).then(function () {
+          var c = center(q[1].x, q[1].y); ring(c[0], c[1], '#9be36b', 1.2, 450); burst(c[0], c[1], '#bfeff5', 10, 1); Snd.sfx.croak(0);
+          V.ghosts.splice(V.ghosts.indexOf(sp), 1);
+          hopToSign(sp, q[1].left);
+        });
       });
       V.frogs.forEach(function (o, n) {
         var f = F[n], d = Math.abs(f.y - o.y);
@@ -1069,6 +1069,20 @@
     }).then(function () {
       V.frogs.forEach(function (o, n) { if (F[n].charge !== undefined) setCharge(o, F[n].charge); });
       if (late.five) doHighFive(late.five); // two frogs that came down side by side
+    });
+  }
+  // A saved baby leaps out of the pond, over everything in it, and into the sign; the number drops as it lands.
+  function hopToSign(sp, left) {
+    var v = V, r = rectIn($('goalIcon')), sx = sp.x, sy = sp.y, small = r.h / V.cell;
+    var tx = (r.x + r.w / 2 - V.ox) / V.cw - 0.5, ty = (r.y + r.h / 2 - V.oy) / V.ch - 0.5, up = calmMotion ? 0 : 1.7;
+    sp.t = 0; V.hops.push(sp);
+    return tw(sp, { t: 1 }, 620, ease.lin, function (k) {
+      sp.x = sx + (tx - sx) * ease.io(k); sp.y = sy + (ty - sy) * k * k - Math.sin(Math.PI * k) * up;
+      sp.s = k < 0.35 ? 1 + 0.35 * k / 0.35 : 1.35 + (small - 1.35) * (k - 0.35) / 0.65;
+    }).then(function () {
+      v.hops.splice(v.hops.indexOf(sp), 1);
+      if (V !== v) return; // another pond has opened meanwhile
+      setGoal(left); ring(r.x + r.w / 2, r.y + r.h / 2, '#9be36b', 0.8, 350); burst(r.x + r.w / 2, r.y + r.h / 2, '#d9ffb8', 8, 0.8);
     });
   }
   function calmHere(o, pose) { // stop what the frog is showing, where it is
@@ -1348,20 +1362,19 @@
   // goes away, for good.
   var INTRO_TEXT = {
     rock: ['Stones', 'Stones block your lines. Draw around them.'],
-    mud: ['Muddy pads', 'Catch the shape on a muddy pad to wash it. Wash every pad and fill the jar to win.'],
+    mud: ['Muddy pads', 'Catch the shape on a muddy pad to wash it.'],
     ice: ['Frozen shapes', 'Frozen shapes can\u2019t be eaten. Draw a line right beside the ice, or splash it, to crack it open.'],
     ice2: ['Thick ice', 'Thick ice takes two cracks before the shape inside is free.'],
-    baby: ['Baby frogs', 'Clear the shapes under a baby frog so it drops to the bottom. It slips past the big frogs. Save them all and fill the jar to win.'],
-    bud: ['Lotus buds', 'End a line right beside a bud, or splash it, and it blooms. Open them all and fill the jar to win.'],
-    eat: ['New Goal', 'Eat the colours shown at the bottom right. Splashes and pickups count too.'],
-    glow: ['Catch the Fireflies', 'Any frog can catch a golden firefly, with a line or a splash. Catch them all to win.'],
+    baby: ['Baby frogs', 'Clear the shapes under a baby frog so it drops to the bottom. It slips past the big frogs.'],
+    bud: ['Lotus buds', 'End a line right beside a bud, or splash it, and it blooms.'],
+    eat: ['New Goal', 'Only these shapes fill the bar. Splashes and pickups count too.'],
+    glow: ['Catch the Fireflies', 'Any frog can catch a golden firefly, with a line or a splash.'],
     quick: ['Quick streak', 'Start your next line within three seconds and it fills the bar a little more. Keep it up and it grows. Taking your time costs you nothing.'],
     tough: ['Tough Pond', 'This one asks for more. Plan your lines and use your pickups.'],
     team: ['Frog Teamwork', 'End a line right beside another frog. When they glow gold, the two will do a special move together. Every pair has its own: look under Frog Moves in the settings.'],
     gift: ['Win Streak', 'Three wins in a row! This pond starts with a free pickup. Win three more for the next one.'],
     timed: ['Timed pond', 'Race the clock! Fill the jar before the time runs out. Moves don\u2019t run out here, so draw fast.'],
-    puzzle: ['Puzzle pond', 'No new shapes drop in and you only have 3 moves. Plan every line.'],
-    gold: ['Golden firefly', 'It counts as any colour. Catch all three and the pond ends with a Golden Feast.'],
+    gold: ['Golden firefly', 'A bonus: you don\u2019t need it to win. It counts as any colour. Catch all three and the pond ends with a Golden Feast.'],
     bomb: ['Bomb beetle', 'Left by a line of seven. Counts as any colour. Draw through it to blast every shape around it.'],
     rainbow: ['Rainbow bug', 'Left by a line of ten. Counts as any colour. Draw through it and the frog takes every shape of its colour.'],
     paint: ['Paint flower', 'Counts as any colour. Draw through it and the shapes around turn the frog\u2019s colour.'],
@@ -1376,14 +1389,11 @@
     var found = null;
     function want(key, at, el) { if (!found && !seen(key) && INTRO_TEXT[key]) found = { key: key, title: INTRO_TEXT[key][0], text: INTRO_TEXT[key][1], at: at, el: el }; }
     if (V.mixed) want('mix'); // right after the first combo
-    if (L.puzzle) want('puzzle', null, $('moves'));
     if (L.time) want('timed', null, $('moves'));
-    if (S.eat) want('eat', null, $('goal'));
-    if (S.goal === 'glow') want('glow', null, $('goal'));
     if (L.tough) want('tough', null, $('tough'));
-    if (V.fresh && !L.daily && !L.time && !L.puzzle && levelIndex >= 4) want('quick', null, $('jarBar'));
+    if (V.fresh && !L.daily && !L.time && levelIndex >= 4) want('quick', null, $('jarBar'));
     if (V.gift) want('gift', V.gift);
-    if (V.fresh && !L.daily && levelIndex >= 3 && !L.puzzle) want('team', [S.frogs[0].x, S.frogs[0].y]);
+    if (V.fresh && !L.daily && levelIndex >= 3) want('team', [S.frogs[0].x, S.frogs[0].y]);
     for (var y = 0; y < S.h && !found; y++) for (var x = 0; x < S.w && !found; x++) {
       var g = Core.at(S, x, y);
       if (S.mud && S.mud[y * S.w + x]) want('mud', [x, y]);
@@ -1398,6 +1408,17 @@
     S.frogs.forEach(function (f) { if (V.frogs[f.id].charge >= 0.4) want('ring', [f.x, f.y]); });
     return found;
   }
+  // A pond that asks for more than a full bar says so in the middle of the screen every time it starts, then the card
+  // drops into the sign that keeps count. The first time it also explains how, and waits for a tap.
+  function goalCard(done) {
+    function go() { introduce(done); }
+    if (V.daily === 'race' || !S.goal) { go(); return; } // DAILY
+    var key = { rescue: 'baby', lotus: 'bud' }[S.goal] || S.goal, isNew = !seen(key), jar = 'assets/jar.webp' + VQ, rows;
+    function row(pic, words) { return '<li><i>' + (pic ? '<img alt="" src="' + pic + '">' : '') + '</i><b>' + words + '</b></li>'; }
+    if (S.eat) rows = S.eat.map(function (n, c) { return n ? row(D.tokenIcon(c, 64), 'Eat ' + n + ' ' + COLOUR_WORDS[c]) : ''; }).join('');
+    else rows = row(D.goalIcon(S.goal, 64), goalText(S.left)) + (S.goal === 'glow' ? '' : row(jar, 'Fill the Bar'));
+    showIntro({ key: key, title: 'To Win', text: isNew ? INTRO_TEXT[key][1] : '', rows: rows, bonus: L.gold.length ? 'Golden fireflies are a bonus' : '', into: $('goal'), auto: isNew ? 0 : 2600 }, go);
+  }
   function introduce(done) {
     var it = !S.over && V.daily !== 'race' && nextIntro(); // DAILY: no explanations in the middle of a race
     if (!it) { done(); return; }
@@ -1411,26 +1432,46 @@
     spot.hidden = cx === undefined;
     if (cx !== undefined) { spot.style.left = (cx - r) + 'px'; spot.style.top = (cy - r) + 'px'; spot.style.width = spot.style.height = (2 * r) + 'px'; }
     box.querySelector('.intro-title').textContent = it.title;
-    box.querySelector('.intro-text').textContent = it.text;
+    box.querySelector('.intro-text').textContent = it.text; box.querySelector('.intro-text').hidden = !it.text;
+    var list = box.querySelector('.intro-goals'), extra = box.querySelector('.intro-bonus');
+    list.hidden = !it.rows; list.innerHTML = it.rows || ''; extra.hidden = !it.bonus; extra.lastChild.textContent = it.bonus || '';
+    if (it.bonus) extra.firstChild.src = D.crownIcon(40);
+    box.classList.toggle('goals', !!it.rows);
     var pic = box.querySelector('.intro-pic'), art = PICKUPS[it.key] ? D.itemIcon(it.key, 96) : it.key === 'gold' || it.key === 'glow' ? D.crownIcon(96) : { mud: 1, baby: 1, bud: 1 }[it.key] ? D.goalIcon({ mud: 'mud', baby: 'rescue', bud: 'lotus' }[it.key], 96) : '';
-    pic.hidden = !art; if (art) pic.src = art;
+    pic.hidden = !art || !!it.rows; if (art) pic.src = art;
     box.classList.toggle('plain', cx === undefined);
     box.hidden = false;
     var below = cx === undefined || cy < H * 0.5;
     cardEl.style.top = below ? (cx === undefined ? H * 0.32 : cy + r + 14) + 'px' : 'auto';
     cardEl.style.bottom = below ? 'auto' : (H - (cy - r) + 14) + 'px';
+    if (it.rows) cardEl.style.top = Math.max(60, (H - cardEl.offsetHeight) / 2 - 30) + 'px'; // the card's own margin is 30
     Snd.sfx.card();
     busy = true;
-    var shownAt = performance.now();
+    var shownAt = performance.now(), closed = false;
     function close(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
-      if (performance.now() - shownAt < 350) return; // a finger still down from the last move
+      if (closed || performance.now() - shownAt < 350) return; // a finger still down from the last move
+      closed = true;
       box.removeEventListener('pointerdown', close); window.removeEventListener('keydown', key, true);
+      if (it.into) { tuck(); return; }
       box.hidden = true; busy = false; held = null;
       Snd.sfx.tap(); done();
     }
+    function tuck() { // the card shrinks into its sign, which pulses as it arrives
+      var a = rectIn(cardEl), b = rectIn(it.into), k = Math.min(1, b.w / a.w), m = { t: 0 };
+      Snd.sfx.tap(); box.classList.add('tuck');
+      tw(m, { t: 1 }, 260, ease.inn, function () {
+        cardEl.style.transform = 'translate(' + (b.x + b.w / 2 - a.x - a.w / 2) * m.t + 'px,' + (b.y + b.h / 2 - a.y - a.h / 2) * m.t + 'px) scale(' + (1 - (1 - k) * m.t) + ')';
+        cardEl.style.opacity = 1 - 0.7 * m.t * m.t;
+      }).then(function () {
+        box.hidden = true; box.classList.remove('tuck'); cardEl.style.transform = cardEl.style.opacity = ''; busy = false; held = null;
+        it.into.classList.remove('tick'); void it.into.offsetWidth; it.into.classList.add('tick');
+        done();
+      });
+    }
     function key(e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') close(e); }
     box.addEventListener('pointerdown', close); window.addEventListener('keydown', key, true);
+    if (it.auto) wait(it.auto).then(function () { if (!closed) close(); });
   }
   function tipLine() {
     var tip = $('tip'), text = itemTip();
@@ -1898,6 +1939,7 @@
     });
     if (!dimmed) { dimPond(); backBursts(); }
     V.clouds.forEach(function (cl) { fightCloud(cl, s); });
+    V.hops.forEach(drawSprite);
     V.comics.forEach(function (cm) { if (!cm.back) comicBurst(cm); });
 
     for (i = V.parts.length - 1; i >= 0; i--) {
@@ -2211,7 +2253,7 @@
     Core.LEVELS.forEach(function (lv, j) {
       var bt = document.createElement('button'), open = j < save.unlocked, got = save.stars[j] || 0;
       bt.type = 'button';
-      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (lv.puzzle ? ' puzzle' : '') + (lv.tough ? ' tough' : '') + (onStone[j] ? ' stone' + (nodePos[j][0] < iw * 0.5 ? ' flip' : '') : '');
+      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (lv.tough ? ' tough' : '') + (onStone[j] ? ' stone' + (nodePos[j][0] < iw * 0.5 ? ' flip' : '') : '');
       bt.style.left = nodePos[j][0] + 'px'; bt.style.top = nodePos[j][1] + 'px';
       bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + lv.name + (lv.tough ? ', tough' : '') + (open ? '' : ', locked'));
       bt.innerHTML = '<span class="pad">' + (j + 1) + '</span><span class="stars">' + starRow(got) + '</span><span class="name"></span>';

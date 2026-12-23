@@ -1,5 +1,5 @@
 // Sets how much each pond asks for (NEEDS in core.js) so that the ordinary player in player.js wins its target share.
-// Usage: node tune.js [games] [from] [to]   (ponds counted from 1). Puzzle ponds work theirs out when they start.
+// Usage: node tune.js [games] [from] [to]   (ponds counted from 1).
 require('./core.js');
 const C = globalThis.FrogCore, { play } = require('./player.js');
 const TOUGH = [0, 0.55, 0.5, 0.45, 0.4], EASY = [0.96, 0.92, 0.87, 0.82, 0.77]; // by island
@@ -12,7 +12,6 @@ const N = +process.argv[2] || 60, from = +process.argv[3] || 1, to = +process.ar
 if (require.main === module) for (let lv = from - 1; lv < to; lv++) {
   const L = C.LEVELS[lv], goal = target(lv);
   const run = need => { C.size(L, need); let w = 0, spare = 0, n = 0; for (let i = 0; i < N; i++) { const S = play(lv, 500 + i * 7919 + lv * 17, 0); if (S.smashed) continue; n++; if (S.over === 'win') { w++; spare += S.moves; } } return { rate: w / n, spare: w ? spare / w : 0 }; };
-  if (L.puzzle) { const r = run(0); console.log(JSON.stringify({ lv: lv + 1, need: 0, kind: L.kind, rate: r.rate, spare: r.spare })); continue; }
   let lo = L.goal === 'glow' ? 5 : L.need * 0.4, hi = L.goal === 'glow' ? L.glow * 1.3 : L.need * 1.2, best = null; // never more than half as big again as today's: past that an ordinary line hardly shows
   while (hi - lo > (L.goal === 'glow' ? 1 : 20)) {
     const mid = (lo + hi) / 2, r = run(mid);

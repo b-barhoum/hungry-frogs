@@ -6,7 +6,7 @@ require('./core.js');
 const C = globalThis.FrogCore, { play } = require('./player.js'), { target } = require('./tune.js');
 const KEEP = +process.argv[2] || 7, from = +process.argv[3] || 2, to = +process.argv[4] || C.LEVELS.length, NEAR = 0.07;
 for (let lv = from - 1; lv < to; lv++) {
-  const L = C.LEVELS[lv]; if (L.puzzle) continue;
+  const L = C.LEVELS[lv];
   let own = 0, of = 0; for (let i = 0; i < 200; i++) { const S = play(lv, 500 + i * 7919 + lv * 17, 0); if (!S.smashed) { of++; if (S.over === 'win') own++; } }
   const goal = Math.max(target(lv), own / of), kept = [], rates = [];
   for (let t = 1; t <= 60 && kept.length < KEEP; t++) {

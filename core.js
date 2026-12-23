@@ -75,15 +75,14 @@
     }
   })();
   // Ponds 11 to 50 in order. A number after eat: how many colours have to be eaten. A star marks a tough pond.
-  var ORDER = ('plain lotus ice mud eat2* rescue glow eat1 ice* puzzle ' + 'glow eat1 lotus mud rescue* eat2 plain ice eat3* puzzle ' +
-    'mud glow eat4 lotus ice* rescue eat2 plain mud* puzzle ' + 'eat2 ice rescue glow lotus* mud eat3 plain eat4* puzzle').split(' ');
+  var ORDER = ('plain lotus ice mud eat2* rescue glow eat1 ice* lotus ' + 'glow eat1 lotus mud rescue* eat2 plain ice eat3* rescue ' +
+    'mud glow eat4 lotus ice* rescue eat2 plain mud* glow ' + 'eat2 ice rescue glow lotus* mud eat3 plain eat4* rescue*').split(' ');
 
   // Pond types. mud: muddy pads, washed when the shape on them is caught (goal).
   // ice: frozen shapes, cracked by a line that passes beside them or by a splash.
   // rescue: baby frogs that must drop to the bottom (goal). lotus: buds that open
-  // when a line ends beside them or a splash reaches them (goal). puzzle: a fixed
-  // pond with no new shapes and three moves. eat: a number of each colour to eat (L.eat,
-  // by colour) instead of filling the jar.
+  // when a line ends beside them or a splash reaches them (goal). eat: a number
+  // of each colour to eat (L.eat, by colour) instead of filling the jar.
   // glow: golden fireflies to catch (L.glow); two are out on the pond at a time.
   // On both the jar shows how far along the goal is.
   var TIPS = {
@@ -92,8 +91,7 @@
     mud: 'Muddy pads! Catch the shape on a muddy pad to wash it. Wash them all and fill the jar.',
     ice: 'Frozen shapes cannot be eaten. Draw a line right beside the ice, or splash it, to crack it open.',
     rescue: 'Baby frogs are stuck! Clear the shapes under them so they drop to the bottom. Save them all and fill the jar.',
-    lotus: 'A lotus bud opens when a line ends right beside it, or a splash reaches it. Open them all and fill the jar.',
-    puzzle: 'Puzzle pond: no new shapes arrive and you have just three moves. Plan every line.'
+    lotus: 'A lotus bud opens when a line ends right beside it, or a splash reaches it. Open them all and fill the jar.'
   };
   function dress(L, kind, k, seed) {
     var taken = {};
@@ -113,12 +111,6 @@
     L.kind = kind;
     if (kind === 'plain') return;
     L.tip = TIPS[kind];
-    if (kind === 'puzzle') {
-      var kinds = ['bomb', 'fly', 'star', 'paint'];
-      L.puzzle = true; L.seed = 7001 + k * 131; L.moves = 3; L.marks = []; L.gold = []; L.stars = [1, 2]; L.need = 0;
-      L.pre = L.pre.concat(many(3, 1, L.h - 2).map(function (q, i) { return [kinds[(k + i) % 4], q[0], q[1]]; }));
-      return;
-    }
     if (kind.slice(0, 3) === 'eat') {
       var cols = +kind[3] || 1; kind = L.kind = 'eat'; L.goal = 'eat'; L.tip = TIPS.eat; L.gold = []; L.eat = [0, 0, 0, 0];
       for (var ec = 0; ec < cols; ec++) L.eat[(2 + k + ec) % 4] = 30; // how many is set by NEEDS below
@@ -141,33 +133,30 @@
     dress(LEVELS[gi], type.replace('*', ''), gi - 9, 5003 + gi * 977);
   }
   dress(LEVELS[4], 'glow', 0, 511); dress(LEVELS[6], 'eat1', 0, 711);
-  dress(LEVELS[5], 'mud', 0, 611); dress(LEVELS[7], 'ice', 0, 811); dress(LEVELS[8], 'rescue', 0, 911); dress(LEVELS[9], 'puzzle', 0, 1011);
+  dress(LEVELS[5], 'mud', 0, 611); dress(LEVELS[7], 'ice', 0, 811); dress(LEVELS[8], 'rescue', 0, 911); dress(LEVELS[9], 'eat2', 0, 1011);
 
-  // Puzzle ponds: the start and the jar, picked by puzzles.js so that no single line fills it. [pond, seed, jar]
-  [[10, 10909, 95], [20, 41529, 190], [30, 11575, 140], [40, 12885, 160], [50, 49367, 195]].forEach(function (q) { var L = LEVELS[q[0] - 1]; L.seed = q[1]; L.need = q[2]; });
-
-  // Timed ponds: every ordinary pond from 11 on, and 7 and 9, race a clock instead of counting moves. Tough and puzzle
+  // Timed ponds: every ordinary pond from 9 on, and 7, race a clock instead of counting moves. Tough
   // ponds keep their moves, so there is time to think, and so do the first ponds.
   // L.time is in seconds; L.moves only sizes the finish of such a pond.
   // Set by tune.js so an ordinary player wins the share meant for that pond; 0 leaves it as it is.
-  var NEEDS = [90, 150, 230, 320, 17, 979, 255, 582, 990, 0, 919, 1581, 1091, 1219, 702, 1268, 35, 302, 1560, 0, 51, 424, 956, 1211, 1400, 417, 986, 1340, 1065, 0, 1334, 28, 613, 856, 1074, 1440, 387, 1137, 1288, 0, 419, 919, 945, 27, 1216, 1106, 452, 1197, 811, 0];
+  var NEEDS = [90, 150, 230, 320, 17, 979, 255, 582, 990, 380, 919, 1581, 1091, 1219, 702, 1268, 30, 302, 1560, 1290, 42, 424, 956, 1211, 1400, 417, 986, 1340, 1065, 1310, 1334, 28, 613, 856, 1074, 1440, 387, 1137, 1288, 27, 419, 919, 945, 27, 1216, 1106, 452, 1197, 811, 1560];
   function size(L, n) { // how much a pond asks for: shapes in the jar, shapes to eat in all, or fireflies
     if (L.goal === 'eat') {
       var cols = L.eat.filter(Boolean).length, each = Math.max(10, Math.round(n / cols / 5) * 5);
       L.eat = L.eat.map(function (v) { return v ? each : 0; }); L.need = each * cols;
     } else if (L.goal === 'glow') { L.glow = Math.max(2, Math.round(n)); L.need = L.glow * GLOW; }
-    else if (!L.puzzle) L.need = Math.round(n / 5) * 5;
+    else L.need = Math.round(n / 5) * 5;
   }
   var GLOW = 10; // how much of the jar a firefly fills on a firefly pond
   LEVELS.forEach(function (L, i) { size(L, NEEDS[i] || (L.goal === 'glow' ? L.glow : L.goal === 'eat' ? 40 * L.eat.filter(Boolean).length : L.need)); });
-  LEVELS.forEach(function (L, i) { if (!L.puzzle && !L.tough && (i > 9 || i === 6 || i === 8)) L.time = i < 10 ? 75 : i < 20 ? 70 : i < 30 ? 65 : 60; });
+  LEVELS.forEach(function (L, i) { if (!L.tough && (i > 7 || i === 6)) L.time = i < 10 ? 75 : i < 20 ? 70 : i < 30 ? 65 : 60; });
   // Rounds are a sixth shorter since frogs together pay a share of the jar: the bonuses do more of the work, and with the
   // old number of moves the jars had to grow until an ordinary line hardly showed.
-  LEVELS.forEach(function (L, i) { if (i > 4 && !L.puzzle) L.moves = Math.round(L.moves * 0.85); });
+  LEVELS.forEach(function (L, i) { if (i > 4) L.moves = Math.round(L.moves * 0.85); });
   [5, 6, 8].forEach(function (n) { LEVELS[n - 1].moves = 8; }); // easy ones are over before they drag
 
   // Points for one, two and three stars on each pond, set by stars.js.
-  var POINTS = [[7000, 7300, 7800], [5300, 6500, 7200], [6800, 7900, 9300], [10200, 12700, 14500], [16800, 21300, 26600], [15400, 20700, 24500], [14200, 16400, 18800], [13200, 16800, 20100], [15200, 21800, 26600], [2900, 3300, 4800], [16900, 23800, 28200], [18700, 23500, 29800], [14800, 20500, 23700], [16700, 22600, 27300], [22700, 28900, 32300], [19100, 24600, 29000], [19700, 25300, 29400], [13200, 16900, 19900], [29600, 32700, 37000], [4700, 6100, 11500], [17500, 20800, 24400], [17100, 21000, 24100], [12300, 17800, 22500], [17700, 25700, 29700], [25100, 27200, 30200], [14900, 17600, 20300], [15600, 20700, 24800], [17700, 25000, 30800], [24600, 29400, 34000], [3500, 4200, 5100], [16300, 20600, 26600], [17900, 20000, 24400], [15300, 18000, 21900], [12400, 17000, 19700], [20900, 23800, 26500], [17000, 24100, 28600], [12400, 14700, 17300], [15900, 20000, 25500], [21700, 26700, 29400], [3600, 4200, 4600], [12700, 16300, 19400], [13400, 18500, 21500], [12400, 16500, 20300], [15800, 19000, 22200], [21200, 24000, 27700], [13500, 15800, 20300], [14300, 15700, 17500], [15700, 21700, 27500], [19600, 21100, 23700], [6600, 6800, 6900]];
+  var POINTS = [[7000, 7300, 7800], [5300, 6500, 7200], [6800, 7900, 9300], [10200, 12700, 14500], [16800, 21300, 26600], [15400, 20700, 24500], [14200, 16400, 18800], [13200, 16800, 20100], [15200, 21800, 26600], [15800, 19600, 22500], [16900, 23800, 28200], [18700, 23500, 29800], [14800, 20500, 23700], [16700, 22600, 27300], [22700, 28900, 32300], [19100, 24600, 29000], [17200, 22400, 26600], [13200, 16900, 19900], [29600, 32700, 37000], [18500, 23300, 28100], [17900, 20900, 24200], [17100, 21000, 24100], [12300, 17800, 22500], [17700, 25700, 29700], [25100, 27200, 30200], [14900, 17600, 20300], [15600, 20700, 24800], [17700, 25000, 30800], [24600, 29400, 34000], [15300, 23600, 29000], [16300, 20600, 26600], [17900, 20000, 24400], [15300, 18000, 21900], [12400, 17000, 19700], [20900, 23800, 26500], [17000, 24100, 28600], [12400, 14700, 17300], [15900, 20000, 25500], [21700, 26700, 29400], [17400, 21200, 24500], [12700, 16300, 19400], [13400, 18500, 21500], [12400, 16500, 20300], [15800, 19000, 22200], [21200, 24000, 27700], [13500, 15800, 20300], [14300, 15700, 17500], [15700, 21700, 27500], [19600, 21100, 23700], [28200, 31900, 35600]];
   LEVELS.forEach(function (L, i) { L.points = POINTS[i]; });
 
   function rnd(S) { // mulberry32, state kept in S.seed so a state can be copied
@@ -193,8 +182,8 @@
 
   // Every try at a pond is laid out afresh (v27): the same goal, moves, pickups and number of stones, but the frogs,
   // stones, ice and goal pieces sit elsewhere. LAYOUTS lists, for each pond, the layouts that layouts.js found to be
-  // as hard as the pond's own (which is number 0). Puzzle ponds and the daily ponds are never moved.
-  var LAYOUTS = [null, [1001, 1002, 1003, 1004, 1005, 1006, 1007], [2001, 2002, 2003, 2004, 2005, 2006, 2007], [3001, 3002, 3003, 3004, 3005, 3006, 3007], [4001, 4002, 4003, 4004, 4005, 4006, 4007], [5003, 5004, 5005, 5007, 5009, 5010, 5013], [6001, 6002, 6003, 6004, 6005, 6006, 6007], [7001, 7002, 7003, 7004, 7005, 7006, 7007], [8001, 8002, 8003, 8004, 8005, 8006, 8007], null, [10001, 10002, 10003, 10004, 10005, 10006, 10007], [11002, 11004, 11005, 11006, 11010, 11013, 11014], [12001, 12002, 12003, 12004, 12005, 12006, 12007], [13001, 13002, 13003, 13004, 13006, 13008, 13009], [14002, 14004, 14005, 14006, 14007, 14008, 14011], [15001, 15002, 15003, 15004, 15005, 15006, 15007], [16001, 16002, 16003, 16004, 16005, 16009, 16010], [17001, 17002, 17003, 17004, 17005, 17006, 17007], [18003, 18004, 18013, 18018, 18021, 18023, 18027], null, [20011, 20012, 20013, 20014, 20022, 20023, 20032], [21001, 21002, 21003, 21005, 21006, 21007, 21008], [22001, 22003, 22004, 22005, 22006, 22007, 22008], [23002, 23003, 23004, 23009, 23010, 23012, 23013], [24001, 24003, 24004, 24005, 24016, 24017, 24019], [25001, 25002, 25003, 25004, 25005, 25007, 25008], [26006, 26009, 26015, 26018, 26019, 26024, 26030], [27001, 27002, 27003, 27004, 27005, 27006, 27008], [28002, 28008, 28010, 28011, 28017, 28018, 28019], null, [30004, 30006, 30013, 30035, 30036, 30039, 30041], [31001, 31002, 31003, 31004, 31005, 31010, 31011], [32001, 32003, 32004, 32005, 32006, 32007, 32008], [33003, 33004, 33005, 33007, 33012, 33014, 33016], [34001, 34002, 34004, 34005, 34006, 34007, 34010], [35004, 35009, 35010, 35017, 35018, 35019, 35020], [36001, 36002, 36005, 36006, 36007, 36008, 36009], [37001, 37002, 37003, 37004, 37005, 37006, 37007], [38004, 38005, 38006, 38010, 38011, 38012, 38013], null, [40001, 40003, 40004, 40005, 40008, 40009, 40010], [41001, 41003, 41004, 41007, 41008, 41009, 41010], [42001, 42003, 42004, 42005, 42006, 42007, 42008], [43008, 43012, 43013, 43014, 43015, 43016, 43017], [44003, 44006, 44007, 44008, 44011, 44020, 44026], [45002, 45005, 45007, 45008, 45009, 45016, 45017], [46001, 46002, 46003, 46004, 46005, 46008, 46009], [47003, 47004, 47005, 47006, 47007, 47008, 47013], [48005, 48007, 48011, 48014, 48016, 48018, 48019], null];
+  // as hard as the pond's own (which is number 0). The daily ponds are never moved.
+  var LAYOUTS = [null, [1001, 1002, 1003, 1004, 1005, 1006, 1007], [2001, 2002, 2003, 2004, 2005, 2006, 2007], [3001, 3002, 3003, 3004, 3005, 3006, 3007], [4001, 4002, 4003, 4004, 4005, 4006, 4007], [5003, 5004, 5005, 5007, 5009, 5010, 5013], [6001, 6002, 6003, 6004, 6005, 6006, 6007], [7001, 7002, 7003, 7004, 7005, 7006, 7007], [8001, 8002, 8003, 8004, 8005, 8006, 8007], [9001, 9002, 9003, 9004, 9005, 9006, 9007], [10001, 10002, 10003, 10004, 10005, 10006, 10007], [11002, 11004, 11005, 11006, 11010, 11013, 11014], [12001, 12002, 12003, 12004, 12005, 12006, 12007], [13001, 13002, 13003, 13004, 13006, 13008, 13009], [14002, 14004, 14005, 14006, 14007, 14008, 14011], [15001, 15002, 15003, 15004, 15005, 15006, 15007], [16001, 16002, 16003, 16004, 16005, 16009, 16010], [17001, 17002, 17003, 17004, 17005, 17006, 17007], [18003, 18004, 18013, 18018, 18021, 18023, 18027], [19001, 19002, 19004, 19005, 19006, 19007, 19008], [20011, 20012, 20013, 20014, 20022, 20023, 20032], [21001, 21002, 21003, 21005, 21006, 21007, 21008], [22001, 22003, 22004, 22005, 22006, 22007, 22008], [23002, 23003, 23004, 23009, 23010, 23012, 23013], [24001, 24003, 24004, 24005, 24016, 24017, 24019], [25001, 25002, 25003, 25004, 25005, 25007, 25008], [26006, 26009, 26015, 26018, 26019, 26024, 26030], [27001, 27002, 27003, 27004, 27005, 27006, 27008], [28002, 28008, 28010, 28011, 28017, 28018, 28019], [29001, 29002, 29003, 29004, 29005, 29006, 29007], [30004, 30006, 30013, 30035, 30036, 30039, 30041], [31001, 31002, 31003, 31004, 31005, 31010, 31011], [32001, 32003, 32004, 32005, 32006, 32007, 32008], [33003, 33004, 33005, 33007, 33012, 33014, 33016], [34001, 34002, 34004, 34005, 34006, 34007, 34010], [35004, 35009, 35010, 35017, 35018, 35019, 35020], [36001, 36002, 36005, 36006, 36007, 36008, 36009], [37001, 37002, 37003, 37004, 37005, 37006, 37007], [38004, 38005, 38006, 38010, 38011, 38012, 38013], [39001, 39002, 39003, 39004, 39006, 39007, 39012], [40001, 40003, 40004, 40005, 40008, 40009, 40010], [41001, 41003, 41004, 41007, 41008, 41009], [42001, 42003, 42004, 42005, 42006, 42007, 42008], [43008, 43012, 43013, 43014, 43015, 43016, 43017], [44003, 44007, 44008, 44011, 44020, 44026], [45002, 45005, 45007, 45008, 45009, 45016, 45017], [46001, 46002, 46003, 46004, 46005, 46008, 46009], [47003, 47004, 47005, 47006, 47007, 47008, 47013], [48005, 48007, 48011, 48014, 48016, 48018, 48019], [49005, 49018, 49019, 49020, 49023, 49025, 49031]];
   var SPOTS = [[[1, 1], [5, 6], [5, 1], [1, 6]], [[3, 1], [3, 6], [1, 4], [5, 3]], [[2, 2], [4, 5], [4, 2], [2, 5]], [[0, 3], [6, 4], [3, 0], [3, 7]], [[1, 2], [5, 5], [4, 1], [2, 6]], [[0, 1], [6, 6], [5, 2], [1, 5]]];
   function relay(L, n) { // layout number n of a pond
     if (!n) return L;
@@ -231,15 +220,14 @@
 
   // seed: the shapes' colours. layout: which of the pond's layouts to use; left out, the seed picks one.
   function newGame(index, seed, layout) {
-    var L = LEVELS[index], all = L.puzzle || L.daily ? [0] : [0].concat(LAYOUTS[index] || []);
-    if (L.puzzle) seed = L.seed; // a puzzle pond is the same every time
+    var L = LEVELS[index], all = L.daily ? [0] : [0].concat(LAYOUTS[index] || []);
     if (layout === undefined) layout = all[(seed >>> 3) % all.length];
     L = relay(L, layout);
     var S = {
       level: index, w: L.w, h: L.h, grid: new Array(L.w * L.h).fill(null), frogs: [], colors: [],
       jar: 0, need: L.need, moves: L.moves, crowns: 0, goldSent: 0, markIdx: 0, score: 0,
       n: 0, mult: 1, combo: 0, fired: {}, fights: 0, lure: 0, pairs: [], over: null, seed: seed | 0, quiet: false,
-      goal: L.goal || null, eat: L.eat ? L.eat.slice() : null, left: 0, total: 0, mud: null, noRefill: !!L.puzzle, layout: layout
+      goal: L.goal || null, eat: L.eat ? L.eat.slice() : null, left: 0, total: 0, mud: null, layout: layout
     };
     L.rocks.forEach(function (r) { put(S, r[0], r[1], { t: 'rock' }); });
     L.frogs.forEach(function (f, i) {
@@ -261,8 +249,7 @@
     if (!offers(S)) shuffle(S, null);
     glows(S, allBugs(S));
     S.pairs = pairsOf(S);
-    S.shuffles = L.puzzle ? 0 : SHUFFLES;
-    if (L.puzzle && !L.need) LEVELS[index].need = L.need = Math.max(20, Math.round(solve(S) * 0.6));
+    S.shuffles = SHUFFLES;
     S.need = L.need;
     return S;
   }
@@ -289,22 +276,6 @@
     put(S, best[1], best[2], { t: 'item', k: kind });
     return [best[1], best[2]];
   }
-  // The most a puzzle pond gives up in its moves, trying every order of the frogs' longest lines.
-  function solve(S0) {
-    var best = 0;
-    (function go(S) {
-      if (S.jar > best) best = S.jar;
-      if (S.moves <= 0) return;
-      S.frogs.forEach(function (f) {
-        var path = longest(S, f, 3000);
-        if (path.length < MIN) return;
-        var T = JSON.parse(JSON.stringify(S));
-        T.need = 1e9; T.over = null;
-        if (draw(T, f.id, path)) go(T);
-      });
-    })(JSON.parse(JSON.stringify(S0)));
-    return best;
-  }
   // Pieces that never move or fall.
   function fixed(g) { return !!g && (g.t === 'rock' || g.t === 'ice' || g.t === 'bud' || g.t === 'bloom'); }
   // n shapes go into the jar. c: the colour they count for on an "Eat 30 Red" pond. A firefly pond's jar only fills with fireflies.
@@ -325,16 +296,16 @@
   var CHALLENGE = { line: [0, 0.015, 0.05, 0.1], duo: 0.02, fight: 0.13, smash: 0.12 };
   // Quick streak, on ponds that count moves: a line started within QUICK_MS of getting the pond back fills the jar a
   // little more, and more again for each one after it. The screen does the timing (ui.js) and passes quick to draw();
-  // nothing here reads a clock. The daily modes and puzzle ponds have no streak, and taking your time costs nothing.
+  // nothing here reads a clock. The daily modes have no streak, and taking your time costs nothing.
   var QUICK = [0.01, 0.015, 0.02, 0.025], QUICK_MS = 3000;
   function hurry(S, f, quick, ev) {
-    var L = LEVELS[S.level]; S.streak = quick && !L.daily && !L.time && !S.noRefill ? (S.streak || 0) + 1 : 0;
+    var L = LEVELS[S.level]; S.streak = quick && !L.daily && !L.time ? (S.streak || 0) + 1 : 0;
     if (S.streak) boon(S, 'quick', f.x, f.y, ev);
   }
   function share(S, kind) {
     var L = LEVELS[S.level];
     if (kind === 'quick') return QUICK[Math.min(QUICK.length, S.streak) - 1] * (L.tough ? HARD : 1);
-    return L.daily === 'race' || S.noRefill ? 0 : L.daily ? CHALLENGE[kind] : SHARE[kind] * (L.tough ? HARD : 1);
+    return L.daily === 'race' ? 0 : L.daily ? CHALLENGE[kind] : SHARE[kind] * (L.tough ? HARD : 1);
   }
   function lineBonus(S, n) { // what a line of n shapes adds to the jar
     var b = 0, daily = LEVELS[S.level].daily;
@@ -561,7 +532,7 @@
   // one, one of these bugs ([bug, x, y]: bugs the player has not seen yet) changes
   // colour, if that gives a frog a line or brings one closer.
   function prospects(S) { // frogs with a good line (GOOD shapes), then how long the lines on offer are
-    var n = 0, near = 0, good = S.noRefill ? MIN : GOOD;
+    var n = 0, near = 0, good = GOOD;
     S.frogs.forEach(function (f) { var r = reach(S, f, good + 3); if (r >= good) n++; near += r * r; });
     return n * 1000 + near;
   }
@@ -894,7 +865,7 @@
         if (pc.t === 'frog') S.frogs[pc.id].y = slots[i]; // a frog drops with the shapes under it
         if (slots[i] !== pieces[i][0]) { falls.push(pc.t === 'frog' ? { x: x, from: pieces[i][0], to: slots[i], frog: pc.id } : { x: x, from: pieces[i][0], to: slots[i] }); }
       }
-      if (!S.quiet && !S.noRefill) for (i = pieces.length; i < slots.length; i++) cells.push({ x: x, y: slots[i], c: 0, gold: false });
+      if (!S.quiet) for (i = pieces.length; i < slots.length; i++) cells.push({ x: x, y: slots[i], c: 0, gold: false });
     }
     cells.forEach(function (c) {
       var b = { t: 'bug', c: bugColour(S, c.x, c.y), gold: false, fresh: true };
