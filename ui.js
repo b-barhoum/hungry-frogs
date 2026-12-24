@@ -2134,7 +2134,7 @@
   // ---------- buttons ----------
   function press(id, fn) { $(id).addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); fn(); }); }
   press('btnHint', showHint);
-  press('btnRestart', function () { if (V && V.daily) window.FrogDaily.again(V.daily); else startLevel(levelIndex); }); // DAILY
+  press('btnRestart', function () { if (V && V.daily) { var kind = V.daily; window.FrogDaily.sure(function () { window.FrogDaily.again(kind); }); } else startLevel(levelIndex); }); // DAILY
   // Shuffle: the shapes trade pads so every frog has something to draw. Costs no move.
   function setShuffles(n) { $('shufN').textContent = n; $('btnShuffle').classList.toggle('empty', !(n > 0)); }
   $('btnShuffle').addEventListener('click', function () {
@@ -2164,7 +2164,7 @@
   });
   $('movesPanel').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   press('btnMovesClose', function () { $('movesPanel').hidden = true; });
-  press('btnMap', function () { $('movesPanel').hidden = true; menu(false); if (V && V.banked && S && $('result').hidden && !$('game').hidden) { skipParty(); return; } if (V && V.daily) { leave(); window.FrogDaily.leave(); } else showMap(-1); }); // DAILY
+  press('btnMap', function () { $('movesPanel').hidden = true; menu(false); if (V && V.banked && S && $('result').hidden && !$('game').hidden) { skipParty(); return; } if (V && V.daily) window.FrogDaily.sure(function () { leave(); window.FrogDaily.leave(); }); else showMap(-1); }); // DAILY
   press('btnToMap', function () { showMap(-1); });
   press('btnAgain', function () { startLevel(levelIndex); });
   press('btnNext', function () { showMap(levelIndex + 1); });

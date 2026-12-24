@@ -94,3 +94,18 @@
 .dy-champ { flex: none; width: 24px; line-height: 0; } .dy-list.month .dy-name { flex: 0 1 auto; } .dy-list.month .dy-row b { margin-left: auto; } .dy-list.month .dy-row em + b { margin-left: auto; }
 .dy-small { margin: 8px 6px 0; font-size: 12.5px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
 .dy-score .news { color: #a8f07f; }
+
+/* a question or an explanation over everything (showCard in daily.js) */
+.dy-ask { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(3, 14, 34, 0.62); }
+.dy-ask .panel { width: min(100%, 340px); animation: cardIn 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.dy-ask .ribbon { margin-top: -36px; margin-bottom: -12px; padding: 7px 24px 9px; } .dy-ask .ribbon h2 { font-size: 26px; white-space: nowrap; }
+.dy-ask .panel-in { padding: 26px 14px 14px; text-align: center; } .dy-ask p { margin: 0 4px 10px; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.dy-askrow { display: grid; gap: 10px; margin-top: 14px; }
+.dy-how { margin: 2px 0 12px; } .dy-how > div { position: relative; display: inline-flex; align-items: center; } .dy-how img { width: 58px; height: 58px; object-fit: contain; }
+.dy-how .line { position: absolute; left: 29px; top: 50%; width: 174px; height: 10px; margin-top: -5px; border-radius: 5px; background: rgba(233, 52, 62, 0.75); transform-origin: 0 50%; animation: howLine 2.6s ease-in-out infinite; }
+.dy-how .finger { position: absolute; left: 17px; top: 50%; width: 24px; height: 24px; margin-top: -12px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3px solid var(--ink); animation: howFinger 2.6s ease-in-out infinite; }
+@keyframes howLine { 0%, 15% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
+@keyframes howFinger { 0%, 15% { transform: none; } 70%, 100% { transform: translateX(174px); } }
+@media (prefers-reduced-motion: reduce) { .dy-how .line { animation: none; } .dy-how .finger { animation: none; transform: translateX(174px); } }
+.dy-ask { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+@media (max-width: 350px) { .dy-how { zoom: 0.82; } }

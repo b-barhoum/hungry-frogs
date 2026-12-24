@@ -9,7 +9,7 @@
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'daily.css' + VQ; document.head.appendChild(css);
 
   // ---------- what this phone remembers ----------
-  var SAVE = 'frogpond.daily', mem = { race: {}, ch: {}, streak: 0, lastWin: '', total: 0, pend: null, owed: [], wish: '' }; // pend: a win the leaderboard doesn't have yet. owed: races it doesn't have yet. wish: a name typed without a connection
+  var SAVE = 'frogpond.daily', mem = { race: {}, ch: {}, streak: 0, lastWin: '', total: 0, pend: null, owed: [], wish: '', how: 0 }; // pend: a win the leaderboard doesn't have yet. owed: races it doesn't have yet. wish: a name typed without a connection. how: the card that shows how to draw has been seen
   try { Object.assign(mem, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch (e) { /* start fresh */ }
   function store() { try { localStorage.setItem(SAVE, JSON.stringify(mem)); } catch (e) { /* ignore */ } }
   // The server's clock decides which day it is once it has answered, so a phone with the wrong date still gets today's pond.
@@ -80,6 +80,31 @@
     p.appendChild(el('p', 'dy-sub', sub));
     add(main, add(el('div', 'dy-card'), pic(frog, 'dy-king'), add(el('div', 'panel dy-frame'), add(el('div', 'ribbon' + (look || '')), el('h2', '', title)), p, pic('lotus', 'corner l'), pic('lotus', 'corner r'))));
     return p;
+  }
+  // A small card over everything, for a question or an explanation. For a moment it ignores taps meant for what was under it.
+  var card = null;
+  function hideCard() { if (card) { card.remove(); card = null; } }
+  function showCard(title, body, buttons) {
+    hideCard();
+    var at = Date.now(), box = el('div', 'dy-ask'), p = el('div', 'panel-in'), row = el('div', 'dy-askrow');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title);
+    body.forEach(function (b) { p.appendChild(b); });
+    buttons.forEach(function (b) { row.appendChild(button('btn ' + b[1], '', function () { if (Date.now() - at < 400) return; hideCard(); if (b[2]) b[2](); })).appendChild(el('span', '', b[0])); });
+    p.appendChild(row);
+    add(box, add(el('div', 'panel'), add(el('div', 'ribbon'), el('h2', '', title)), p));
+    $('app').appendChild(box); card = box;
+  }
+  // Someone who opens a daily pond before ever finishing pond 1 has not been shown how to draw a line.
+  function knows() {
+    if (mem.how) return true;
+    try { var s = JSON.parse(localStorage.getItem('frogpond.v1')) || {}; return s.unlocked > 1 || (s.stars || []).length > 0; } catch (e) { return false; }
+  }
+  function teach(what, go) {
+    if (knows()) { go(); return; }
+    var demo = el('div', 'dy-how'), row = add(el('div'), pic('king-idle'), pic('token-red'), pic('token-red'), pic('token-red'), el('i', 'line'), el('i', 'finger'));
+    demo.appendChild(row); demo.setAttribute('aria-hidden', 'true');
+    showCard('How to Play', [demo, el('p', '', 'Put your finger on a frog, drag through three or more shapes of its colour, then let go.'), el('p', '', what)],
+      [['Got it', 'btn-green', function () { mem.how = 1; store(); go(); }]]);
   }
   function next(text) { return add(el('p', 'dy-next', text + ' '), el('b', '', left())); }
 
@@ -170,6 +195,7 @@
   };
   function startRace() {
     if (must()) { show('race'); return; }
+    if (!knows()) { teach('Longer lines score more. The 60 seconds start after you tap.', startRace); return; }
     var L = Days.use(Days.race(today()));
     raceMem().runs++; store();
     screen.hidden = true; last = null;
@@ -186,10 +212,20 @@
   }
   function startChallenge() {
     if (chMem().used >= Days.TRIES || chMem().won) { show('challenge'); return; }
+    if (!knows()) { teach('This pond is very hard. The first few ponds on the map are good practice.', startChallenge); return; }
     var L = Days.use(Days.challenge(today()));
     screen.hidden = true; months = false;
     G = { kind: 'challenge', day: L.day, log: [], counted: false, id: newId() };
     UI.start('challenge');
+  }
+
+  // Restart and the back arrow end a try that has begun, so they ask first.
+  function sure(go) {
+    var g = G;
+    if (!g || g.kind !== 'challenge' || !g.counted || g.kept || g.S.over) { go(); return; }
+    var left = g.day === chMem().day ? Days.TRIES - chMem().used : Days.TRIES;
+    showCard('End This Try?', [el('p', '', left > 0 ? 'This try is already used. You have ' + left + ' more ' + (left === 1 ? 'try' : 'tries') + ' today.' : 'This is your last try today.')],
+      [['Keep playing', 'btn-green'], ['End try', 'btn-red', function () { if (G === g) go(); }]]);
   }
 
   var hud = el('div'); hud.id = 'dyHud'; hud.hidden = true;
@@ -265,7 +301,7 @@
   // A beaten challenge is kept as soon as the last line is let go (ui.js bankWin); the celebration comes after.
   function won(F) {
     var g = G; if (!g || g.kind !== 'challenge' || g.kept) return;
-    g.kept = true;
+    g.kept = true; hideCard();
     var kept = mem.lastWin && Days.dayNumber(g.day) - Days.dayNumber(mem.lastWin) === 1;
     mem.streak = (kept ? mem.streak : 0) + 1; mem.lastWin = g.day; mem.total++;
     if (Scores.on()) { mem.pend = { id: g.id, moves: g.log, rules: window.FROG_RULES }; sending = ''; }
@@ -276,6 +312,7 @@
 
   // ---------- a daily pond has ended ----------
   function ended(didWin, F) {
+    hideCard();
     var g = G, S = g.S; G = null;
     UI.leave();
     if (g.kind === 'race') {
@@ -416,7 +453,7 @@
   entry($('mapFoot'), $('btnPlay').nextSibling);
 
   window.FrogDaily = {
-    open: open, started: started, tick: tick, ended: ended, won: won,
+    open: open, sure: sure, started: started, tick: tick, ended: ended, won: won,
     seed: function (L) { return L.seed; },
     speed: 1.3, // a race plays a little quicker than a normal pond
     leave: function () { G = null; show(tab); },

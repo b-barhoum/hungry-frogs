@@ -543,7 +543,7 @@
       return toImage(size, function (ctx) {
         if (kind === 'mud') mud(ctx, size / 2, size / 2, size * 1.05, 1);
         else if (kind === 'glow') { var gb = pic(ASSETS.goldBug); if (gb) stamp(ctx, gb, size / 2, size / 2, size * 0.98); else crown(ctx, size / 2, size / 2, size * 0.38); }
-        else if (kind === 'rescue') baby(ctx, size / 2, size * 0.56, size * 1.5, 0, 0);
+        else if (kind === 'rescue') { var bp = pic(ASSETS.baby); if (bp) stamp(ctx, bp, size / 2, size / 2, size * 0.98); else baby(ctx, size / 2, size * 0.56, size * 1.1, 0, 0); }
         else bud(ctx, size / 2, size / 2, size * 1.1, 0, 0);
       });
     },
