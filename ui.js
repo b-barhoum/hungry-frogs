@@ -2171,7 +2171,6 @@
   press('btnSound', function () { save.sound = !save.sound; applyToggles(); store(); });
   press('btnMusic', function () { save.music = !save.music; applyToggles(); store(); });
   press('btnVoice', function () { save.voice = !save.voice; applyToggles(); store(); });
-  press('btnUnlock', function () { save.unlocked = Core.LEVELS.length; store(); showMap(-1); });
   function applyToggles() {
     $('btnSound').setAttribute('aria-pressed', String(save.sound)); $('btnMusic').setAttribute('aria-pressed', String(save.music));
     $('btnVoice').setAttribute('aria-pressed', String(save.voice));

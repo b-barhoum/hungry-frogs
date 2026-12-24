@@ -93,7 +93,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @keyframes bob { 50% { transform: translateY(-5px); } }
 @keyframes markerHop { 50% { transform: translateY(-46px) scale(1.12, 0.94); } }
 .map-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 18px 16px calc(10px + var(--sab)); text-align: center; pointer-events: none; background: linear-gradient(0deg, rgba(7, 32, 38, 0.4), rgba(7, 32, 38, 0)); }
-.text-btn { pointer-events: auto; background: var(--glass); border-radius: 14px; font-size: 13px; font-weight: 800; padding: 7px 14px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14); }
 
 /* ---------- Game ---------- */
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
@@ -348,7 +347,6 @@ body { font-weight: 500; }
 .play-btn { pointer-events: auto; font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--ink); padding: 10px 34px; border-radius: 22px; background: linear-gradient(180deg, #ffe27a, var(--gold) 55%, var(--gold-deep)); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.6); animation: playPulse 1.6s ease-in-out infinite; }
 .play-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 @keyframes playPulse { 50% { transform: scale(1.05); } }
-.map-foot .text-btn { font-size: 11px; padding: 4px 10px; opacity: 0.7; }
 /* ponds on the islands */
 #river.art .island { filter: drop-shadow(0 12px 0 rgba(0, 0, 0, 0.18)); }
 #river.art .node { width: 70px; height: 70px; margin: -38px 0 0 -35px; }
