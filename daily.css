@@ -47,6 +47,10 @@
 .dy-rules { list-style: none; margin: 6px 4px; padding: 0; font-size: 15px; font-weight: 500; line-height: 1.35; } .dy-rules li + li { margin-top: 5px; } .dy-rules li:first-child { font-weight: 700; font-size: 17px; }
 .dy-foot { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 16px calc(14px + var(--sab)); }
 .dy-foot .play-btn { font-size: 26px; padding: 10px 46px; }
+.dy-foot .play-btn { transition: opacity 0.25s; }
+/* just after a pond, taps don't count (daily.js settle); and a finished race waits for a name */
+#daily.settling .dy-foot .play-btn { opacity: 0.45; }
+#daily.naming .dy-tabs, #daily.naming .dy-back { visibility: hidden; } #daily.naming .dy-main { justify-content: flex-start; } #daily.naming .dy-king { width: min(26vw, 12vh); } /* up high, clear of the phone's keyboard */
 .dy-next { margin: 0; font-size: 14px; font-weight: 600; text-shadow: 0 2px 0 var(--ink); } .dy-next b { font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
 
 /* the two buttons on the first screen and the map */

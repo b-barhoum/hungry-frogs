@@ -16,7 +16,7 @@
 
   function call(q) {
     if (!conf.url) return Promise.reject(fail('off'));
-    q.key = me.key; q.rules = window.FROG_RULES;
+    q.key = me.key; q.rules = q.rules || window.FROG_RULES; // a game kept from before an update names the rules it was played on
     var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 10000);
     // No content-type header, so the browser sends it without asking the server first.
     return fetch(conf.url, { method: 'POST', body: JSON.stringify(q), signal: stop.signal }).then(function (r) { return r.json(); })
@@ -33,10 +33,10 @@
     name: function () { return me.name || ''; },
     board: function () { return call({ do: 'board' }); },
     start: function () { return call({ do: 'start' }); },
-    submit: function (run, moves, name) { return call({ do: 'submit', run: run, moves: moves, name: name || undefined }); },
+    submit: function (run, moves, name, rules) { return call({ do: 'submit', run: run, moves: moves, name: name || undefined, rules: rules }); },
     wins: function () { return call({ do: 'wins' }); },
     bookTry: function (id, used) { return call({ do: 'try', id: id, used: used }); },
-    win: function (id, moves, name) { return call({ do: 'win', id: id, moves: moves, name: name || undefined }); },
+    win: function (id, moves, name, rules) { return call({ do: 'win', id: id, moves: moves, name: name || undefined, rules: rules }); },
     rename: function (name) { return call({ do: 'name', name: name }); }
   };
 })();

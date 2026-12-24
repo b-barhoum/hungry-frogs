@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
 <meta name="claude:search" content="Hungry Frogs, a puzzle game set on a lily pond, for phones. You put a finger on one of four coloured frogs and draw a line across three or more shapes of its colour; the frog hops the line and eats it, filling five small jars before the moves or the clock run out. 50 ponds with mud, ice, baby frogs, lotus buds, fireflies and puzzles, laid out differently on every try. Pairs of frogs have team moves, three have a fight and four a Pond Smash. Also a daily race and a daily challenge. Similar to match and line-drawing puzzle games.">
-<link rel="icon" href="assets/icon-180.png?v=30">
+<link rel="icon" href="assets/icon-180.png?v=31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
-<link rel="apple-touch-icon" href="assets/icon-180.png?v=30">
-<link rel="manifest" href="manifest.webmanifest?v=30">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=31">
+<link rel="manifest" href="manifest.webmanifest?v=31">
 <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/jar.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/chef-idle.webp" fetchpriority="high">
@@ -190,7 +190,7 @@ html { background: #0c4150; }
       el.onerror = stuck; document.body.appendChild(el);
     });
   }
-  var fallback = '30';
+  var fallback = '31';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

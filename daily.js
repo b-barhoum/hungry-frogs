@@ -9,7 +9,7 @@
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'daily.css' + VQ; document.head.appendChild(css);
 
   // ---------- what this phone remembers ----------
-  var SAVE = 'frogpond.daily', mem = { race: {}, ch: {}, streak: 0, lastWin: '', total: 0, pend: null }; // pend: a win the leaderboard doesn't have yet
+  var SAVE = 'frogpond.daily', mem = { race: {}, ch: {}, streak: 0, lastWin: '', total: 0, pend: null, owed: [], wish: '' }; // pend: a win the leaderboard doesn't have yet. owed: races it doesn't have yet. wish: a name typed without a connection
   try { Object.assign(mem, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch (e) { /* start fresh */ }
   function store() { try { localStorage.setItem(SAVE, JSON.stringify(mem)); } catch (e) { /* ignore */ } }
   // The server's clock decides which day it is once it has answered, so a phone with the wrong date still gets today's pond.
@@ -19,6 +19,17 @@
   function raceMem() { if (mem.race.day !== today()) { mem.race = { day: today(), best: 0, runs: 0 }; store(); } return mem.race; }
   function chMem() { if (mem.ch.day !== today()) { mem.ch = { day: today(), used: 0, won: 0, pct: 0 }; store(); } return mem.ch; }
   function streak() { return mem.lastWin && Days.dayNumber(today()) - Days.dayNumber(mem.lastWin) <= 1 ? mem.streak : 0; }
+
+  // A race is kept here from the moment it ends until the leaderboard has it, so closing the game or losing the connection
+  // doesn't lose the score. The server takes one for a week. Of several on one day only the best matters.
+  var WEEK = 7 * 86400000;
+  mem.owed = (mem.owed || []).filter(function (o) { return o && o.run && Date.now() - o.at < WEEK; });
+  function owe(o) {
+    var same = mem.owed.filter(function (q) { return q.day === o.day; })[0];
+    if (same && same.score >= o.score) return;
+    mem.owed = mem.owed.filter(function (q) { return q !== same; }).concat(o); store();
+  }
+  function paid(o) { mem.owed = mem.owed.filter(function (q) { return q !== o; }); store(); }
 
   // ---------- the screens ----------
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -39,18 +50,28 @@
 
   function open(which) { if (!$('map').hidden) cameFrom = 'map'; else if (!$('title').hidden) cameFrom = 'title'; UI.leave(); months = false; show(which || tab); }
   function close() { screen.hidden = true; last = null; lastTry = null; if (cameFrom === 'map') UI.showMap(-1); else UI.showTitle(); }
+  // A finished race waits for a name: nothing else on this screen can be used until there is one.
+  function must() { return !!last && (last.state === 'name' || last.state === 'joining'); }
   function show(which) {
+    if (!must() && Scores.on() && !Scores.name() && !mem.wish && mem.owed.length) { // the game was closed before a name was typed
+      var o = mem.owed[mem.owed.length - 1];
+      last = { score: o.score, day: o.day, kept: true, owed: o, book: Promise.resolve(), state: 'name' };
+    }
+    if (must()) which = 'race';
     tab = which; screen.hidden = false; $('game').hidden = true; $('title').hidden = true; $('map').hidden = true;
     screen.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
     if (tab === 'race') { drawRace(); fetchBoard(); } else { drawChallenge(); fetchWins(); }
   }
+  // For a moment after a pond ends the buttons don't answer, so a tap meant for the pond can't press one.
+  function settle() { screen.classList.add('settling'); setTimeout(function () { screen.classList.remove('settling'); }, 1200); }
+  screen.addEventListener('click', function (e) { if (screen.classList.contains('settling')) { e.preventDefault(); e.stopPropagation(); } }, true);
   // "4h 12m" until the next pond; checked once a second while the screen is open.
   function left() { var s = Math.max(0, Math.floor((Days.nextDay(now()) - now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? h + 'h ' + m + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's'; }
   var shownDay = today();
   setInterval(function () {
     if (screen.hidden) return;
     var c = screen.querySelector('.dy-next b'); if (c) c.textContent = left();
-    if (today() !== shownDay) { shownDay = today(); board = null; wins = null; last = null; lastTry = null; show(tab); }
+    if (today() !== shownDay) { shownDay = today(); board = null; wins = null; lastTry = null; if (must()) fetchBoard(); else show(tab); } // a finished race stays on the screen
   }, 1000);
 
   function panel(title, sub, frog, look) {
@@ -63,15 +84,18 @@
   function next(text) { return add(el('p', 'dy-next', text + ' '), el('b', '', left())); }
 
   // ---------- Daily Race ----------
-  var board = null, boardState = 'load', last = null; // last: the race just finished { score, best, run, moves, state }
-  var SAY = { off: 'The leaderboard isn\u2019t switched on yet.', offline: 'Can\u2019t reach the leaderboard. Check your connection.', old: 'The game has been updated. Close it and open it again to post scores.', busy: 'That\u2019s a lot of races! Take a short break, then try again.',
+  var board = null, boardState = 'load', last = null; // last: the race just finished { score, day, record, owed, book, state, board }
+  var SAY = { off: 'The leaderboard isn\u2019t switched on yet.', offline: 'Can\u2019t reach the leaderboard. Check your connection.', old: 'There\u2019s a newer version of the game. Update it, or close it and open it again, to post scores.', busy: 'That\u2019s a lot of races! Take a short break, then try again.',
     taken: 'Someone already has that name. Try another.', rude: 'Please pick a friendlier name.', name: 'Use 2 to 12 letters or numbers.',
+    kept: 'No connection. Your score is kept, and it will be posted when you\u2019re back online.',
     tries: 'That win couldn\u2019t be added: today\u2019s three tries were already used.' };
   function say(e) { return SAY[e.code] || 'That score couldn\u2019t be posted.'; }
-  function gotBoard(d) { board = d; boardState = 'ok'; skew = d.now - Date.now(); }
+  function gotBoard(d) { skew = d.now - Date.now(); if (d.day === today()) { board = d; boardState = 'ok'; } }
   function fetchBoard() {
-    Scores.board().then(function (d) { gotBoard(d); if (tab === 'race' && !screen.hidden && !typing()) drawRace(); }, function (e) { if (!board) { boardState = e.code; if (tab === 'race' && !screen.hidden && !typing()) drawRace(); } });
+    if (!last) flush();
+    Scores.board().then(function (d) { gotBoard(d); redrawRace(); }, function (e) { if (!board) { boardState = e.code; redrawRace(); } });
   }
+  function redrawRace() { if (tab === 'race' && !screen.hidden && !typing() && !must()) drawRace(); }
   function typing() { return document.activeElement && document.activeElement.id === 'dyName'; }
 
   function row(r, cls) {
@@ -95,22 +119,24 @@
     return ch;
   }
   function drawRace() {
-    var m = raceMem(), p = panel('Daily Race', '60 seconds. Highest score wins.', last && last.record ? 'king-power' : 'king-idle');
+    screen.classList.toggle('naming', must());
+    var m = raceMem(), was = last && last.day !== m.day, p = panel('Daily Race', must() ? 'Type your name to put your score on the leaderboard.' : was ? 'This race was on an earlier day\u2019s pond.' : '60 seconds. Highest score wins.', last && last.record ? 'king-power' : 'king-idle');
     if (last) {
-      var got = add(el('div', 'dy-got'), el('span', '', last.over ? 'No lines left' : 'Time\u2019s up'), el('b', '', num(last.score)), el('em', last.record ? 'new' : '', last.record ? 'Your best today!' : 'Your best today is ' + num(m.best)));
+      var got = add(el('div', 'dy-got'), el('span', '', last.kept ? 'Your last race' : last.over ? 'No lines left' : 'Time\u2019s up'), el('b', '', num(last.score)), el('em', last.record ? 'new' : '', last.record ? 'Your best today!' : was ? 'It counts for that day.' : 'Your best today is ' + num(m.best)));
       p.appendChild(got);
-      if (last.state === 'name') p.appendChild(nameForm('Join', '', function (n) { return send(n); }));
-      else if (last.state === 'sending') p.appendChild(el('p', 'dy-note', 'Posting your score\u2026'));
+      if (must()) { p.appendChild(nameForm('Join', '', function (n) { return send(n); })); return; }
+      if (last.state === 'sending') p.appendChild(el('p', 'dy-note', 'Posting your score\u2026'));
       else if (last.state !== 'sent') p.appendChild(el('p', 'dy-note', say({ code: last.state })));
     }
-    if (boardState === 'ok') {
-      if (board.king && !last) p.appendChild(add(el('p', 'dy-crown'), pic('king-sit'), el('span', '', 'Yesterday\u2019s king: '), el('b', '', board.king.name), el('span', '', num(board.king.score))));
+    var b = last && last.board || board; // a race from before midnight shows that day's board
+    if (b) {
+      if (b.king && !last) p.appendChild(add(el('p', 'dy-crown'), pic('king-sit'), el('span', '', 'Yesterday\u2019s king: '), el('b', '', b.king.name), el('span', '', num(b.king.score))));
       var list = el('ol', 'dy-list');
-      board.top.forEach(function (r) { list.appendChild(row(r)); });
-      if (!board.top.length) p.appendChild(el('p', 'dy-note', 'Nobody has raced today. Be the first on the board!'));
+      b.top.forEach(function (r) { list.appendChild(row(r)); });
+      if (!b.top.length) p.appendChild(el('p', 'dy-note', 'Nobody has raced today. Be the first on the board!'));
       p.appendChild(list);
-      if (board.me && board.me.rank > board.top.length) p.appendChild(add(el('ol', 'dy-list mine'), row(board.me)));
-      else if (!board.me && m.best && !(last && last.state === 'name')) p.appendChild(el('p', 'dy-note', 'Your best today: ' + num(m.best)));
+      if (b.me && b.me.rank > b.top.length) p.appendChild(add(el('ol', 'dy-list mine'), row(b.me)));
+      else if (!b.me && m.best && !last) p.appendChild(el('p', 'dy-note', 'Your best today: ' + num(m.best)));
       if (Scores.name() && !last) {
         p.appendChild(renameLink(function (n) { return Scores.rename(n).then(function (d) { gotBoard(d); wins = null; }); }, drawRace));
       }
@@ -143,6 +169,7 @@
     return ev;
   };
   function startRace() {
+    if (must()) { show('race'); return; }
     var L = Days.use(Days.race(today()));
     raceMem().runs++; store();
     screen.hidden = true; last = null;
@@ -205,8 +232,8 @@
     clockEl.className = 'dy-clock'; clockEl.firstChild.textContent = Days.RACE_SECONDS; scoreEl.textContent = '0'; G.shown = 0; G.up = null; chase(0); UI.layout();
     // The run is booked with the server during the countdown. Without a connection the race still plays.
     var mine = G;
-    G.book = Scores.start().then(function (d) { if (d.day !== mine.day) throw Object.assign(new Error(), { code: 'day' }); return d.run; });
-    G.book.catch(function () { /* told at the end */ });
+    G.book = Scores.start().then(function (d) { if (d.day !== mine.day) throw Object.assign(new Error(), { code: 'day' }); mine.run = d.run; });
+    G.book.catch(function (e) { mine.failed = e.code || 'offline'; }); // told at the end
     var n = 3, c = el('div', 'dy-count'); $('game').appendChild(c);
     (function beat() {
       if (G !== mine || $('game').hidden) { c.remove(); return; }
@@ -241,7 +268,7 @@
     g.kept = true;
     var kept = mem.lastWin && Days.dayNumber(g.day) - Days.dayNumber(mem.lastWin) === 1;
     mem.streak = (kept ? mem.streak : 0) + 1; mem.lastWin = g.day; mem.total++;
-    if (Scores.on()) { mem.pend = { id: g.id, moves: g.log }; sending = ''; }
+    if (Scores.on()) { mem.pend = { id: g.id, moves: g.log, rules: window.FROG_RULES }; sending = ''; }
     var c = chMem();
     if (g.day === c.day) { c.won = c.used; c.pct = 100; c.score = F.score; } // else midnight passed: this try belonged to yesterday's pond
     store();
@@ -252,11 +279,14 @@
     var g = G, S = g.S; G = null;
     UI.leave();
     if (g.kind === 'race') {
-      var m = raceMem();
-      last = { score: S.score, over: !S.timeUp, record: S.score > m.best, moves: g.log, state: 'sending', book: g.book };
-      m.best = Math.max(m.best, S.score); store();
-      if (Scores.name()) { send(); } else last.state = Scores.on() ? 'name' : 'off';
-      show('race'); if (last.record) Snd.sfx.win();
+      var m = raceMem(), here = g.day === m.day; // not if midnight passed during the race
+      last = { score: S.score, day: g.day, over: !S.timeUp, record: here && S.score > m.best, state: 'sending', book: g.book, owed: { day: g.day, score: S.score, moves: g.log, rules: window.FROG_RULES, at: Date.now() } };
+      if (here) m.best = Math.max(m.best, S.score);
+      store();
+      var l = last; if (Scores.on()) l.book.then(function () { l.owed.run = g.run; owe(l.owed); }, function () { /* never booked, so it can't be posted */ });
+      // Without a booking the score can't go on the board, so there is no point in asking for a name.
+      if (!Scores.on()) l.state = 'off'; else if (g.failed) l.state = g.failed; else if (Scores.name() || mem.wish) send(); else l.state = 'name';
+      show('race'); settle(); if (l.record) Snd.sfx.win();
       return;
     }
     var c = chMem();
@@ -264,17 +294,47 @@
     if (!didWin) c.pct = Math.max(c.pct, Math.min(100, Math.floor(100 * S.jar / S.need)));
     store(); lastTry = didWin ? null : { pct: Math.min(100, Math.floor(100 * S.jar / S.need)), left: S.left, goal: S.goal, stuck: S.moves > 0 }; show('challenge');
   }
-  function send(name) {
-    var l = last; l.state = 'sending';
-    return l.book.then(function (run) { return Scores.submit(run, l.moves, name); }).then(function (d) {
-      gotBoard(d); l.state = 'sent';
-      if (last === l && !screen.hidden && tab === 'race' && !name) drawRace();
+  var UNNAMED = /^(taken|rude|name)$/, NEVER = /^(run|early|time|line|moves|shuffle)$/; // the name has to change; the race can never count
+  // Posts one kept race. Answers with the board of the day it was raced on.
+  function post(o, name) {
+    return Scores.submit(o.run, o.moves, name || (Scores.name() ? '' : mem.wish), o.rules).then(function (d) {
+      mem.wish = ''; paid(o); gotBoard(d); return d;
     }, function (e) {
-      l.state = name && /^(taken|rude|name)$/.test(e.code) ? 'name' : e.code || 'offline';
-      if (last === l && !screen.hidden && tab === 'race' && l.state !== 'name') drawRace();
+      if (e.code === 'old' && o.rules !== window.FROG_RULES) e.code = 'run'; // raced before an update that changed the race
+      if (UNNAMED.test(e.code)) { mem.wish = ''; store(); }
+      if (NEVER.test(e.code)) paid(o);
       throw e;
-    }).catch(function (e) { if (name && l.state === 'name') throw e; });
+    });
   }
+  // The race just finished. With a name it comes from the form, which shows what is wrong with it.
+  function send(name) {
+    var l = last; l.state = name ? 'joining' : 'sending';
+    return l.book.then(function () { return post(l.owed, name); }).then(function (d) {
+      l.board = d; l.state = 'sent';
+      if (!name) redrawRace();
+    }, function (e) {
+      l.state = UNNAMED.test(e.code) ? 'name' : !l.owed.run || NEVER.test(e.code) || e.code === 'old' ? e.code || 'offline' : 'kept';
+      if (/^(kept|old)$/.test(l.state) && name) { mem.wish = name; store(); } // the name isn't on the server yet: it goes along next time
+      if (name && l.state === 'name') throw e;
+      if (last === l && !name && tab === 'race' && !screen.hidden) { if (l.state === 'name') show('race'); else redrawRace(); }
+    });
+  }
+  // Races still waiting on the phone go up when the leaderboard is opened, or when the connection is back.
+  var flushing = false;
+  function flush() {
+    if (flushing || !Scores.on() || !mem.owed.length || !(Scores.name() || mem.wish)) return;
+    flushing = true;
+    var o = mem.owed[0];
+    post(o).then(function (d) { flushing = false; if (last && last.owed === o) { last.state = 'sent'; last.board = d; } flush(); redrawRace(); }, function (e) {
+      flushing = false;
+      if (NEVER.test(e.code)) { flush(); return; }
+      if (!UNNAMED.test(e.code)) return;
+      if (last && last.owed === o) last.state = 'name';
+      if (!screen.hidden) show(tab);
+    });
+  }
+  window.addEventListener('online', function () { setTimeout(function () { if (!last || last.state !== 'sending') flush(); }, 1500); });
+  setTimeout(flush, 2500);
 
   // ---------- Daily Challenge ----------
   var lastTry = null;
@@ -319,7 +379,7 @@
   // A win waits on the phone until the server has it, so a lost connection doesn't lose it.
   function postWin(name) {
     var w = mem.pend; sending = 'sending';
-    return Scores.win(w.id, w.moves, name).then(function (d) { gotWins(d); mem.pend = null; sending = ''; store(); if (!name) redraw(); }, function (e) {
+    return Scores.win(w.id, w.moves, name, w.rules).then(function (d) { gotWins(d); mem.pend = null; sending = ''; store(); if (!name) redraw(); }, function (e) {
       sending = /^(taken|rude|name)$/.test(e.code) ? 'name' : e.code || 'offline';
       if (/^(tries|lost|line|moves|shuffle)$/.test(e.code)) { mem.pend = null; store(); } // it can never count
       if (sending !== 'name' && (!name || !mem.pend)) redraw();

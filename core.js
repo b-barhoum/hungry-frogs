@@ -139,7 +139,7 @@
   // ponds keep their moves, so there is time to think, and so do the first ponds.
   // L.time is in seconds; L.moves only sizes the finish of such a pond.
   // Set by tune.js so an ordinary player wins the share meant for that pond; 0 leaves it as it is.
-  var NEEDS = [90, 150, 230, 320, 17, 979, 255, 582, 990, 380, 919, 1581, 1091, 1219, 702, 1268, 30, 302, 1560, 1290, 42, 424, 956, 1211, 1400, 417, 986, 1340, 1065, 1310, 1334, 28, 613, 856, 1074, 1440, 387, 1137, 1288, 27, 419, 919, 945, 27, 1216, 1106, 452, 1197, 811, 1560];
+  var NEEDS = [90, 150, 230, 320, 16, 894, 255, 667, 1077, 323, 1058, 1541, 1076, 1098, 700, 1318, 32, 285, 1599, 1193, 37, 340, 919, 1210, 1400, 378, 1108, 1206, 945, 1261, 1335, 31, 512, 887, 1048, 1584, 390, 1121, 1338, 26, 399, 920, 851, 25, 1230, 1036, 405, 1225, 656, 1794];
   function size(L, n) { // how much a pond asks for: shapes in the jar, shapes to eat in all, or fireflies
     if (L.goal === 'eat') {
       var cols = L.eat.filter(Boolean).length, each = Math.max(10, Math.round(n / cols / 5) * 5);
@@ -156,7 +156,7 @@
   [5, 6, 8].forEach(function (n) { LEVELS[n - 1].moves = 8; }); // easy ones are over before they drag
 
   // Points for one, two and three stars on each pond, set by stars.js.
-  var POINTS = [[7000, 7300, 7800], [5300, 6500, 7200], [6800, 7900, 9300], [10200, 12700, 14500], [16800, 21300, 26600], [15400, 20700, 24500], [14200, 16400, 18800], [13200, 16800, 20100], [15200, 21800, 26600], [15800, 19600, 22500], [16900, 23800, 28200], [18700, 23500, 29800], [14800, 20500, 23700], [16700, 22600, 27300], [22700, 28900, 32300], [19100, 24600, 29000], [17200, 22400, 26600], [13200, 16900, 19900], [29600, 32700, 37000], [18500, 23300, 28100], [17900, 20900, 24200], [17100, 21000, 24100], [12300, 17800, 22500], [17700, 25700, 29700], [25100, 27200, 30200], [14900, 17600, 20300], [15600, 20700, 24800], [17700, 25000, 30800], [24600, 29400, 34000], [15300, 23600, 29000], [16300, 20600, 26600], [17900, 20000, 24400], [15300, 18000, 21900], [12400, 17000, 19700], [20900, 23800, 26500], [17000, 24100, 28600], [12400, 14700, 17300], [15900, 20000, 25500], [21700, 26700, 29400], [17400, 21200, 24500], [12700, 16300, 19400], [13400, 18500, 21500], [12400, 16500, 20300], [15800, 19000, 22200], [21200, 24000, 27700], [13500, 15800, 20300], [14300, 15700, 17500], [15700, 21700, 27500], [19600, 21100, 23700], [28200, 31900, 35600]];
+  var POINTS = [[6400, 7100, 7400], [4900, 6100, 6600], [7100, 7700, 8600], [9400, 11400, 13100], [13900, 20000, 27700], [16300, 21300, 24100], [12100, 15200, 18400], [11600, 18200, 21500], [15400, 24500, 27900], [15100, 17700, 20000], [16200, 25100, 27300], [19800, 27100, 33100], [15200, 19900, 23100], [16100, 23300, 26600], [21900, 27700, 30700], [20100, 26400, 30100], [19300, 22600, 27200], [14100, 17200, 19300], [29000, 33700, 36700], [15800, 24800, 29600], [16600, 20100, 22700], [13700, 19100, 22500], [12300, 20000, 23600], [15500, 23600, 29000], [24900, 28100, 31300], [15400, 16900, 19300], [15400, 22800, 25200], [17200, 25900, 30900], [25500, 29200, 32500], [14600, 24700, 29900], [16000, 22400, 27800], [14400, 19100, 25200], [13300, 16700, 20100], [11500, 17800, 21000], [19100, 24000, 26400], [18400, 26300, 31800], [10600, 13900, 16000], [15200, 21200, 26500], [22100, 26200, 30600], [15900, 19300, 23700], [11000, 14900, 18300], [13200, 16300, 20500], [13700, 17100, 19800], [14900, 18500, 23100], [21800, 23700, 27300], [14100, 18600, 22100], [11100, 14700, 16100], [17400, 25000, 28600], [16600, 19500, 21200], [27700, 32900, 37100]];
   LEVELS.forEach(function (L, i) { L.points = POINTS[i]; });
 
   function rnd(S) { // mulberry32, state kept in S.seed so a state can be copied
@@ -183,7 +183,7 @@
   // Every try at a pond is laid out afresh (v27): the same goal, moves, pickups and number of stones, but the frogs,
   // stones, ice and goal pieces sit elsewhere. LAYOUTS lists, for each pond, the layouts that layouts.js found to be
   // as hard as the pond's own (which is number 0). The daily ponds are never moved.
-  var LAYOUTS = [null, [1001, 1002, 1003, 1004, 1005, 1006, 1007], [2001, 2002, 2003, 2004, 2005, 2006, 2007], [3001, 3002, 3003, 3004, 3005, 3006, 3007], [4001, 4002, 4003, 4004, 4005, 4006, 4007], [5003, 5004, 5005, 5007, 5009, 5010, 5013], [6001, 6002, 6003, 6004, 6005, 6006, 6007], [7001, 7002, 7003, 7004, 7005, 7006, 7007], [8001, 8002, 8003, 8004, 8005, 8006, 8007], [9001, 9002, 9003, 9004, 9005, 9006, 9007], [10001, 10002, 10003, 10004, 10005, 10006, 10007], [11002, 11004, 11005, 11006, 11010, 11013, 11014], [12001, 12002, 12003, 12004, 12005, 12006, 12007], [13001, 13002, 13003, 13004, 13006, 13008, 13009], [14002, 14004, 14005, 14006, 14007, 14008, 14011], [15001, 15002, 15003, 15004, 15005, 15006, 15007], [16001, 16002, 16003, 16004, 16005, 16009, 16010], [17001, 17002, 17003, 17004, 17005, 17006, 17007], [18003, 18004, 18013, 18018, 18021, 18023, 18027], [19001, 19002, 19004, 19005, 19006, 19007, 19008], [20011, 20012, 20013, 20014, 20022, 20023, 20032], [21001, 21002, 21003, 21005, 21006, 21007, 21008], [22001, 22003, 22004, 22005, 22006, 22007, 22008], [23002, 23003, 23004, 23009, 23010, 23012, 23013], [24001, 24003, 24004, 24005, 24016, 24017, 24019], [25001, 25002, 25003, 25004, 25005, 25007, 25008], [26006, 26009, 26015, 26018, 26019, 26024, 26030], [27001, 27002, 27003, 27004, 27005, 27006, 27008], [28002, 28008, 28010, 28011, 28017, 28018, 28019], [29001, 29002, 29003, 29004, 29005, 29006, 29007], [30004, 30006, 30013, 30035, 30036, 30039, 30041], [31001, 31002, 31003, 31004, 31005, 31010, 31011], [32001, 32003, 32004, 32005, 32006, 32007, 32008], [33003, 33004, 33005, 33007, 33012, 33014, 33016], [34001, 34002, 34004, 34005, 34006, 34007, 34010], [35004, 35009, 35010, 35017, 35018, 35019, 35020], [36001, 36002, 36005, 36006, 36007, 36008, 36009], [37001, 37002, 37003, 37004, 37005, 37006, 37007], [38004, 38005, 38006, 38010, 38011, 38012, 38013], [39001, 39002, 39003, 39004, 39006, 39007, 39012], [40001, 40003, 40004, 40005, 40008, 40009, 40010], [41001, 41003, 41004, 41007, 41008, 41009], [42001, 42003, 42004, 42005, 42006, 42007, 42008], [43008, 43012, 43013, 43014, 43015, 43016, 43017], [44003, 44007, 44008, 44011, 44020, 44026], [45002, 45005, 45007, 45008, 45009, 45016, 45017], [46001, 46002, 46003, 46004, 46005, 46008, 46009], [47003, 47004, 47005, 47006, 47007, 47008, 47013], [48005, 48007, 48011, 48014, 48016, 48018, 48019], [49005, 49018, 49019, 49020, 49023, 49025, 49031]];
+  var LAYOUTS = [null, [1001, 1002, 1003, 1004, 1005, 1006, 1007], [2001, 2002, 2003, 2004, 2005, 2006, 2007], [3001, 3002, 3003, 3004, 3005, 3006, 3007], [4001, 4002, 4003, 4004, 4005, 4006, 4007], [5001, 5002, 5003, 5004, 5006, 5007, 5009], [6001, 6002, 6003, 6004, 6005, 6006, 6007], [7002, 7003, 7004, 7005, 7006, 7007, 7009], [8001, 8002, 8003, 8004, 8005, 8006, 8007], [9001, 9002, 9003, 9004, 9005, 9006, 9007], [10001, 10002, 10003, 10004, 10005, 10006, 10007], [11002, 11004, 11005, 11006, 11007, 11012, 11014], [12001, 12002, 12003, 12004, 12005, 12006, 12007], [13001, 13002, 13003, 13005, 13006, 13007, 13008], [14003, 14008, 14009, 14011, 14014, 14016, 14017], [15001, 15003, 15004, 15006, 15007, 15008, 15009], [16001, 16002, 16004, 16005, 16007, 16008, 16009], [17001, 17002, 17003, 17004, 17005, 17006, 17007], [18002, 18003, 18004, 18013, 18017, 18021, 18022], [19001, 19002, 19003, 19004, 19005, 19006, 19007], [20001, 20003, 20011, 20012, 20032, 20043], [21001, 21002, 21003, 21004, 21005, 21007, 21008], [22001, 22002, 22003, 22004, 22006, 22007, 22008], [23001, 23002, 23003, 23004, 23005, 23008, 23009], [24001, 24003, 24005, 24006, 24008, 24016, 24020], [25001, 25002, 25003, 25005, 25007, 25009, 25010], [26001, 26002, 26003, 26004, 26005, 26006, 26007], [27001, 27002, 27003, 27004, 27005, 27006, 27008], [28001, 28002, 28005, 28006, 28008, 28010, 28011], [29001, 29002, 29003, 29004, 29005, 29006, 29007], [30004, 30012, 30013, 30015, 30035, 30037, 30043], [31005, 31007, 31009, 31013, 31015, 31016, 31017], [32001, 32002, 32003, 32004, 32005, 32007, 32009], [33002, 33003, 33005, 33007, 33012, 33014, 33017], [34001, 34003, 34004, 34005, 34006, 34007, 34009], [35019, 35020, 35028, 35029, 35053, 35058], [36001, 36002, 36005, 36007, 36008, 36010, 36012], [37001, 37002, 37003, 37004, 37005, 37006, 37008], [38001, 38004, 38006, 38008, 38012, 38016, 38017], [39002, 39003, 39004, 39005, 39006, 39007, 39008], [40001, 40002, 40004, 40007, 40010, 40011, 40012], [41001, 41003, 41006, 41011, 41012, 41013], [42007, 42008, 42020, 42021, 42023, 42032, 42040], [43012, 43013, 43015, 43016, 43025, 43026, 43039], [44003, 44007, 44008, 44009, 44011], [45003, 45004, 45005, 45007, 45008, 45009, 45011], [46001, 46002, 46012, 46015, 46016, 46019, 46020], [47001, 47002, 47005, 47006, 47007, 47009, 47010], [48001, 48002, 48003, 48008, 48010, 48019, 48028], [49005, 49007, 49008, 49009, 49010, 49018, 49019]];
   var SPOTS = [[[1, 1], [5, 6], [5, 1], [1, 6]], [[3, 1], [3, 6], [1, 4], [5, 3]], [[2, 2], [4, 5], [4, 2], [2, 5]], [[0, 3], [6, 4], [3, 0], [3, 7]], [[1, 2], [5, 5], [4, 1], [2, 6]], [[0, 1], [6, 6], [5, 2], [1, 5]]];
   function relay(L, n) { // layout number n of a pond
     if (!n) return L;
@@ -843,10 +843,11 @@
     return hops;
   }
 
-  // The tumble. Bugs and items slide down their column into the empty pads below
-  // (frogs stay where they are and the bugs slip past them), then new bugs drop in
-  // at the top. fresh collects the new bugs with the event entry that shows each
+  // The tumble. Bugs and items slide down their column into the empty pads below, then new bugs drop in
+  // at the top. A frog sinks SINK pads a line at most and everything else slips past it, so a climb is not
+  // lost again with the next fall (version 31). fresh collects the new bugs with the event entry that shows each
   // one. Returns how many pads changed.
+  var SINK = 1;
   function tumble(S, ev, fresh) {
     var falls = [], cells = [], L = LEVELS[S.level], x, y, i;
     for (x = 0; x < S.w; x++) {
@@ -859,13 +860,20 @@
       }
       if (pieces.length === slots.length) continue;
       slots.forEach(function (sy) { put(S, x, sy, null); });
-      for (i = 0; i < pieces.length; i++) {
-        var pc = pieces[i][1];
-        put(S, x, slots[i], pc);
-        if (pc.t === 'frog') S.frogs[pc.id].y = slots[i]; // a frog drops with the shapes under it
-        if (slots[i] !== pieces[i][0]) { falls.push(pc.t === 'frog' ? { x: x, from: pieces[i][0], to: slots[i], frog: pc.id } : { x: x, from: pieces[i][0], to: slots[i] }); }
+      var column = [], rest = [], n = 0; // who ends up on which slot, counted from the bottom
+      pieces.forEach(function (pc, k) {
+        if (pc[1].t !== 'frog') { rest.push(pc); return; }
+        var id = pc[1].id, from = slots.indexOf(pc[0]), to = Math.max(k, from - Math.max(0, SINK - (S.fell ? S.fell[id] : 0)));
+        while (column[to]) to++;
+        column[to] = pc; if (S.fell) S.fell[id] += from - to;
+      });
+      for (i = 0; i < slots.length; i++) {
+        var pc = column[i] || rest[n++], sy = slots[i];
+        if (!pc) { if (!S.quiet) cells.push({ x: x, y: sy, c: 0, gold: false }); continue; }
+        put(S, x, sy, pc[1]);
+        if (pc[1].t === 'frog') S.frogs[pc[1].id].y = sy;
+        if (sy !== pc[0]) falls.push(pc[1].t === 'frog' ? { x: x, from: pc[0], to: sy, frog: pc[1].id } : { x: x, from: pc[0], to: sy });
       }
-      if (!S.quiet) for (i = pieces.length; i < slots.length; i++) cells.push({ x: x, y: slots[i], c: 0, gold: false });
     }
     cells.forEach(function (c) {
       var b = { t: 'bug', c: bugColour(S, c.x, c.y), gold: false, fresh: true };
@@ -968,8 +976,20 @@
     '2-3': ['flight', 'Royal Flight', 'Clears a Big Cross']
   };
   function duoOf(a, b) { return DUOS[Math.min(a.c, b.c) + '-' + Math.max(a.c, b.c)]; }
-  // The frogs that would be touching frog f if it sat on pad (x, y): f first, then the rest, joined side by side.
+  // All four frogs together, touching at a corner or a side, if frog id sat on pad (x, y): enough for a Pond Smash.
+  function allFour(S, id, x, y) {
+    if (S.frogs.length < 4) return null;
+    var got = [id], todo = [[x, y]];
+    while (todo.length) {
+      var p = todo.pop();
+      S.frogs.forEach(function (g) { if (got.indexOf(g.id) < 0 && Math.max(Math.abs(g.x - p[0]), Math.abs(g.y - p[1])) === 1) { got.push(g.id); todo.push([g.x, g.y]); } });
+    }
+    return got.length === 4 ? got : null;
+  }
+  // The frogs that would be touching frog f if it sat on pad (x, y): f first, then the rest, joined side by side
+  // (or all four, corners included).
   function crowd(S, f, x, y) {
+    var four = allFour(S, f.id, x, y); if (four) return four;
     var got = [f.id], todo = [[x, y]];
     while (todo.length) {
       var p = todo.pop();
@@ -988,20 +1008,11 @@
     var d = duoOf(f, S.frogs[ids[1]]);
     return { ids: ids, n: 2, key: d[0], name: d[1], text: d[2] };
   }
-  // Would all four frogs touch once the pond has fallen? Rocks stay, everything over a gap drops, as in tumble().
+  // Would all four frogs touch once the pond has fallen? Tried out on a copy, without new shapes.
   function fallsTogether(S) {
     if (S.frogs.length < 4) return false;
-    var spots = S.frogs.map(function (f) {
-      var gaps = 0, slots = [];
-      for (var q = S.h - 1; q >= 0; q--) { var g = at(S, f.x, q); if (fixed(g)) continue; slots.push(q); if (q > f.y && !g) gaps++; }
-      return [f.x, slots[slots.indexOf(f.y) - gaps]];
-    });
-    var got = [0], todo = [0];
-    while (todo.length) {
-      var p = spots[todo.pop()];
-      spots.forEach(function (q, i) { if (got.indexOf(i) < 0 && Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) === 1) { got.push(i); todo.push(i); } });
-    }
-    return got.length === 4;
+    var T = JSON.parse(JSON.stringify(S)); T.quiet = true; tumble(T, [], []);
+    return pack(T).length === 4;
   }
   // What the line drawn so far will set off, for the badge: like meets(), but it also knows when the fall will bring
   // all four together.
@@ -1131,7 +1142,8 @@
     if (!f || !lineOk(S, f, path)) return null;
     var ev = [], lead = null, eaten = [];
     var top = S.quiet && S.topHint ? S.topHint : longest(S, f, 5000).length; // the longest line this frog had
-    S.moves--; S.n = 0; S.mult = 1; S.combo = 0; S.fired = {}; S.fights = 0; S.lure = 0; S.join = false; S.joined = false;
+    S.moves--; S.n = 0; S.mult = 1; S.combo = 0; S.fired = {}; S.fights = 0; S.lure = 0; S.join = false; S.joined = false; S.fell = [0, 0, 0, 0]; // pads each frog has sunk in this move
+   
     var pocket = [], line = { pts: 0, jar: 0 }, score0 = S.score, jar0 = S.jar;
     S.short = path.length < SHORT; // a three-shape line scores half
     path.forEach(function (t) {
@@ -1273,8 +1285,9 @@
     return { golden: golden, rounds: rounds, waves: waves, items: items, spare: spare, early: early, score: S.score, stars: stars };
   }
 
-  // The biggest group of frogs that touch each other, as a list of frog ids.
+  // The biggest group of frogs that touch each other, as a list of frog ids: side by side, or all four with corners.
   function pack(S) {
+    var four = S.frogs.length ? allFour(S, 0, S.frogs[0].x, S.frogs[0].y) : null; if (four) return four;
     var seen = {}, best = [];
     S.frogs.forEach(function (f0) {
       if (seen[f0.id]) return;

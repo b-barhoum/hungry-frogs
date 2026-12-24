@@ -776,6 +776,22 @@
   // It stands still behind a menu or an explanation, and once the line has its first shape.
   function idle(dt) {
     if (V && S && !S.over && !busy && !(drag && drag.path.length) && !$('game').hidden && $('intro').hidden && $('menu').hidden && $('movesPanel').hidden && !document.hidden) V.idle += dt;
+    else return;
+    if (V.idle < 200) V.cues = 0;
+    if ((!V.cues && V.idle >= 80 && V.idle < 1500) || (V.cues === 1 && V.idle > 5000 && V.idle < 1e8)) { V.cues = (V.cues || 0) + 1; cue(); }
+  }
+  // Where to look: once the pond is still, the first three shapes of each frog's line hop, starting beside the frog,
+  // and the frog looks that way. Once more after five seconds.
+  function cue() {
+    if (V.tutor || V.hint) return;
+    V.frogs.forEach(function (o) {
+      var p = Core.longest(S, S.frogs[o.id], 400); if (!p || p.length < Core.MIN) return;
+      o.look = [(p[0][0] - o.x) * 0.6, (p[0][1] - o.y) * 0.6];
+      p.slice(0, 3).forEach(function (q, n) {
+        var sp = V.cells[idx(q[0], q[1])]; if (!sp) return;
+        wait(n * 95).then(function () { if (busy) return; tw(sp, { s: 1.24 }, 120, ease.out).then(function () { tw(sp, { s: 1 }, 200, ease.io); }); });
+      });
+    });
   }
   function settle(dt) {
     if (!V || !S || S.over || busy || V.party) return;
@@ -1028,7 +1044,24 @@
       var START = pops.length ? 90 : 0, fresh = {}, sounds = {};
       function fall(o, x, y, dur, delay, bounce) {
         last = Math.max(last, delay + dur);
-        return wait(delay).then(function () { return tw(o, { x: x, y: y }, dur, ease.inn); }).then(function () {
+        // A shape (or a saved baby) on its way past a frog steps round it, and the frog leans out of the way.
+        var by = o.kind ? V.frogs.filter(function (q, n) { return F[n].x === x && F[n].y < y && q.x === x && o.y < q.y; }) : [], slide = null;
+        if (by.length) {
+          dur += 80; last = Math.max(last, delay + dur);
+          slide = function () {
+            var near = 0, side = x === 0 ? 1 : x === V.w - 1 ? -1 : x % 2 ? 1 : -1;
+            by.forEach(function (q) {
+              var d = Math.abs(o.y - q.y); if (d >= 1.15) return;
+              var c = Math.cos(Math.PI / 2 * d / 1.15); near = Math.max(near, c * c);
+              if (q.leaning || q.show) return;
+              q.leaning = true; q.look = [side * 0.5, -0.5];
+              tw(q, { rot: calmMotion ? 0 : -side * 0.16, sy: 1.07, sx: 0.94 }, 110, ease.out).then(function () { return tw(q, { rot: 0, sy: 1, sx: 1 }, 260, ease.io); }).then(function () { q.leaning = false; q.look = [0, 0.4]; });
+            });
+            o.x = x + side * 0.6 * near; o.s = 1 - 0.28 * near;
+          };
+        }
+        return wait(delay).then(function () { return tw(o, { x: x, y: y }, dur, ease.inn, slide); }).then(function () {
+          if (slide) { o.x = x; o.s = 1; }
           if (!bounce) return;
           var pad = V.pads[idx(x, y)]; pad.s = 0.92; tw(pad, { s: 1 }, 180, ease.back);
           o.s = 1.08; tw(o, { s: 1 }, 130, ease.out);
@@ -1062,7 +1095,7 @@
         if (f.fight) { last = Math.max(last, 430); return; }
         if (f.x === o.x && f.y === o.y) return;
         if (f.leap || f.x !== o.x) { calmHere(o, true); last = Math.max(last, 400); jump(o, f.x, f.y, 380, 1).then(land); return; }
-        fall(o, f.x, f.y, 110 + 34 * d, START + (V.h - 1 - f.y) * 5).then(function () { if (!o.show) squash(o); land(); });
+        fall(o, f.x, f.y, 110 + 34 * d, START + (V.h - 1 - f.y) * 5).then(function () { if (!o.show) squash(o); if (d <= 1) Snd.sfx.land(); else land(); }); // one pad down is a small step, without a splash
         function land() { Snd.sfx.land(); var c = center(f.x, f.y); ring(c[0], c[1], '#bfeff5', 0.8); splashFx(c[0], c[1] + V.cell * 0.12, 1.1, 280); }
       });
       return wait(last + 30);
