@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
 <meta name="claude:search" content="Hungry Frogs, a puzzle game set on a lily pond, for phones. You put a finger on one of four coloured frogs and draw a line across three or more shapes of its colour; the frog hops the line and eats it, filling five small jars before the moves or the clock run out. 50 ponds with mud, ice, baby frogs, lotus buds, fireflies and puzzles, laid out differently on every try. Pairs of frogs have team moves, three have a fight and four a Pond Smash. Also a daily race and a daily challenge. Similar to match and line-drawing puzzle games.">
-<link rel="icon" href="assets/icon-180.png?v=34">
+<link rel="icon" href="assets/icon-180.png?v=35">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
-<link rel="apple-touch-icon" href="assets/icon-180.png?v=34">
-<link rel="manifest" href="manifest.webmanifest?v=34">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=35">
+<link rel="manifest" href="manifest.webmanifest?v=35">
 <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/jar.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/chef-idle.webp" fetchpriority="high">
@@ -53,10 +53,13 @@ html { background: #0c4150; }
     <h1 class="title-logo"><img src="assets/logo.webp" alt="Hungry Frogs" draggable="false"></h1>
     <div class="title-frogs" id="titleFrogs"></div>
     <div class="title-actions">
-      <button id="btnTitlePlay" class="play-btn title-play" type="button">Play</button>
-      <button id="btnTitleMap" class="map-btn" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
-        Map
+      <button id="btnTitlePlay" class="play-btn title-play" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.600c0-1.300 1.400-2 2.500-1.300l10.700 7.200c1 .7 1 2.200 0 2.900L9.500 20.700C8.400 21.400 7 20.700 7 19.400z"/></svg>
+        <span><b id="titlePlayWord">Play</b><small id="titlePlayPond">Pond 1</small></span>
+      </button>
+      <button id="btnTitleMap" class="btn btn-blue map-btn" type="button">
+        <svg viewBox="0 0 64 56" aria-hidden="true"><g stroke="#4a2408" stroke-width="3.500" stroke-linejoin="round"><path d="M4 12l19-7v39L4 51z" fill="#fff3cf"/><path d="M23 5l18 7v39l-18-7z" fill="#f0cf8a"/><path d="M41 12l19-7v39l-19 7z" fill="#fff3cf"/></g><path d="M11 40c5-9 9-2 15-10s8-3 13-9" fill="none" stroke="#2f9fd0" stroke-width="4.500" stroke-linecap="round" stroke-dasharray="0.1 8"/><path d="M50 13c-5 0-8.500 3.500-8.500 8C41.500 27 50 35 50 35s8.500-8 8.500-14c0-4.500-3.500-8-8.500-8z" fill="#ee3f45" stroke="#4a2408" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="21" r="3" fill="#fff"/></svg>
+        <span>Map</span>
       </button>
     </div>
   </section>
@@ -189,7 +192,7 @@ html { background: #0c4150; }
       el.onerror = stuck; document.body.appendChild(el);
     });
   }
-  var fallback = '34';
+  var fallback = '35';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

@@ -1,9 +1,9 @@
 {
- "release": 1798202912,
+ "release": 1798203800,
  "needs": 7,
- "id": "47579dd866c216f8",
- "game": "34",
- "rules": "077bb1fb31",
+ "id": "9a06bc2f54486abe",
+ "game": "35",
+ "rules": "da638347bb",
  "files": [
   {
    "path": "app-bridge.js",
@@ -246,6 +246,11 @@
    "sha": "c0c05e3150fb027eed2a14a1df466e42c7e4e36e23d7e8573e39105cc5dcde93"
   },
   {
+   "path": "assets/king-wink.webp",
+   "size": 8562,
+   "sha": "e920e418905cf37badf07c34ee77cfd62c322a0b57d4f1940f9041b788834750"
+  },
+  {
    "path": "assets/logo.webp",
    "size": 111588,
    "sha": "c0b8ca73cf109355276bb4358e2596a0a1e30321a65a5b17252b840c1b4f6401"
@@ -372,8 +377,8 @@
   },
   {
    "path": "audio.js",
-   "size": 17179,
-   "sha": "28287228f3f7ad165875b9536aa8b486d60b1f32144de6d6fa4c3baaba648495"
+   "size": 17181,
+   "sha": "11c2e42bee8f6aff31f7a99af178e58a300c715770d2bffd008a5421465f3536"
   },
   {
    "path": "challenges.js",
@@ -392,8 +397,8 @@
   },
   {
    "path": "daily-level.js",
-   "size": 9008,
-   "sha": "d99511aa730b327dc9a78b7816f1b64ce71f317ee40f7578cfb0ecedd3f3b1ce"
+   "size": 9286,
+   "sha": "c8afa308d59bcf4b88777025cc857fb9073046fa8237584ac17e21a0759adfa4"
   },
   {
    "path": "daily.css",
@@ -402,8 +407,8 @@
   },
   {
    "path": "daily.js",
-   "size": 36115,
-   "sha": "6270075a025b04e2edce41b72aea33c36080cd853aa7a1d39ad0b80852b26d5b"
+   "size": 36352,
+   "sha": "0660bfef542a2fc3865e454ddfff85994ed8cdcad0d7c6f2e639e39401099b8e"
   },
   {
    "path": "draw.js",
@@ -412,8 +417,8 @@
   },
   {
    "path": "index.html",
-   "size": 14059,
-   "sha": "76efdbfa8319dbb7a609c16855837b64c19ee951376d7b67821273ada21a41f1"
+   "size": 14776,
+   "sha": "b21e782a78ca4025187d0106295c48c5b59f8ae42df09746a1fe0d2a1593a07e"
   },
   {
    "path": "pictures.js",
@@ -423,7 +428,7 @@
   {
    "path": "rules.js",
    "size": 71,
-   "sha": "770a70495d4bb04c04642d32c2a69659a080c6d899e4dcce95302873786b5ebc"
+   "sha": "4518de6da623ba11231d96e67e482159762f26f74397406699c748b06185469e"
   },
   {
    "path": "scores-config.js",
@@ -437,13 +442,13 @@
   },
   {
    "path": "style.css",
-   "size": 61411,
-   "sha": "d98c7884096d93e35ff4324ec1b1479f485ca761ec48ffb63d8268c8e85cb696"
+   "size": 67798,
+   "sha": "6a192a17e749f2ab4af3450d94d0a011304c3268543031573f8e38ed20b84b94"
   },
   {
    "path": "ui.js",
-   "size": 155186,
-   "sha": "f4187f5ccd760ed36b1dbd9dcd92424afe7c1467b02b4d6336c411cd8d5b2396"
+   "size": 158854,
+   "sha": "44103893daee77de81ece7d79f5dbe9d2dce189d8966eadc1e9b1886630314c5"
   }
  ]
 }

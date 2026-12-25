@@ -86,6 +86,15 @@
     V.oy = top + V.cell * head + Math.max(0, (availH - V.cell * head - V.ch * V.h) / 2);
   }
   window.addEventListener('resize', layout);
+  // Should a bar still grow over the board later (the phone reports its safe area late, a letter type arrives), the board makes room.
+  if (window.ResizeObserver) {
+    var barWatch = new ResizeObserver(function () {
+      if (!V || $('game').hidden || !$('game').getBoundingClientRect().width) return;
+      var jar = rectIn($('jarBox')), hud = rectIn($('hud'));
+      if (Math.max(jar.y, hud.y + hud.h + 2) + jar.h > V.oy + 1 || rectIn($('bar')).y < V.oy + V.ch * V.h - 1) layout();
+    });
+    ['hud', 'jarBox', 'bar'].forEach(function (id) { barWatch.observe($(id)); });
+  }
 
   // ---------- small effects ----------
   function burst(x, y, col, n, speed) {
@@ -307,6 +316,7 @@
   function startLevel(i) {
     resetClock();
     levelIndex = i; L = Core.LEVELS[i];
+    if (!L.daily) { save.at = i; store(); } // where Resume goes
     S = Core.newGame(i, L.daily ? L.seed : (Date.now() ^ (Math.random() * 1e9)) | 0); // DAILY: everyone gets the same pond
     for (var n = 0; n < 9 && !L.daily && S.layout === laidOut[i] && Core.LAYOUTS[i]; n++) S = Core.newGame(i, (Math.random() * 1e9) | 0); // never the same layout twice running
     laidOut[i] = S.layout;
@@ -320,6 +330,7 @@
     $('map').hidden = true; $('title').hidden = true; $('game').hidden = false; $('result').hidden = true;
     buildHud(); layout();
     var ownStart = !!window.FrogDaily && window.FrogDaily.started(S, V, L, function () { busy = false; V.clockOn = true; resume(); }); // DAILY: the race counts down first
+    layout(); // again: FrogDaily.started has just changed the bar over the board, for a daily pond or back from one
     for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
       var g = Core.at(S, x, y), delay = (x + y) * 28;
       var p = { rot: ((x * 7 + y * 13) % 10) * 0.63, bloom: 0, s: 0, rock: g.t === 'rock', mud: S.mud && S.mud[idx(x, y)] ? 1 : 0 };
@@ -1527,6 +1538,7 @@
     if (F.golden) save.gold[i] = true;
     save.unlocked = Math.max(save.unlocked, Math.min(Core.LEVELS.length, i + 2));
     save.streak = (save.streak || 0) + 1;
+    save.at = Math.min(i + 1, Core.LEVELS.length - 1); // won: Resume goes to the pond after it
     store();
   }
   function wonResult(F) {
@@ -2238,6 +2250,15 @@
     return { pic: MAP, shape: FA.mapShape || 0.55, stops: STOPS.length ? STOPS : [[0.3, 0.85], [0.7, 0.68], [0.3, 0.5], [0.7, 0.32], [0.35, 0.15]] };
   }
   var CHAPTERS = ['Lily Shallows', 'Muddy Marsh', 'Frosty Pond', 'Lotus Garden', 'Frog King\u2019s Temple'];
+  // The pond Resume and the map point to: the last one played, or the one after it once that is won (save.at, set in
+  // startLevel and bankWin). A save from before version 34 has no such note: then it is the first pond not won yet, never
+  // just the last one open, because some phones have all ponds open.
+  function resumeAt() {
+    var n = Core.LEVELS.length, open = Math.min(save.unlocked, n), j = 0;
+    if (save.at >= 0 && save.at < open) return save.at;
+    while (j < open - 1 && save.stars[j]) j++;
+    return j;
+  }
   function starsIn(from, to) { var g = 0; for (var j = from; j < to; j++) g += save.stars[j] || 0; return g; }
   function buildMap() {
     var n = Core.LEVELS.length, vw = mapView.clientWidth || 360, i, k;
@@ -2281,7 +2302,7 @@
         river.appendChild(sign);
       }
     });
-    var current = Math.min(save.unlocked, n) - 1;
+    var current = resumeAt();
     Core.LEVELS.forEach(function (lv, j) {
       var bt = document.createElement('button'), open = j < save.unlocked, got = save.stars[j] || 0;
       bt.type = 'button';
@@ -2313,7 +2334,7 @@
     resetClock(); busy = true; S = null;
     $('game').hidden = true; $('title').hidden = true; $('map').hidden = false;
     var mk = buildMap(), n = Core.LEVELS.length;
-    var at = travelTo > 0 ? travelTo - 1 : Math.min(save.unlocked, n) - 1, t0 = camOn(at);
+    var at = travelTo > 0 ? travelTo - 1 : resumeAt(), t0 = camOn(at);
     mk.style.left = nodePos[at][0] + 'px'; mk.style.top = nodePos[at][1] + 'px';
     cam.y = t0.y; cam.vx = cam.vy = 0; camApply();
     if (travelTo > 0 && travelTo < n) {
@@ -2410,16 +2431,50 @@
   function showTitle() {
     resetClock(); busy = true; S = null;
     $('game').hidden = true; $('map').hidden = true; $('title').hidden = false;
-    var n = Core.LEVELS.length, next = Math.min(save.unlocked, n);
-    $('btnTitlePlay').textContent = save.unlocked > 1 ? 'Play pond ' + next : 'Play';
+    var n = Core.LEVELS.length;
+    $('titlePlayWord').textContent = save.unlocked > 1 || save.at >= 0 ? 'Resume' : 'Play'; // nothing to resume on a first visit
+    $('titlePlayPond').textContent = 'Pond ' + (resumeAt() + 1);
     $('titleStars').textContent = starsIn(0, n) + ' / ' + n * 3;
   }
   (function () {
+    // Each frog has a trick of its own when touched. The moving parts are in style.css (.title-frog.act); each trick here
+    // plays its sounds and gives back how long it lasts, in ms.
+    var EXTRA = {
+      explorer: '<img class="pose" alt="" draggable="false" src="assets/explorer-power.webp' + VQ + '">',
+      king: '<img class="wink" alt="" draggable="false" src="assets/king-wink.webp' + VQ + '"><i class="gleam"></i>',
+      chef: '<svg class="tongue" viewBox="0 0 384 384" aria-hidden="true"><path class="t1"/><path class="t2"/></svg>'
+    };
+    // The Chef's tongue, k = 0 (as painted) to 1 (all the way out), swinging by sway. In pixels of his picture.
+    function tongue(f, k, sway) {
+      var r = 11 + 7 * k, tx = 259 + 14 * k + sway * k, ty = 147 + 84 * k, mx = 254 + 6 * k + sway * k * 0.2, my = 143 + 42 * k;
+      f.querySelector('.t1').setAttribute('d', 'M234 143Q246 136 255 136Q266 136 271 139Q' + (mx + 17 + 3 * k) + ' ' + my + ' ' + (tx + r) + ' ' + ty +
+        'A' + r + ' ' + r * 1.15 + ' 0 0 1 ' + (tx - r) + ' ' + ty + 'Q' + (mx - 13 - 4 * k) + ' ' + my + ' 234 143Z');
+      f.querySelector('.t2').setAttribute('d', 'M256 144Q' + mx + ' ' + my + ' ' + (tx - 1) + ' ' + (ty - 3));
+    }
+    var TRICKS = {
+      rockstar: function () { Snd.sfx.leap(4); setTimeout(function () { Snd.sfx.land(); }, 480); return 750; }, // jumps
+      king: function () { Snd.sfx.ready(); return 1000; }, // winks
+      explorer: function () { Snd.sfx.shuffle(); return 1150; }, // pulls his goggles down, ready to fly
+      chef: function (f) { // sticks his tongue right out
+        var t0 = performance.now(), T = 1300; Snd.sfx.croak(0);
+        (function step() {
+          var t = Math.min(1, (performance.now() - t0) / T), out = t < 0.16 ? 1 - Math.pow(1 - t / 0.16, 3) : t > 0.84 ? Math.pow((1 - t) / 0.16, 2) : 1;
+          tongue(f, out + (t > 0.16 && t < 0.4 ? Math.sin((t - 0.16) / 0.24 * Math.PI * 2) * 0.09 : 0), calmMotion ? 0 : Math.sin(t * 24) * 13);
+          if (t < 1) requestAnimationFrame(step);
+        })();
+        return T;
+      }
+    };
     var box = $('titleFrogs'), who = [['explorer', 1], ['king', 0], ['chef', 2], ['rockstar', 3]];
     who.forEach(function (w, i) {
       var f = document.createElement('button'); f.type = 'button'; f.className = 'title-frog f' + i; f.setAttribute('aria-label', 'Frog');
-      f.innerHTML = '<img class="lily" alt="" draggable="false" src="assets/pad.webp' + VQ + '"><img class="frog" alt="" draggable="false" src="assets/' + w[0] + '-idle.webp' + VQ + '">';
-      f.addEventListener('click', function () { Snd.start(); Snd.sfx.leap(3); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
+      f.innerHTML = '<img class="lily" alt="" draggable="false" src="assets/pad.webp' + VQ + '"><span class="frog"><img class="plain" alt="" draggable="false" src="assets/' + w[0] + '-idle.webp' + VQ + '">' + (EXTRA[w[0]] || '') + '</span>';
+      var busyTill = 0;
+      f.addEventListener('click', function () {
+        Snd.start(); if (performance.now() < busyTill) return; // let the trick finish
+        busyTill = performance.now() + TRICKS[w[0]](f);
+        f.classList.remove('act'); void f.offsetWidth; f.classList.add('act');
+      });
       box.appendChild(f);
     });
     var g = $('titleGlints'); // little sparkles on the water
@@ -2430,7 +2485,7 @@
       g.appendChild(s);
     }
   })();
-  press('btnTitlePlay', function () { startLevel(Math.min(save.unlocked, Core.LEVELS.length) - 1); });
+  press('btnTitlePlay', function () { startLevel(resumeAt()); });
   press('btnTitleMap', function () { showMap(-1); });
   press('btnHome', function () { showTitle(); });
   showTitle();

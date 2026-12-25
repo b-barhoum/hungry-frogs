@@ -108,10 +108,13 @@
     L.marks = [[0.2, k[0]], [0.4, k[1]], [0.6, k[2]], [0.8, k[3]]];
     return L;
   }
+  // From this day on every jar is 15% smaller: practice players win about 20 first tries in 100 instead of 10. It starts with a new
+  // day's pond, so nobody's three tries change halfway through.
+  var EASIER = '2026-12-27';
   function challenge(day) {
     var table = root.FROG_CHALLENGES || [], n = table.length ? dayNumber(day) % table.length : dayNumber(day), row = table[n];
     var L = challengePond(row ? row[0] : n);
-    if (row) { L.moves = row[1]; L.need = row[2]; }
+    if (row) { L.moves = row[1]; L.need = day < EASIER ? row[2] : Math.round(row[2] * 0.85 / 5) * 5; }
     L.day = day;
     return L;
   }

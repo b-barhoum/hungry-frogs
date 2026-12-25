@@ -469,9 +469,10 @@
     add(foot, button('play-btn', 'Today\u2019s pond', function () { months = false; show('challenge'); }), next('New pond in'));
   }
   // ---------- ways in: the first screen and the map ----------
+  function about(a, b) { return add(el('small'), el('i', '', a), el('i', '', b)); } // shown on the first screen only (style.css)
   function entry(where, before) {
     var d = el('div', 'dy-entry');
-    add(d, add(button('btn btn-red dy-btn', '', function () { open('race'); }), pic('king-idle'), el('span', '', 'Daily Race')), add(button('btn btn-violet dy-btn', '', function () { open('challenge'); }), pic('star'), el('span', '', 'Daily Challenge')));
+    add(d, add(button('btn btn-red dy-btn', '', function () { open('race'); }), pic('king-idle'), el('span', '', 'Daily Race'), about('Unlimited turns', 'Highest score wins')), add(button('btn btn-violet dy-btn', '', function () { open('challenge'); }), pic('star'), el('span', '', 'Daily Challenge'), about(Days.TRIES + ' turns a day', 'Monthly leaderboard')));
     where.insertBefore(d, before);
   }
   entry(document.querySelector('.title-actions'), $('btnTitleMap'));
