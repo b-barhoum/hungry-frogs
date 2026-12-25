@@ -1,0 +1,449 @@
+{
+ "release": 1798202912,
+ "needs": 7,
+ "id": "47579dd866c216f8",
+ "game": "34",
+ "rules": "077bb1fb31",
+ "files": [
+  {
+   "path": "app-bridge.js",
+   "size": 11425,
+   "sha": "21b88df5d27c049bc714f73e9bc4c0d472f43902b37e1bf782f8600ecb0a2158"
+  },
+  {
+   "path": "assets.js",
+   "size": 6071,
+   "sha": "b69212349d4acb25140b4fd861bd89952ee6337389cc01c598d95b99cb0aa613"
+  },
+  {
+   "path": "assets/baby-frog.webp",
+   "size": 28970,
+   "sha": "95a8c9a8eb7d9d31758540e36c51b8e2ecd562ebca5be5287f75909077b143b4"
+  },
+  {
+   "path": "assets/bg-day.jpg",
+   "size": 122747,
+   "sha": "29b493484ad3736ff44e1feaff1e2df61c60c6906f9461bc32cdd2abc7197102"
+  },
+  {
+   "path": "assets/bg-night.jpg",
+   "size": 109160,
+   "sha": "b2a738ac216b3074215419323e11fe435df5961bdaf2c08dc6a1fd675c3039dc"
+  },
+  {
+   "path": "assets/bg-night2.jpg",
+   "size": 132864,
+   "sha": "11b9607c5381dd6286e75ba26cafa67ca18a88e7453c9a179d117fcfce50a022"
+  },
+  {
+   "path": "assets/bug-blue.webp",
+   "size": 20708,
+   "sha": "b751851c0903b7a222b0a5e2bd0a5153792015ca15d69ac204b245354e8b5091"
+  },
+  {
+   "path": "assets/bug-green.webp",
+   "size": 20744,
+   "sha": "ab7171c88ebb1381b399657fffe9ec4f7a0a4ef896316d772cf42c8d5bc46282"
+  },
+  {
+   "path": "assets/bug-red.webp",
+   "size": 19966,
+   "sha": "656d1109a75913242a34c697e176b92d159c2d0c34617631cbc0714eb2abb5cb"
+  },
+  {
+   "path": "assets/bug-yellow.webp",
+   "size": 20296,
+   "sha": "347f24a1dbb8299576d7995cc23d111420ed1ced78d68ba06d02be78da63d096"
+  },
+  {
+   "path": "assets/chef-eat.webp",
+   "size": 49094,
+   "sha": "1bb4e8a89e2ab48ca8199aa735f2aad3ed7188b287a6b516e0c04df18940f5da"
+  },
+  {
+   "path": "assets/chef-fight.webp",
+   "size": 41234,
+   "sha": "511e0334e7b9bdb587a2cb29eaab882f3ac2cf62fe3031eecf950f24e2b658bc"
+  },
+  {
+   "path": "assets/chef-five.webp",
+   "size": 43284,
+   "sha": "3fe1ae636fcedab3c81ed4b8d24a533290a3650b52a4421f8bb4b9d8f19d7a4d"
+  },
+  {
+   "path": "assets/chef-idle.webp",
+   "size": 34240,
+   "sha": "b7b67055a35c3f220db93faa41584ce832f97e80bfdba936f3c170208272fc96"
+  },
+  {
+   "path": "assets/chef-power.webp",
+   "size": 53646,
+   "sha": "87792c9b8ad5b9382d4a7006f3af9801572120fed821fffd4ba8c1b11af6ef47"
+  },
+  {
+   "path": "assets/explorer-fight.webp",
+   "size": 46282,
+   "sha": "3393244896de9733b22ee9572bcddcf5ffe53b14a530dee30b3b11f554a3ee29"
+  },
+  {
+   "path": "assets/explorer-five.webp",
+   "size": 48376,
+   "sha": "cc258723c08bb02c167038969cf9f28643b5ce6ec3001c9b02a3343136961a80"
+  },
+  {
+   "path": "assets/explorer-idle.webp",
+   "size": 38060,
+   "sha": "b7c68cd0db37f4e29dbc0651c6cdbdfe0bfce7e8e0d900e1748484ea53b089d9"
+  },
+  {
+   "path": "assets/explorer-jump.webp",
+   "size": 46332,
+   "sha": "f19b6a50cd47b24024028b005aaed749d7ef8ad6a836ad25d1ff904a1fed2cf6"
+  },
+  {
+   "path": "assets/explorer-power.webp",
+   "size": 71654,
+   "sha": "374d67cd19a3d7dce6fd19ab62d6553fb7ef9b6f59f94a851013d080cfd0712e"
+  },
+  {
+   "path": "assets/falls-streaks.png",
+   "size": 18032,
+   "sha": "94907a8a87a0cce41ac5825de56ecbcd593197b37b53e4aa94139c6bd9c80c33"
+  },
+  {
+   "path": "assets/fight-cloud.webp",
+   "size": 114120,
+   "sha": "07150fa02ed4176f8a2642574db1526890628632fda2cc35d321759f418df1a6"
+  },
+  {
+   "path": "assets/firefly-gold.webp",
+   "size": 41454,
+   "sha": "56972f7893ddc422842e17fd1681d39336006c82d0e36177e1e1d5d40d9c70e5"
+  },
+  {
+   "path": "assets/fonts/OFL-fredoka.txt",
+   "size": 4387,
+   "sha": "9bbd4f5f107895d5a213579b73821fadd05105241cf4360e86050199fcfd6034"
+  },
+  {
+   "path": "assets/fonts/fredoka-500.woff2",
+   "size": 16248,
+   "sha": "7d76e44a94b02894b384fc98c124ccf521d8460bf0e0bbe31c1b6b4be6099620"
+  },
+  {
+   "path": "assets/fonts/fredoka-700.woff2",
+   "size": 15900,
+   "sha": "ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16"
+  },
+  {
+   "path": "assets/ice-block.webp",
+   "size": 31246,
+   "sha": "fb03416e0fc4cb4afd11e3e1d55429a3011e23283fcbd793232a6e135f518d5b"
+  },
+  {
+   "path": "assets/icon-180.png",
+   "size": 72651,
+   "sha": "5c4d65edaa83e146582b169899218db6f511478ea9c71d0fbd745d678e5542a9"
+  },
+  {
+   "path": "assets/icon-192.png",
+   "size": 80785,
+   "sha": "309d153ec6af85ad8cb391135dd76da46f60a527ec788bc055a812a4b73518ba"
+  },
+  {
+   "path": "assets/icon-512.png",
+   "size": 411533,
+   "sha": "99a78cac60754df0e88c1f6049b54476c0bf74ad0aa1aca2fb1c58e2b457ebeb"
+  },
+  {
+   "path": "assets/island-1.webp",
+   "size": 236804,
+   "sha": "72d81795b61c4e9930758e4139d11ab70def29d58248b77435ffed325ead9151"
+  },
+  {
+   "path": "assets/island-2.webp",
+   "size": 283434,
+   "sha": "0c15c691bc473de9155bbe28f7363ebd45852084e4bff24b9baf16e46412f365"
+  },
+  {
+   "path": "assets/island-3.webp",
+   "size": 254674,
+   "sha": "04bf962a3d3d2f6ba55730d76c62e9e57debf7b5ed73547152de8d60560852e4"
+  },
+  {
+   "path": "assets/island-4.webp",
+   "size": 267564,
+   "sha": "55bf95b98233931c3488dfa21cf14bd7ec7875d6423b593f08f9cbf6ee02b3a7"
+  },
+  {
+   "path": "assets/island-5.webp",
+   "size": 346234,
+   "sha": "66b5cefb36eb86ddbdd2e73cfea9b911493d43e642c7d158d5a8323e7d98d751"
+  },
+  {
+   "path": "assets/item-bomb.webp",
+   "size": 33812,
+   "sha": "697d3684888026eaa032a6e80362af0b20ace88c2863591466159b6c6da0d78d"
+  },
+  {
+   "path": "assets/item-dragonfly.webp",
+   "size": 28610,
+   "sha": "f33ab8a4cce06d02169ea917364641f23860253051fd0e757cae9af9d1a5b251"
+  },
+  {
+   "path": "assets/item-moves.webp",
+   "size": 35154,
+   "sha": "c6fbbccfa5f4ce933aa559bde61e4161eeab334a2d247b27eef4d81b26029a4d"
+  },
+  {
+   "path": "assets/item-paint.webp",
+   "size": 40200,
+   "sha": "e39f135dec72cf3bced7b01b2be7732a13c25357560b0ebf166a8768dce3de95"
+  },
+  {
+   "path": "assets/item-rainbow.webp",
+   "size": 33842,
+   "sha": "af319f0ace541527f4da516d45c714c27ca6fab6ee520345f48d78d4e24a79d8"
+  },
+  {
+   "path": "assets/item-star.webp",
+   "size": 29488,
+   "sha": "b91ff616c34e18ebad49ef2573f4d9f687addeb7a83f20eff658c96af564197c"
+  },
+  {
+   "path": "assets/jar.webp",
+   "size": 26016,
+   "sha": "10ceda6b121c86d695167eb245f4b07b70402666aec5fb4065d5512778b9e608"
+  },
+  {
+   "path": "assets/king-fight.webp",
+   "size": 45184,
+   "sha": "559966bfcadde41e99dbe7f3ad6c33a88cb69d37d8fac4a76b8726c5b331b936"
+  },
+  {
+   "path": "assets/king-five.webp",
+   "size": 46954,
+   "sha": "3e6b8ce613c524807b46b2043c6a66c054367f71dd44164150191567f214361b"
+  },
+  {
+   "path": "assets/king-idle.webp",
+   "size": 36710,
+   "sha": "c1b9b875a2883f8b2a18a626567b8fac54e2f0db0b9c3a21e376a652d84b13ca"
+  },
+  {
+   "path": "assets/king-power.webp",
+   "size": 49606,
+   "sha": "8c6bf6a375f957a57f3a230a5fcf09ddd6d7f5be29ab6c8ba14cfb35e97c5e53"
+  },
+  {
+   "path": "assets/king-sad.webp",
+   "size": 41594,
+   "sha": "3f9c6f9cf4b2c84045b0bb85a6fc1c04a3bb5d347ea958d62c4a627b35ba2687"
+  },
+  {
+   "path": "assets/king-sit.webp",
+   "size": 42490,
+   "sha": "c0c05e3150fb027eed2a14a1df466e42c7e4e36e23d7e8573e39105cc5dcde93"
+  },
+  {
+   "path": "assets/logo.webp",
+   "size": 111588,
+   "sha": "c0b8ca73cf109355276bb4358e2596a0a1e30321a65a5b17252b840c1b4f6401"
+  },
+  {
+   "path": "assets/lotus-bud.webp",
+   "size": 25104,
+   "sha": "41624aa0d86f577e2c05539ee3783ef16b776d39a3cad062e756977be2f0c04f"
+  },
+  {
+   "path": "assets/lotus.webp",
+   "size": 28116,
+   "sha": "51dc572aaa974cc6c3ade96880eee0badb06c405ab767ec8a37bc1b735f22436"
+  },
+  {
+   "path": "assets/map.webp",
+   "size": 279942,
+   "sha": "0e241a841a755990f4b5e759fe9c272b62ce27e5da8f83bcd6b158692727f288"
+  },
+  {
+   "path": "assets/mud-patch.webp",
+   "size": 22978,
+   "sha": "0ac128db1b22e5223cef3026d5dcc8df5b358441dec361791a2dca4a45d61c37"
+  },
+  {
+   "path": "assets/pad-soft.webp",
+   "size": 20966,
+   "sha": "927d2fa8fd9cd18705acd7cf7844c64fdb683e3952360b6073f4cf89aae25322"
+  },
+  {
+   "path": "assets/pad.webp",
+   "size": 22326,
+   "sha": "fd90b774b85c673aaf1f302a71006fc2461f4c158c6f626ef12afd0bdf1f3466"
+  },
+  {
+   "path": "assets/rock.webp",
+   "size": 21618,
+   "sha": "43356b222db3b80dbd7c790cfa4032cf9060eba5a39be7e1e166987ba3068fcf"
+  },
+  {
+   "path": "assets/rockstar-celebrate.webp",
+   "size": 52794,
+   "sha": "b9a690c05c392d5bbd3fb3b18b15536b033e2d2c204efd9a5eac2ab8f9182a87"
+  },
+  {
+   "path": "assets/rockstar-fight.webp",
+   "size": 45438,
+   "sha": "c9fcb150188f6377e952d4f93bf70c32b1846c705518526dbe29ba37e924c99f"
+  },
+  {
+   "path": "assets/rockstar-five.webp",
+   "size": 45856,
+   "sha": "d962be822685fd340e0db25997717046e1a69f7daaa859222dece7986ee90d4e"
+  },
+  {
+   "path": "assets/rockstar-idle.webp",
+   "size": 39346,
+   "sha": "6e114697d03f70cf3845e50497f144a0625361d603dd06eb8b11d99ca83f1c6a"
+  },
+  {
+   "path": "assets/rockstar-power.webp",
+   "size": 70354,
+   "sha": "a2757ff53708e304afea7281c9d1a3213ab2fa2a7f48aefa170208c08ec7be69"
+  },
+  {
+   "path": "assets/splash.webp",
+   "size": 81950,
+   "sha": "c5decf653dfdd638cbc3bb88817d64fcf9f6d77097336004da9799b7bac2bbc7"
+  },
+  {
+   "path": "assets/star.webp",
+   "size": 15138,
+   "sha": "ffdd3ed91112917a94dc75e128f03b9443f6de533477a725b3ecb028bbd22666"
+  },
+  {
+   "path": "assets/title-bg.webp",
+   "size": 433710,
+   "sha": "071987caa5edb02f623fc945c6510b3266dbcbb67986f83965123fc91e6f96dd"
+  },
+  {
+   "path": "assets/title-falls.png",
+   "size": 71911,
+   "sha": "eea93b8ad3be1cc825d049b53d72813df98103b6f8815ae20f683931cb0b578e"
+  },
+  {
+   "path": "assets/token-blue.webp",
+   "size": 15808,
+   "sha": "d49359f165d54ae00d6e14b293b0d9be8bcf98673a3ec78e5ffaf750636c29af"
+  },
+  {
+   "path": "assets/token-green.webp",
+   "size": 23948,
+   "sha": "744b6da99407f9a385a5d880e7813718fc8264c440ded06e524f3bbdc98cfe5a"
+  },
+  {
+   "path": "assets/token-red.webp",
+   "size": 19458,
+   "sha": "a625ec55ae037605e1ecab911070f70dc012e44f12494b93d590481c8dc4fa5b"
+  },
+  {
+   "path": "assets/token-yellow.webp",
+   "size": 19002,
+   "sha": "a89266ea3b0f6fba538466297edcf89b4a2daab0050eadb0704d91ca3adfdaa3"
+  },
+  {
+   "path": "assets/ui-wood.webp",
+   "size": 14702,
+   "sha": "8ad66c537ead97b90c10ad337875bbc5114fb64b6c1df08c6ee75fb6c5e5cd74"
+  },
+  {
+   "path": "assets/water-art.webp",
+   "size": 76894,
+   "sha": "b987a41e3e87509abf849e50c9efeca1fd4394f5c7cb1f3da2580a96ca1e3dee"
+  },
+  {
+   "path": "assets/water-shine.webp",
+   "size": 37934,
+   "sha": "cdfd88d52bc1f121447fbe4e1a7801877dee1d657cc96168813cd156a6a07b8d"
+  },
+  {
+   "path": "assets/water.webp",
+   "size": 17214,
+   "sha": "076dbfdde8dff039b0f411076d42737bb26b7583d82150f9eb9779f74ca9545c"
+  },
+  {
+   "path": "audio.js",
+   "size": 17179,
+   "sha": "28287228f3f7ad165875b9536aa8b486d60b1f32144de6d6fa4c3baaba648495"
+  },
+  {
+   "path": "challenges.js",
+   "size": 6041,
+   "sha": "66ba524adf267b7ebd719bbdc8aa98aac9d90e0433a4228cb8f14619d03e963e"
+  },
+  {
+   "path": "clips.js",
+   "size": 302063,
+   "sha": "667e8575892ef96d0e760a525cbca1a43c4b9717ca215fb052b88642f43ae494"
+  },
+  {
+   "path": "core.js",
+   "size": 83768,
+   "sha": "a70c5fe8a242090ab51e363af16b3c72a261f59b1a3549a556cc12da07da0f65"
+  },
+  {
+   "path": "daily-level.js",
+   "size": 9008,
+   "sha": "d99511aa730b327dc9a78b7816f1b64ce71f317ee40f7578cfb0ecedd3f3b1ce"
+  },
+  {
+   "path": "daily.css",
+   "size": 15164,
+   "sha": "712bb64539303192a105e0a2f1b17d2e3f6d5d89a73cca80eaf11c14eae3837d"
+  },
+  {
+   "path": "daily.js",
+   "size": 36115,
+   "sha": "6270075a025b04e2edce41b72aea33c36080cd853aa7a1d39ad0b80852b26d5b"
+  },
+  {
+   "path": "draw.js",
+   "size": 35801,
+   "sha": "69574b697e712fcf7ce523c054d6b8fab88ba20f5884236d8bea00727bc7f02d"
+  },
+  {
+   "path": "index.html",
+   "size": 14059,
+   "sha": "76efdbfa8319dbb7a609c16855837b64c19ee951376d7b67821273ada21a41f1"
+  },
+  {
+   "path": "pictures.js",
+   "size": 5782252,
+   "sha": "723133023faba3cbce0030f0753c184f56fa5fa89eb9ff5b9c44c93ce21505a4"
+  },
+  {
+   "path": "rules.js",
+   "size": 71,
+   "sha": "770a70495d4bb04c04642d32c2a69659a080c6d899e4dcce95302873786b5ebc"
+  },
+  {
+   "path": "scores-config.js",
+   "size": 398,
+   "sha": "80159ccc7f6658ee20a1eb3b5df506c627d0fc32e370dababea0d80180f72435"
+  },
+  {
+   "path": "scores.js",
+   "size": 2595,
+   "sha": "72d89b8721f018939af955306bd64ba8ac7836e74c246f9880edcec30102713a"
+  },
+  {
+   "path": "style.css",
+   "size": 61411,
+   "sha": "d98c7884096d93e35ff4324ec1b1479f485ca761ec48ffb63d8268c8e85cb696"
+  },
+  {
+   "path": "ui.js",
+   "size": 155186,
+   "sha": "f4187f5ccd760ed36b1dbd9dcd92424afe7c1467b02b4d6336c411cd8d5b2396"
+  }
+ ]
+}

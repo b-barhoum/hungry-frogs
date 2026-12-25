@@ -34,6 +34,7 @@
     board: function () { return call({ do: 'board' }); },
     start: function () { return call({ do: 'start' }); },
     submit: function (run, moves, name, rules) { return call({ do: 'submit', run: run, moves: moves, name: name || undefined, rules: rules }); },
+    raceWins: function () { return call({ do: 'races' }); },
     wins: function () { return call({ do: 'wins' }); },
     bookTry: function (id, used) { return call({ do: 'try', id: id, used: used }); },
     win: function (id, moves, name, rules) { return call({ do: 'win', id: id, moves: moves, name: name || undefined, rules: rules }); },

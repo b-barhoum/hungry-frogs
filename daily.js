@@ -46,9 +46,9 @@
   $('app').appendChild(screen);
   var main = screen.querySelector('.dy-main'), foot = screen.querySelector('.dy-foot'), tab = 'race', cameFrom = 'title';
   screen.querySelector('.dy-back').addEventListener('click', function () { Snd.sfx.tap(); close(); });
-  screen.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); last = null; months = false; show(b.dataset.tab); }); });
+  screen.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); last = null; months = allTime = false; show(b.dataset.tab); }); });
 
-  function open(which) { if (!$('map').hidden) cameFrom = 'map'; else if (!$('title').hidden) cameFrom = 'title'; UI.leave(); months = false; show(which || tab); }
+  function open(which) { if (!$('map').hidden) cameFrom = 'map'; else if (!$('title').hidden) cameFrom = 'title'; UI.leave(); months = allTime = false; show(which || tab); }
   function close() { screen.hidden = true; last = null; lastTry = null; if (cameFrom === 'map') UI.showMap(-1); else UI.showTitle(); }
   // A finished race waits for a name: nothing else on this screen can be used until there is one.
   function must() { return !!last && (last.state === 'name' || last.state === 'joining'); }
@@ -57,10 +57,10 @@
       var o = mem.owed[mem.owed.length - 1];
       last = { score: o.score, day: o.day, kept: true, owed: o, book: Promise.resolve(), state: 'name' };
     }
-    if (must()) which = 'race';
+    if (must()) { which = 'race'; allTime = false; }
     tab = which; screen.hidden = false; $('game').hidden = true; $('title').hidden = true; $('map').hidden = true;
     screen.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
-    if (tab === 'race') { drawRace(); fetchBoard(); } else { drawChallenge(); fetchWins(); }
+    if (tab === 'race') { drawRace(); fetchBoard(); fetchTitles(); } else { drawChallenge(); fetchWins(); }
   }
   // For a moment after a pond ends the buttons don't answer, so a tap meant for the pond can't press one.
   function settle() { screen.classList.add('settling'); setTimeout(function () { screen.classList.remove('settling'); }, 1200); }
@@ -71,7 +71,7 @@
   setInterval(function () {
     if (screen.hidden) return;
     var c = screen.querySelector('.dy-next b'); if (c) c.textContent = left();
-    if (today() !== shownDay) { shownDay = today(); board = null; wins = null; lastTry = null; if (must()) fetchBoard(); else show(tab); } // a finished race stays on the screen
+    if (today() !== shownDay) { shownDay = today(); board = null; wins = null; titles = null; titlesState = 'load'; lastTry = null; if (must()) fetchBoard(); else show(tab); } // a finished race stays on the screen
   }, 1000);
 
   function panel(title, sub, frog, look) {
@@ -144,6 +144,7 @@
     return ch;
   }
   function drawRace() {
+    if (allTime) { drawAllTime(); return; }
     screen.classList.toggle('naming', must());
     var m = raceMem(), was = last && last.day !== m.day, p = panel('Daily Race', must() ? 'Type your name to put your score on the leaderboard.' : was ? 'This race was on an earlier day\u2019s pond.' : '60 seconds. Highest score wins.', last && last.record ? 'king-power' : 'king-idle');
     if (last) {
@@ -156,6 +157,7 @@
     var b = last && last.board || board; // a race from before midnight shows that day's board
     if (b) {
       if (b.king && !last) p.appendChild(add(el('p', 'dy-crown'), pic('king-sit'), el('span', '', 'Yesterday\u2019s king: '), el('b', '', b.king.name), el('span', '', num(b.king.score))));
+      p.appendChild(button('btn btn-red dy-month', titles && titles.me ? 'All-time wins: you\u2019re ' + nth(titles.me.rank) : 'All-time wins', function () { last = null; allTime = true; show('race'); }));
       var list = el('ol', 'dy-list');
       b.top.forEach(function (r) { list.appendChild(row(r)); });
       if (!b.top.length) p.appendChild(el('p', 'dy-note', 'Nobody has raced today. Be the first on the board!'));
@@ -163,7 +165,7 @@
       if (b.me && b.me.rank > b.top.length) p.appendChild(add(el('ol', 'dy-list mine'), row(b.me)));
       else if (!b.me && m.best && !last) p.appendChild(el('p', 'dy-note', 'Your best today: ' + num(m.best)));
       if (Scores.name() && !last) {
-        p.appendChild(renameLink(function (n) { return Scores.rename(n).then(function (d) { gotBoard(d); wins = null; }); }, drawRace));
+        p.appendChild(renameLink(function (n) { return Scores.rename(n).then(function (d) { gotBoard(d); wins = null; fetchTitles(); }); }, drawRace));
       }
       var mine = p.querySelector('.me'); if (mine && last) setTimeout(function () { mine.scrollIntoView({ block: 'nearest' }); }, 50);
     } else {
@@ -171,6 +173,29 @@
       if (m.best && !last) p.appendChild(add(el('div', 'dy-got'), el('span', '', 'Your best today'), el('b', '', num(m.best))));
     }
     add(foot, button('play-btn', last || m.runs ? 'Race again' : 'Race', startRace), next('New pond in'));
+  }
+
+  // ---------- the race's all-time leaderboard: most days won ----------
+  var titles = null, titlesState = 'load', allTime = false; // allTime: this leaderboard is showing instead of today's
+  function gotTitles(d) { titles = d; titlesState = 'ok'; }
+  function fetchTitles() {
+    if (Scores.on()) Scores.raceWins().then(function (d) { skew = d.now - Date.now(); gotTitles(d); redrawRace(); }, function (e) { if (!titles) { titlesState = e.code; redrawRace(); } });
+  }
+  function winRow(r) { return row({ rank: r.rank, name: r.name, me: r.me, score: r.wins }); }
+  function drawAllTime() {
+    screen.classList.remove('naming');
+    var p = panel('All-time wins', 'Most Daily Races won.', 'king-power');
+    if (titles) {
+      var won = titles.me ? titles.me.wins : 0;
+      p.appendChild(add(el('div', 'dy-stats race'), add(el('div'), el('b', '', num(won)), el('span', '', won === 1 ? 'Race won' : 'Races won')), add(el('div'), el('b', '', num(titles.raced)), el('span', '', titles.raced === 1 ? 'Day raced' : 'Days raced'))));
+      if (titles.top.length) {
+        p.appendChild(add(el('div', 'dy-heads'), el('span', '', 'Wins')));
+        var list = el('ol', 'dy-list'); titles.top.forEach(function (r) { list.appendChild(winRow(r)); }); p.appendChild(list);
+        if (titles.me && titles.me.rank > titles.top.length) p.appendChild(add(el('ol', 'dy-list mine'), winRow(titles.me)));
+      } else p.appendChild(el('p', 'dy-note', 'Nobody has won a race yet. Be the first!'));
+      p.appendChild(el('p', 'dy-small', 'The best score of the day wins. Today\u2019s race counts when the next pond opens. If players are level, whoever got there first goes higher.'));
+    } else p.appendChild(el('p', 'dy-note', titlesState === 'load' ? 'Loading the leaderboard\u2026' : say({ code: titlesState })));
+    add(foot, button('play-btn', 'Today\u2019s race', function () { allTime = false; show('race'); }), next('New pond in'));
   }
 
   // ---------- a race being played ----------
@@ -197,7 +222,7 @@
     if (must()) { show('race'); return; }
     if (!knows()) { teach('Longer lines score more. The 60 seconds start after you tap.', startRace); return; }
     var L = Days.use(Days.race(today()));
-    raceMem().runs++; store();
+    allTime = false; raceMem().runs++; store();
     screen.hidden = true; last = null;
     G = { kind: 'race', day: L.day, log: [], counted: false };
     UI.start('race');

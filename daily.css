@@ -109,3 +109,7 @@
 @media (prefers-reduced-motion: reduce) { .dy-how .line { animation: none; } .dy-how .finger { animation: none; transform: translateX(174px); } }
 .dy-ask { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 @media (max-width: 350px) { .dy-how { zoom: 0.82; } }
+
+/* the race's all-time leaderboard */
+.dy-stats.race div { background: rgba(255, 190, 40, 0.28); } .dy-stats.race b { color: #a14a06; }
+.dy-panel > .btn-red.dy-month { margin-bottom: 6px; }
