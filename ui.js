@@ -243,7 +243,6 @@
     $('goalIcon').hidden = !S.goal || !!S.eat;
     if (S.eat) { V.eat = null; setEat(S.eat, true); }
     else if (S.goal) { $('goalIcon').src = D.goalIcon(S.goal, 48); setGoal(S.left, true); }
-    $('tough').hidden = !L.tough;
     $('toast').hidden = true;
   }
   // Goals are always written the same way: "Eat 30 Red", "Wash 12 Pads".
@@ -577,13 +576,14 @@
   function doBoon(e) {
     var c = center(e.x, e.y);
     if (e.kind === 'quick') { Snd.sfx.quick(Math.min(6, e.streak - 1)); bonusFx(c, e); if (e.left !== undefined) setGoal(e.left); return; } // heard, and seen on the bar: nothing else
-    var n = { duo: 1, fight: 2, smash: 3 }[e.kind];
+    var n = { duo: 1, fight: 2, smash: 3 }[e.kind] || Math.min(3, 1 + 5 * e.bonus / S.need); // 'big': a long line with bonuses, as grand as what it adds
+    if (e.kind === 'big') { shake(3 + 3 * n); splashFx(c[0], c[1], 1.5 + n, 520); ring(c[0], c[1], '#ffffff', 0.8 + n * 0.6, 420); }
     ring(c[0], c[1], '#ffc93c', 1.2 + n * 0.7, 480); burst(c[0], c[1], '#ffc93c', 8 + n * 10, 1.1 + n * 0.25);
     bonusFx(c, e);
     if (e.left !== undefined) setGoal(e.left);
   }
   function bonusFx(c, e) { // what a bonus adds flies to the jar as gold drops; one that adds nothing there goes to the points
-    var to = e.bonus ? jarTip() : scoreTip(), n = e.bonus ? Math.min(e.kind === 'smash' ? 30 : e.kind === 'fight' ? 22 : 16, e.bonus) : 3, each = e.bonus / n;
+    var to = e.bonus ? jarTip() : scoreTip(), n = e.bonus ? Math.min(e.kind === 'smash' || e.kind === 'big' ? 30 : e.kind === 'fight' ? 22 : 16, e.bonus) : 3, each = e.bonus / n;
     addScore(e.bonusPts); if (e.eat) setEat(e.eat);
     if (e.bonus) floatText(to[0], to[1] + V.cell * 0.75, '+' + e.bonus, '#ffc93c', V.cell * 0.46);
     for (var k0 = 0; k0 < n; k0++) (function (m) {
@@ -885,12 +885,35 @@
 
   // All four frogs together: the finish's feast, in the middle of a pond. The one show that keeps the pond to itself,
   // so the clock of a timed pond waits for it (V.hold).
-  function doSmash(e) {
+  // Every pickup on the pond joins a Pond Smash: they fly in to the middle, and then the frogs jump.
+  function doGather(g, e) {
+    var c = center(e.x, e.y);
+    g.items.forEach(function (q, n) {
+      var i = idx(q.x, q.y), sp = V.cells[i]; if (!sp || sp.kind !== 'item') return;
+      var x = sp.x, y = sp.y, from = center(x, y);
+      V.cells[i] = null; V.hops.push(sp); // drawn over the dark
+      ring(from[0], from[1], '#ffc93c', 1.3, 420); burst(from[0], from[1], '#fff4d6', 8, 0.9);
+      wait(n * Math.min(45, 180 / g.items.length)).then(function () {
+        Snd.sfx.tick(6 + n);
+        return tw(sp, { s: 1.5 }, 170, ease.back);
+      }).then(function () {
+        sp.t = 0;
+        return tw(sp, { t: 1 }, 300, ease.inn, function () {
+          var k = sp.t; sp.x = x + (e.x - x) * k; sp.y = y + (e.y - y) * k - Math.sin(Math.PI * k) * 0.9; sp.s = 1.5 - 0.7 * k;
+        });
+      }).then(function () { V.hops.splice(V.hops.indexOf(sp), 1); ring(c[0], c[1], '#ffc93c', 1 + 0.25 * n, 300); burst(c[0], c[1], '#ffc93c', 5, 0.8); });
+    });
+    var drops = g.items.filter(function (q) { return q.k === 'moves'; }).length;
+    if (!drops) return;
+    if (V.timed) showTime(Math.ceil(V.timeLeft)); else setMoves(g.moves);
+    var b = rectIn($('moves')); floatText(b.x + b.w / 2, b.y - V.cell * 0.05, '+' + drops * (V.timed ? 5 : 2), '#ffffff', V.cell * 0.5);
+  }
+  function doSmash(e, g) {
     var c = center(e.x, e.y);
     A.scale = 1; Snd.music.setDuck(0.5); V.frogs.forEach(function (o) { calmHere(o); });
     var f = 1 / pace(), ids = V.frogs.map(function (o) { return o.id; });
-    spotlight(ids, true); Snd.sfx.ready();
-    return Promise.all(V.frogs.map(function (o) { // together: down into a crouch, then up as one
+    spotlight(ids, true); Snd.sfx.ready(); if (g) doGather(g, e);
+    return wait(g ? 380 : 0).then(function () { return Promise.all(V.frogs.map(function (o) { // together: down into a crouch, then up as one
       o.pose = 'power'; o.flip = o.x > e.x + 0.01 ? -1 : 1; tw(o, { power: 1 }, 200);
       var oc = center(o.x, o.y); ring(oc[0], oc[1], COL[o.c].main, 1.3, 380);
       return tw(o, { sx: 1.28, sy: 0.7, ox: (e.x - o.x) * 0.1 }, 230 * f, ease.out).then(function () {
@@ -900,7 +923,7 @@
       }).then(function () { return tw(o, { sx: 1.12, sy: 0.94, rot: calmMotion ? 0 : o.flip * 0.3 }, 110 * f, ease.io); })
         .then(function () { o.pose = 'fight'; return tw(o, { z: 0, ox: 0, oy: 0, sx: 0.9, sy: 1.2, rot: 0 }, 100 * f, ease.inn); })
         .then(function () { o.pose = null; o.flip = 1; o.sx = 1.5; o.sy = 0.5; tw(o, { sx: 1, sy: 1 }, 340, ease.back); tw(o, { power: 0 }, 500); });
-    })).then(function () {
+    })); }).then(function () {
       Snd.sfx.smash(); shake(22); A.freeze = 110; spotlight(null, false);
       V.flash = 0.6; tw(V, { flash: 0 }, 380, ease.lin);
       tw(V, { night: Math.max(0.85, BASE_NIGHT) }, 350);
@@ -1182,13 +1205,14 @@
   }
 
   function playEvents(ev) {
-    var n = 0, p = Promise.resolve(), rest = [];
+    var n = 0, p = Promise.resolve(), rest = [], gathered = null;
     if (ev[0] && ev[0].e === 'hop' && ev[0].move !== undefined) { trayClear(); V.earned = weigh(ev); }
     while (ev[n] && ev[n].e === 'hop' && ev[n].f === ev[0].f) n++; // the line itself
     ev.slice(0, n).forEach(function (e, k) { p = p.then(function () { return doHop(e, k === n - 1); }); });
     function flush() { var part = rest; rest = []; if (part.some(function (e) { return e.e !== 'end'; })) p = p.then(function () { return collapse(part); }); }
     ev.slice(n).forEach(function (e) { // these three keep the pond to themselves
-      if (e.e === 'smash') { flush(); p = p.then(function () { V.hold = true; return doSmash(e); }).then(function () { V.hold = false; }); }
+      if (e.e === 'gather') gathered = e; // shown with the smash that follows it
+      else if (e.e === 'smash') { flush(); p = p.then(function () { V.hold = true; return doSmash(e, gathered); }).then(function () { V.hold = false; }); }
       else if (e.e === 'ripple') { flush(); p = p.then(function () { return doRipple(e); }); }
       else if (e.e === 'shuffle') { flush(); p = p.then(function () { return doShuffle(e); }); }
       else rest.push(e);
@@ -1197,6 +1221,7 @@
     return p;
   }
 
+  function dewdrops(e) { return e.e === 'moves' ? 1 : e.e === 'gather' ? e.items.filter(function (q) { return q.k === 'moves'; }).length : 0; }
   // Play what a move did, then see where the pond stands. The pond is handed back as soon as the shapes have landed.
   function act(ev) {
     busy = true; V.hint = null; V.fresh = false; $('tip').hidden = true;
@@ -1361,7 +1386,7 @@
     var ev = Core.draw(S, d.id, d.path, V.idle <= Core.QUICK_MS);
     if (!ev) { Snd.sfx.bonk(); o.look = [0, 0.4]; return; }
     setMoves(S.moves);
-    if (V.timed) ev.forEach(function (e) { if (e.e === 'moves') V.timeLeft += 5; }); // a dewdrop's five seconds count from the moment the line is drawn
+    if (V.timed) ev.forEach(function (e) { V.timeLeft += 5 * dewdrops(e); }); // a dewdrop's five seconds count from the moment the line is drawn
     act(ev);
   }
   // A press made while a move was still playing starts its line now, from where the finger went down.
@@ -1414,7 +1439,6 @@
     eat: ['New Goal', 'Only these shapes fill the bar. Splashes and pickups count too.'],
     glow: ['Catch the Fireflies', 'Any frog can catch a golden firefly, with a line or a splash.'],
     quick: ['Quick streak', 'Start your next line within three seconds and it fills the bar a little more. Keep it up and it grows. Taking your time costs you nothing.'],
-    tough: ['Tough Pond', 'This one asks for more. Plan your lines and use your pickups.'],
     team: ['Frog Teamwork', 'End a line right beside another frog. When they glow gold, the two will do a special move together. Every pair has its own: look under Frog Moves in the settings.'],
     gift: ['Win Streak', 'Three wins in a row! This pond starts with a free pickup. Win three more for the next one.'],
     timed: ['Timed pond', 'Race the clock! Fill the jar before the time runs out. Moves don\u2019t run out here, so draw fast.'],
@@ -1434,7 +1458,6 @@
     function want(key, at, el) { if (!found && !seen(key) && INTRO_TEXT[key]) found = { key: key, title: INTRO_TEXT[key][0], text: INTRO_TEXT[key][1], at: at, el: el }; }
     if (V.mixed) want('mix'); // right after the first combo
     if (L.time) want('timed', null, $('moves'));
-    if (L.tough) want('tough', null, $('tough'));
     if (V.fresh && !L.daily && !L.time && levelIndex >= 4) want('quick', null, $('jarBar'));
     if (V.gift) want('gift', V.gift);
     if (V.fresh && !L.daily && levelIndex >= 3) want('team', [S.frogs[0].x, S.frogs[0].y]);
@@ -2306,9 +2329,9 @@
     Core.LEVELS.forEach(function (lv, j) {
       var bt = document.createElement('button'), open = j < save.unlocked, got = save.stars[j] || 0;
       bt.type = 'button';
-      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (lv.tough ? ' tough' : '') + (onStone[j] ? ' stone' + (nodePos[j][0] < iw * 0.5 ? ' flip' : '') : '');
+      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (onStone[j] ? ' stone' + (nodePos[j][0] < iw * 0.5 ? ' flip' : '') : '');
       bt.style.left = nodePos[j][0] + 'px'; bt.style.top = nodePos[j][1] + 'px';
-      bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + lv.name + (lv.tough ? ', tough' : '') + (open ? '' : ', locked'));
+      bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + lv.name + (open ? '' : ', locked'));
       bt.innerHTML = '<span class="pad">' + (j + 1) + '</span><span class="stars">' + starRow(got) + '</span><span class="name"></span>';
       bt.querySelector('.name').textContent = (lv.time ? '\u23F1 ' : '') + lv.name;
       if (save.gold[j]) { var cr = document.createElement('img'); cr.className = 'crownBadge'; cr.alt = 'Golden Feast'; cr.src = D.crownIcon(30); bt.appendChild(cr); }

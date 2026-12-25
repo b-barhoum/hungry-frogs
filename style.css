@@ -567,7 +567,7 @@ body { font-weight: 500; }
 .bar-right:has(#goal:not([hidden])) #crowns .slot { width: 22px; height: 22px; }
 .bar-right:has(#goal:not([hidden])) #crowns .slot:not(.on) { width: 0; opacity: 0; } /* still there, so a firefly knows where to fly */
 
-/* ---------- Version 26: goals, tough ponds, Frog Moves, win streak ---------- */
+/* ---------- Version 26: goals, Frog Moves, win streak ---------- */
 #goal { white-space: nowrap; }
 #goal span { font-size: 15px; color: #fff; text-shadow: var(--outline); }
 #goalNum:empty { display: none; }
@@ -575,10 +575,6 @@ body { font-weight: 500; }
 #goal .ask img { width: 21px; height: 21px; }
 #goal .ask.got { opacity: 0.75; }
 #hud { position: relative; }
-#tough { position: absolute; left: 14px; bottom: 6px; z-index: 1; padding: 1px 8px 2px; border-radius: 10px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #ff7a5c, #d3322f); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 13px; }
-#tough[hidden] { display: none; }
-#river.art .node.tough .pad { color: #ffd9cf; }
-#river.art .node.tough::before { content: 'Tough'; position: absolute; left: calc(50% + 24px); top: 2px; padding: 0 7px 1px; border-radius: 9px; border: 2px solid var(--ink); background: linear-gradient(180deg, #ff7a5c, #d3322f); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 11px; z-index: 1; }
 #movesPanel { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(3, 6, 28, 0.6); }
 #movesPanel[hidden] { display: none; }
 #movesPanel .panel { position: relative; width: min(340px, calc(100% - 36px)); }
@@ -638,3 +634,16 @@ body { font-weight: 500; }
 #crowns { align-items: center; } #crowns::before { content: 'Bonus'; font-size: 13px; font-weight: 700; color: #fff; text-shadow: var(--outline); margin-right: 2px; }
 .bar-right:has(#goal:not([hidden])) #crowns::before { display: none; }
 @media (max-width: 360px) { .intro-goals b { white-space: normal; } }
+
+/* ---------- Version 37: the moves and the clock are easier to see ---------- */
+#moves { width: 60px; height: 60px; }
+#moves b { font-size: 29px; }
+#moves span { font-size: 10.5px; }
+.bar-right { max-width: calc(100% - 186px); }
+@media (max-height: 700px) { #moves { width: 54px; height: 54px; } #moves b { font-size: 26px; } }
+/* the smallest phones have no room for the word Shuffle beside a goal and three fireflies: its arrows stay */
+@media (max-width: 374px) {
+  #moves { width: 54px; height: 54px; }
+  #game:has(#goal:not([hidden])) #btnShuffle > span:not([id]) { display: none; }
+}
+@media (max-width: 340px) { .bar-right:has(#goal:not([hidden])) #crowns .slot { width: 14px; height: 14px; } }

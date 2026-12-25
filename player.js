@@ -31,7 +31,7 @@ function play(lv, seed, layout, quick) {
     const ev = C.draw(S, m.f, m.path, quick ? rand(box) < quick : false); S.lines++;
     if (ev.some(e => e.e === 'smash')) S.smashed = true;
     const spent = 2.5 + 2.5 * rand(box) + 0.55 + 0.07 * m.path.length; S.clock += spent;
-    if (t) { t += 5 * ev.filter(e => e.e === 'moves').length - spent; if (t <= 0 && !S.over) S.over = 'lose'; }
+    if (t) { t += 5 * ev.reduce((n, e) => n + (e.e === 'moves' ? 1 : e.e === 'gather' ? e.items.filter(q => q.k === 'moves').length : 0), 0) - spent; if (t <= 0 && !S.over) S.over = 'lose'; }
   }
   if (t) S.moves = Math.max(0, Math.floor(t / 5)); // what is left of the clock, as the finish counts it
   return S;

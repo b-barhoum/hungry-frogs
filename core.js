@@ -139,7 +139,7 @@
   // ponds keep their moves, so there is time to think, and so do the first ponds.
   // L.time is in seconds; L.moves only sizes the finish of such a pond.
   // Set by tune.js so an ordinary player wins the share meant for that pond; 0 leaves it as it is.
-  var NEEDS = [90, 150, 230, 320, 16, 894, 255, 667, 1077, 323, 1058, 1541, 1076, 1098, 700, 1318, 32, 285, 1599, 1193, 37, 340, 919, 1210, 1400, 378, 1108, 1206, 945, 1261, 1335, 31, 512, 887, 1048, 1584, 390, 1121, 1338, 26, 399, 920, 851, 25, 1230, 1036, 405, 1225, 656, 1794];
+  var NEEDS = [90, 150, 230, 320, 16, 1120, 320, 665, 1135, 400, 1325, 1925, 1145, 1375, 880, 1650, 40, 355, 1915, 1395, 50, 425, 905, 1515, 1750, 480, 1205, 1205, 1185, 1305, 1525, 39, 660, 770, 1110, 1980, 490, 1310, 1480, 33, 500, 905, 850, 31, 1415, 1270, 480, 1250, 820, 2245];
   function size(L, n) { // how much a pond asks for: shapes in the jar, shapes to eat in all, or fireflies
     if (L.goal === 'eat') {
       var cols = L.eat.filter(Boolean).length, each = Math.max(10, Math.round(n / cols / 5) * 5);
@@ -149,14 +149,18 @@
   }
   var GLOW = 10; // how much of the jar a firefly fills on a firefly pond
   LEVELS.forEach(function (L, i) { size(L, NEEDS[i] || (L.goal === 'glow' ? L.glow : L.goal === 'eat' ? 40 * L.eat.filter(Boolean).length : L.need)); });
-  LEVELS.forEach(function (L, i) { if (!L.tough && (i > 7 || i === 6)) L.time = i < 10 ? 75 : i < 20 ? 70 : i < 30 ? 65 : 60; });
+  LEVELS.forEach(function (L, i) { if (!L.tough && (i > 7 || i === 6)) L.time = i < 10 ? 65 : i < 20 ? 60 : i < 30 ? 55 : 50; });
   // Rounds are a sixth shorter since frogs together pay a share of the jar: the bonuses do more of the work, and with the
   // old number of moves the jars had to grow until an ordinary line hardly showed.
   LEVELS.forEach(function (L, i) { if (i > 4) L.moves = Math.round(L.moves * 0.85); });
   [5, 6, 8].forEach(function (n) { LEVELS[n - 1].moves = 8; }); // easy ones are over before they drag
+  // Version 37: big lines fill far more, so the clocks are about a sixth shorter and the bars up to a quarter longer.
+  // Longer than that and an ordinary line hardly shows, so these ponds give fewer seconds or moves instead.
+  var FEWER = { 7: 60, 11: 55, 14: 55, 15: 10, 16: 55, 17: 55, 18: 55, 20: 55, 21: 50, 22: 50, 26: 50, 29: 12, 50: 12 };
+  Object.keys(FEWER).forEach(function (n) { var L = LEVELS[n - 1]; if (L.time) L.time = FEWER[n]; else L.moves = FEWER[n]; });
 
   // Points for one, two and three stars on each pond, set by stars.js.
-  var POINTS = [[6400, 7100, 7400], [4900, 6100, 6600], [7100, 7700, 8600], [9400, 11400, 13100], [13900, 20000, 27700], [16300, 21300, 24100], [12100, 15200, 18400], [11600, 18200, 21500], [15400, 24500, 27900], [15100, 17700, 20000], [16200, 25100, 27300], [19800, 27100, 33100], [15200, 19900, 23100], [16100, 23300, 26600], [21900, 27700, 30700], [20100, 26400, 30100], [19300, 22600, 27200], [14100, 17200, 19300], [29000, 33700, 36700], [15800, 24800, 29600], [16600, 20100, 22700], [13700, 19100, 22500], [12300, 20000, 23600], [15500, 23600, 29000], [24900, 28100, 31300], [15400, 16900, 19300], [15400, 22800, 25200], [17200, 25900, 30900], [25500, 29200, 32500], [14600, 24700, 29900], [16000, 22400, 27800], [14400, 19100, 25200], [13300, 16700, 20100], [11500, 17800, 21000], [19100, 24000, 26400], [18400, 26300, 31800], [10600, 13900, 16000], [15200, 21200, 26500], [22100, 26200, 30600], [15900, 19300, 23700], [11000, 14900, 18300], [13200, 16300, 20500], [13700, 17100, 19800], [14900, 18500, 23100], [21800, 23700, 27300], [14100, 18600, 22100], [11100, 14700, 16100], [17400, 25000, 28600], [16600, 19500, 21200], [27700, 32900, 37100]];
+  var POINTS = [[6400, 7100, 7400], [4900, 6100, 6600], [7100, 7700, 8600], [9400, 11400, 13100], [15000, 22100, 31300], [11300, 15600, 20000], [10700, 14600, 17900], [11900, 17500, 21500], [12800, 16700, 22100], [13200, 16900, 19900], [13300, 20500, 25900], [13500, 20000, 25900], [12000, 15500, 18400], [11500, 15800, 20200], [22800, 27900, 31600], [12700, 17500, 22500], [15900, 18700, 23600], [12900, 16000, 19500], [24900, 29200, 34600], [11900, 19000, 24500], [14100, 16700, 18700], [11400, 15700, 19200], [10400, 16400, 19700], [12500, 19600, 23900], [21400, 25800, 29600], [11500, 15300, 18100], [11900, 18100, 21600], [13500, 20200, 25200], [23900, 27200, 31200], [11900, 17100, 23100], [11000, 15900, 22000], [14700, 18200, 21000], [10800, 14300, 18100], [9500, 12900, 16800], [17700, 22300, 24600], [11900, 17600, 24000], [10900, 13400, 16100], [11600, 17100, 22300], [20900, 24500, 26500], [14500, 18600, 22000], [9700, 12900, 17300], [10100, 13700, 16900], [9400, 13700, 16000], [14200, 16200, 18400], [19100, 23800, 26300], [10800, 13800, 18200], [11200, 13800, 15800], [11500, 18700, 23600], [17500, 20400, 22800], [23500, 28400, 32700]];
   LEVELS.forEach(function (L, i) { L.points = POINTS[i]; });
 
   function rnd(S) { // mulberry32, state kept in S.seed so a state can be copied
@@ -307,6 +311,23 @@
     if (kind === 'quick') return QUICK[Math.min(QUICK.length, S.streak) - 1] * (L.tough ? HARD : 1);
     return L.daily === 'race' ? 0 : L.daily ? CHALLENGE[kind] : SHARE[kind] * (L.tough ? HARD : 1);
   }
+  // A big line is a promise (version 37): one of ten shapes or more, or with three specials or more on it (pickups and
+  // golden fireflies), fills at least this share of the bar, whatever the pickups were. Before, only a star made a line
+  // like that count, and 12 shapes with five specials filled 18%. Tough ponds promise PROMISE_HARD of it. The daily modes don't.
+  // On a firefly pond the fireflies are the goal itself and fill the bar anyway, so only pickups count there.
+  var LONG = [[10, 0.05], [12, 0.15], [13, 0.18], [15, 0.25]], LOADED = [0, 0.02, 0.06, 0.2, 0.32, 0.45, 0.55], PROMISE_HARD = 0.5;
+  function promise(S, len, specials) {
+    var L = LEVELS[S.level], k = LOADED[Math.min(LOADED.length - 1, specials)];
+    if (L.daily) return 0;
+    LONG.forEach(function (q, i) { if (len >= q[0]) k += q[1] - (i ? LONG[i - 1][1] : 0); });
+    return k * (L.tough ? PROMISE_HARD : 1);
+  }
+  function filled(S) { // how far along the bar is, 0 to 1
+    if (S.goal === 'glow') return S.total ? 1 - S.left / S.total : 1;
+    if (S.eat) { var all = 0; LEVELS[S.level].eat.forEach(function (n) { all += n; }); return 1 - S.left / all; }
+    return S.jar / S.need;
+  }
+  var SMASH_PICK = 0.05; // what each pickup adds to a Pond Smash: those on the pond, and those on the line that brought the frogs together
   function lineBonus(S, n) { // what a line of n shapes adds to the jar
     var b = 0, daily = LEVELS[S.level].daily;
     BITES.forEach(function (q, i) { if (n >= q[0]) b = daily === 'race' ? q[1] : daily ? Math.max(LINE_JAR[i], Math.round(CHALLENGE.line[i] * S.need)) : LINE_JAR[i]; });
@@ -314,8 +335,8 @@
   }
   // Frogs together: this share of the goal at once, whatever the goal is. A firefly pond counts it in fireflies, and an
   // eating pond in every colour that is still asked for.
-  function boon(S, kind, x, y, ev) {
-    var k = share(S, kind), before = S.jar, L = LEVELS[S.level];
+  function boon(S, kind, x, y, ev, more) {
+    var k = more === undefined ? share(S, kind) : more, before = S.jar, L = LEVELS[S.level];
     if (!k || done(S)) return;
     if (S.goal === 'glow') { var n = Math.min(S.left, Math.max(kind === 'quick' ? 0 : 1, Math.round(k * S.total))); S.left -= n; S.jar += n * GLOW; }
     else if (S.eat) L.eat.forEach(function (all, c) { if (all) gain(S, Math.ceil(all * k), c); });
@@ -1144,6 +1165,7 @@
     var top = S.quiet && S.topHint ? S.topHint : longest(S, f, 5000).length; // the longest line this frog had
     S.moves--; S.n = 0; S.mult = 1; S.combo = 0; S.fired = {}; S.fights = 0; S.lure = 0; S.join = false; S.joined = false; S.fell = [0, 0, 0, 0]; // pads each frog has sunk in this move
    
+    var fill0 = filled(S), specials = path.filter(function (t) { var g = at(S, t[0], t[1]); return wild(g) && !(g && g.t === 'item' && isBounce(g)) && !(g && g.gold && S.goal === 'glow'); }).length;
     var pocket = [], line = { pts: 0, jar: 0 }, score0 = S.score, jar0 = S.jar;
     S.short = path.length < SHORT; // a three-shape line scores half
     path.forEach(function (t) {
@@ -1180,6 +1202,9 @@
       if (level === 3) useItem(S, f, 'fly', ev); // a wave along the frog's row and column
       blastAround(S, f, f, level >= 4 ? 3 : level >= 2 ? 2 : 1, ev);
     }
+    var owed = promise(S, len, specials) - (filled(S) - fill0);
+    if (owed > 0.005) boon(S, 'big', f.x, f.y, ev, owed);
+    S.held = pocket.length;
     if (!done(S)) teamwork(S, f, ev);
     settle(S, fid, ev);
     // On the last move a ring that filled too late still gets its power.
@@ -1360,6 +1385,13 @@
       if (g && g.t === 'ice') { g.n = 1; ice.push(p); } else if (g && g.t === 'bud') buds.push(p);
     });
     touch(S, ice, buds, ev);
+    var took = []; // the frogs gather every pickup on the pond, and each one makes the smash bigger
+    if (!LEVELS[S.level].daily) S.grid.forEach(function (g, i) {
+      if (!g || g.t !== 'item') return;
+      took.push({ k: g.k, x: i % S.w, y: Math.floor(i / S.w) }); S.grid[i] = null;
+      if (g.k === 'moves') S.moves += 2;
+    });
+    if (took.length) ev.push({ e: 'gather', items: took, moves: S.moves });
     S.mult *= SMASH_MULT;
     var rounds = frenzy(S, function (x, y) { return eat(S, x, y); });
     S.mult /= SMASH_MULT;
@@ -1377,7 +1409,8 @@
     ev.push({ e: 'smash', frogs: group, x: cx, y: cy, rounds: rounds, scatter: scatter });
     if (S.mud) S.mud.forEach(function (m, i) { var x = i % S.w, y = Math.floor(i / S.w); if (wash(S, x, y)) mud.push({ x: x, y: y, left: S.left }); });
     if (mud.length) ev.push({ e: 'wash', cells: mud });
-    boon(S, 'smash', cx, cy, ev);
+    var picks = LEVELS[S.level].daily ? 0 : took.length + (S.held || 0); S.held = 0;
+    boon(S, 'smash', cx, cy, ev, share(S, 'smash') + SMASH_PICK * picks * (LEVELS[S.level].tough ? HARD : 1));
   }
 
   root.FrogCore = { size: size, gift: gift, meets: meets, foresee: foresee, DUOS: DUOS, reshuffle: reshuffle, SHUFFLES: SHUFFLES,

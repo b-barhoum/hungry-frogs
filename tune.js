@@ -12,7 +12,7 @@ const N = +process.argv[2] || 60, from = +process.argv[3] || 1, to = +process.ar
 if (require.main === module) for (let lv = from - 1; lv < to; lv++) {
   const L = C.LEVELS[lv], goal = target(lv);
   const run = need => { C.size(L, need); let w = 0, spare = 0, n = 0; for (let i = 0; i < N; i++) { const S = play(lv, 500 + i * 7919 + lv * 17, 0); if (S.smashed) continue; n++; if (S.over === 'win') { w++; spare += S.moves; } } return { rate: w / n, spare: w ? spare / w : 0 }; };
-  let lo = L.goal === 'glow' ? 5 : L.need * 0.4, hi = L.goal === 'glow' ? L.glow * 1.3 : L.need * 1.2, best = null; // never more than half as big again as today's: past that an ordinary line hardly shows
+  let lo = L.goal === 'glow' ? 5 : L.need * 0.4, hi = L.goal === 'glow' ? L.glow * 1.6 : L.need * 1.6, best = null; // never more than half as big again as today's: past that an ordinary line hardly shows
   while (hi - lo > (L.goal === 'glow' ? 1 : 20)) {
     const mid = (lo + hi) / 2, r = run(mid);
     if (!best || Math.abs(r.rate - goal) <= Math.abs(best.rate - goal)) best = { need: Math.round(mid), rate: r.rate, spare: r.spare };

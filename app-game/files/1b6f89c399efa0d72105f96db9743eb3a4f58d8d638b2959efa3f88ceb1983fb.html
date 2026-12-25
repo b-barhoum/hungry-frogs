@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hungry Frogs</title>
+<meta name="theme-color" content="#0c4150">
+<link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/jar.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/chef-idle.webp" fetchpriority="high">
+<style>
+/* The loading screen. Its styles are here so that it shows at once, before anything else has arrived. */
+html { background: #0c4150; }
+#load { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; background: radial-gradient(120% 90% at 50% 0%, #2a9aa5 0%, #14606a 45%, #0b3742 100%); transition: opacity 0.35s; }
+#load.gone { opacity: 0; pointer-events: none; }
+#load .l-logo { width: min(70vw, 300px); aspect-ratio: 1; }
+#load .l-row { display: flex; align-items: flex-end; gap: 34px; height: 130px; }
+#load .l-frog { width: 104px; height: 104px; object-fit: contain; animation: lFrog 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+#load .l-jar { position: relative; width: 120px; height: 120px; }
+#load .l-jar img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#load .l-in { position: absolute; left: 16%; right: 16%; top: 39%; bottom: 10%; border-radius: 30% 30% 38% 38% / 24% 24% 30% 30%; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+#load .l-in i { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0.04); background: linear-gradient(180deg, #fff0a8, #ffc93c 30%, #e89a14); transition: transform 0.35s ease-out; }
+#load u { position: absolute; left: -70px; top: 34px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #072026; opacity: 0; animation: lHop 1.1s linear infinite; }
+#load u:nth-of-type(1) { background: #7ee06a; } #load u:nth-of-type(2) { background: #ff6f5e; animation-delay: 0.37s; } #load u:nth-of-type(3) { background: #4fc3d1; animation-delay: 0.73s; }
+#load button { font: 600 17px system-ui, sans-serif; color: #fff4d6; background: #072026; border: 0; border-radius: 16px; padding: 12px 20px; }
+@keyframes lFrog { 0%, 100% { transform: scale(1.06, 0.92); } 50% { transform: scale(0.96, 1.07); } }
+@keyframes lHop { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(62px, -48px); } 88% { opacity: 1; } 100% { transform: translate(124px, 14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #load .l-frog, #load u { animation: none; } }
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="load" role="status" aria-label="Loading Hungry Frogs">
+  <img class="l-logo" src="assets/logo.webp" alt="Hungry Frogs">
+  <div class="l-row" aria-hidden="true"><img class="l-frog" src="assets/chef-idle.webp" alt=""><div class="l-jar"><u></u><u></u><u></u><div class="l-in"><i id="loadFill"></i></div><img src="assets/jar.webp" alt=""></div></div>
+</div>
+<div id="app">
+
+  <section id="title" class="screen" hidden>
+    <div class="title-bg"></div>
+    <div class="title-falls" aria-hidden="true"><div></div></div>
+    <div class="title-shine" aria-hidden="true"><div></div></div>
+    <div class="title-glints" aria-hidden="true" id="titleGlints"></div>
+    <div class="title-stars map-stars" aria-label="Stars collected"><img alt="" src="assets/star.webp" draggable="false"><b id="titleStars">0 / 150</b></div>
+    <h1 class="title-logo"><img src="assets/logo.webp" alt="Hungry Frogs" draggable="false"></h1>
+    <div class="title-frogs" id="titleFrogs"></div>
+    <div class="title-actions">
+      <button id="btnTitlePlay" class="play-btn title-play" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.600c0-1.300 1.400-2 2.500-1.300l10.700 7.200c1 .7 1 2.200 0 2.900L9.500 20.700C8.400 21.400 7 20.700 7 19.400z"/></svg>
+        <span><b id="titlePlayWord">Play</b><small id="titlePlayPond">Pond 1</small></span>
+      </button>
+      <button id="btnTitleMap" class="btn btn-blue map-btn" type="button">
+        <svg viewBox="0 0 64 56" aria-hidden="true"><g stroke="#4a2408" stroke-width="3.500" stroke-linejoin="round"><path d="M4 12l19-7v39L4 51z" fill="#fff3cf"/><path d="M23 5l18 7v39l-18-7z" fill="#f0cf8a"/><path d="M41 12l19-7v39l-19 7z" fill="#fff3cf"/></g><path d="M11 40c5-9 9-2 15-10s8-3 13-9" fill="none" stroke="#2f9fd0" stroke-width="4.500" stroke-linecap="round" stroke-dasharray="0.1 8"/><path d="M50 13c-5 0-8.500 3.500-8.500 8C41.500 27 50 35 50 35s8.500-8 8.500-14c0-4.500-3.500-8-8.500-8z" fill="#ee3f45" stroke="#4a2408" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="21" r="3" fill="#fff"/></svg>
+        <span>Map</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="map" class="screen" hidden>
+    <div id="mapView"><div id="water" aria-hidden="true"><div></div><div></div></div><div id="river"></div></div>
+    <header class="map-head" id="mapHead">
+      <button id="btnHome" class="round-btn map-home" type="button" aria-label="Home">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 11l8-7 8 7 M6 10v10h4v-6h4v6h4V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h1><img id="logo" src="assets/logo.webp" alt="Hungry Frogs" draggable="false"></h1>
+      <div id="mapStarBox" class="map-stars" aria-label="Stars collected"><img alt="" src="assets/star.webp" draggable="false"><b id="mapStars">0 / 150</b></div>
+    </header>
+    <footer class="map-foot" id="mapFoot">
+      <button id="btnPlay" class="play-btn" type="button">Play</button>
+    </footer>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <canvas id="stage" aria-label="Pond board"></canvas>
+    <div id="pocket" aria-hidden="true"></div>
+
+    <header id="hud">
+      <div class="hud-top">
+        <button id="btnMap" class="round-btn" type="button" aria-label="Back to the map">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="hud-title"><span id="lvNum">Pond 1</span><span id="lvName">Reed Corner</span></div>
+        <button id="btnMenu" class="round-btn ghost" type="button" aria-label="Settings" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13.9 2l.5 2.6 1.7.7 2.2-1.5 2 2-1.6 2.1.7 1.8 2.6.4v2.8l-2.6.5-.7 1.7 1.5 2.2-2 2-2.1-1.6-1.8.7-.4 2.6h-2.8l-.5-2.6-1.7-.7-2.2 1.5-2-2 1.6-2.1-.7-1.8L2 13.9v-2.8l2.6-.5.7-1.7-1.5-2.2 2-2 2.1 1.6 1.8-.7.4-2.6zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>
+        </button>
+      </div>
+      <div id="starArc" aria-label="Stars"><i></i><i></i><i></i></div>
+    </header>
+
+    <div id="notes" hidden><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div>
+
+    <div id="jarBox">
+      <div id="jarWrap">
+        <div id="jarBar" aria-hidden="true"><i></i></div>
+        <div id="jar" aria-label="A bar with five jars to reach"></div>
+        <div id="score"><b id="scoreNum">0</b><span>points</span></div>
+      </div>
+      <span hidden><b id="jarNow">0</b><i id="jarNeed">45</i></span>
+    </div>
+    <div id="mult" hidden></div>
+
+    <footer id="bar">
+      <div class="bar-left">
+        <div id="moves" aria-label="Moves left"><div class="bubble"><b id="movesNum">12</b><span id="movesWord">moves</span></div></div>
+        <button id="btnShuffle" type="button" aria-label="Shuffle the shapes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7h3.5c2 0 3 1 4.2 2.6l2.6 3.8C14.5 15 15.5 16 17.5 16H21M3 16h3.5c1.4 0 2.3-.5 3.1-1.4M13.4 8.4c.8-.9 1.7-1.4 3.1-1.4H21M18 4l3 3-3 3M18 13l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Shuffle</span><i id="shufN">2</i></button>
+      </div>
+      <div class="bar-right">
+        <div id="crowns" aria-label="Golden fireflies caught"></div>
+        <div id="goal" class="pill" hidden><img id="goalIcon" alt="" draggable="false"><b id="goalNum"></b><span id="goalWord"></span></div>
+      </div>
+    </footer>
+    <div id="menu" class="panel" hidden><div class="panel-in">
+      <button id="btnHint" class="btn btn-gold" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.8H9.300c0-.8-.2-1.300-.8-1.800z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hint</span></button>
+      <button id="btnMoves" class="btn btn-gold" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM16 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 19c.5-3 2.500-4.500 5-4.500s3.500 1 4 2c.5-1 1.500-2 4-2s4.500 1.500 5 4.500" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Frog Moves</span></button>
+      <button id="btnRestart" class="btn btn-green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Restart</span></button>
+      <div class="menu-row">
+        <button id="btnSound" class="btn btn-blue btn-ico" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sound</span></button>
+        <button id="btnMusic" class="btn btn-blue btn-ico" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Music</span></button>
+        <button id="btnVoice" class="btn btn-blue btn-ico" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.500h14a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2h-7l-5 4.500V16H5a2 2 0 0 1-2-2V6.500a2 2 0 0 1 2-2zM8 10.300h.1M12 10.300h.1M16 10.300h.1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voice</span></button>
+      </div>
+    </div></div>
+
+    <div id="movesPanel" hidden><div class="panel"><div class="ribbon"><b>Frog Moves</b></div><div class="panel-in"><p>End a line beside another frog.</p><ul id="movesList"></ul><button id="btnMovesClose" class="btn btn-green" type="button"><span>Got It</span></button></div></div></div>
+    <div id="intro" hidden><div class="spot"></div><div class="intro-card panel"><div class="ribbon"><b class="intro-title"></b></div><div class="panel-in"><img class="intro-pic" alt="" hidden><ul class="intro-goals" hidden></ul><p class="intro-text"></p><p class="intro-bonus" hidden><img alt=""><span></span></p><small>Tap to continue</small></div></div></div>
+
+    <div id="result" class="sheet" hidden>
+      <div class="rays" aria-hidden="true"></div>
+      <div class="panel-wrap">
+        <div id="resFrogs" class="panel-frogs" aria-hidden="true"></div>
+        <div class="panel sheet-box">
+          <div class="ribbon"><h2 id="resTitle">Pond clear</h2></div>
+          <div class="panel-in">
+            <div id="resStars" aria-label="Stars earned"></div>
+            <div id="resJar" hidden>
+              <div class="res-jar-pic"><img src="assets/jar.webp" alt="" draggable="false"><div class="res-jar-in"><i id="resJarFill"></i></div></div>
+              <div class="res-jar-txt"><strong><b id="resJarNow">0</b> / <span id="resJarNeed">0</span></strong><div class="res-bar"><i id="resBar"></i></div></div>
+            </div>
+            <div id="resScore" hidden><b id="resPts">0</b><span>points</span></div>
+            <p id="resLine"></p>
+            <p id="resGold" hidden>Golden Feast</p>
+            <div id="resStreak"></div>
+            <div class="sheet-btns">
+              <button id="btnNext" class="btn btn-gold primary" type="button"><span>Next pond</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="btn-row">
+                <button id="btnAgain" class="btn btn-green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="againText">Play again</span></button>
+                <button id="btnToMap" class="btn btn-blue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Map</span></button>
+              </div>
+            </div>
+          </div>
+          <img class="corner l" src="assets/lotus.webp" alt="" draggable="false"><img class="corner r" src="assets/lotus.webp" alt="" draggable="false">
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script src="clips.js"></script>
+<script src="pictures.js"></script>
+<script src="app-bridge.js"></script>
+<script src="assets.js"></script>
+<script src="core.js"></script>
+<script src="audio.js"></script>
+<script src="draw.js"></script>
+<script src="ui.js"></script>
+<script src="rules.js"></script>
+<script src="scores-config.js"></script>
+<script src="scores.js"></script>
+<script src="challenges.js"></script>
+<script src="daily-level.js"></script>
+<script src="daily.js"></script>
+<script>
+(function () {
+  FrogAppReady();
+  function open() {
+    var el = document.getElementById('load'); if (!el || el.className) return;
+    el.className = 'gone'; setTimeout(function () { el.remove(); }, 400);
+    FrogAppOpened();
+  }
+  FrogDraw.preload(function (n, all) {
+    document.getElementById('loadFill').style.transform = 'scaleY(' + Math.max(0.04, n / all) + ')';
+    if (n === all) setTimeout(open, 200);
+  });
+  setTimeout(open, 8000); // a picture that never comes must not lock anyone out
+})();
+</script>
+</body>
+</html>
