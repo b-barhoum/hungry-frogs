@@ -1,8 +1,8 @@
 {
- "release": 1798203800,
+ "release": 1798204993,
  "needs": 7,
- "id": "9a06bc2f54486abe",
- "game": "35",
+ "id": "410df087dcbf6689",
+ "game": "36",
  "rules": "da638347bb",
  "files": [
   {
@@ -377,8 +377,8 @@
   },
   {
    "path": "audio.js",
-   "size": 17181,
-   "sha": "11c2e42bee8f6aff31f7a99af178e58a300c715770d2bffd008a5421465f3536"
+   "size": 17180,
+   "sha": "6dcf93b7b878283525370bff7a286e2ecb0bd443efa37f9f251dbd95add7def6"
   },
   {
    "path": "challenges.js",

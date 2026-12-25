@@ -2,7 +2,7 @@
    FrogAudio.sfx.<name>() plays an effect; FrogAudio.music runs the loop. */
 (function () {
   'use strict';
-  var ac = null, sfxOut = null, musicOut = null, musicTone = null, MUSIC_VOL = 0.4675;
+  var ac = null, sfxOut = null, musicOut = null, musicTone = null, MUSIC_VOL = 0.327;
   var soundOn = true, musicOn = true, voiceOn = true, voiceOut = null;
   var PENTA = [0, 2, 4, 7, 9]; // major pentatonic steps
 
