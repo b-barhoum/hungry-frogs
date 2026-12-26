@@ -27,14 +27,17 @@
   // Loading, in two goes. First what the first screen and a pond look like: the loading screen (index.html) waits for
   // that. Then the frogs' other poses (until one is in, the frog keeps its plain pose) and the islands of the map.
   // preload(step): step(done, all) is called as the first lot arrives.
+  var looks = { next: 0, count: 1 }; // set by ui.js
   function preload(step) {
     var first = [], later = [], done = 0, LATER = ['jump', 'eat', 'power', 'celebrate', 'fight', 'five', 'fightCloud', 'pic', 'water', 'waterShine', 'marker'];
     (function walk(v, key) {
-      if (key === 'day' || key === 'map' || key === 'logo' || (key === 'bugs' && ASSETS.tokens)) return; // not drawn at the moment
+      if (key === 'day' || key === 'ponds' || key === 'islands' || key === 'map' || key === 'logo' || (key === 'bugs' && ASSETS.tokens)) return; // not drawn at the moment
       if (typeof v === 'string') { if (/\.(webp|png|jpe?g)$/.test(v)) (LATER.indexOf(key) >= 0 ? later : first).push(v); }
       else if (Array.isArray(v)) v.forEach(function (q) { walk(q, key); });
       else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], k); });
     })(ASSETS, '');
+    // Of the looks a pond can have (every 25 ponds another), the one to play next comes first, then the others the river has.
+    (ASSETS.ponds || []).slice(0, looks.count).forEach(function (q, n) { (n === looks.next ? first : later).push(q.pic); later.push(ASSETS.islands[n].pic, ASSETS.islands[n].small.pic); });
     first.push('assets/pad.webp');
     function one() { done++; step(done, first.length + 1); if (done === first.length + 1) later.forEach(pic); }
     var bg = new Image(); bg.onload = bg.onerror = one; bg.src = 'assets/title-bg.webp'; // the style sheet's own picture, under the same name
@@ -421,8 +424,8 @@
   // The day and night ponds are painted once per screen size, with shade behind the
   // counters at the top and the buttons at the bottom, then reused every frame.
   var backs = {};
-  function backdrop(im, W, H, name) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), key = name + W + 'x' + H + '@' + dpr;
+  function backdrop(im, W, H, name, which) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), key = name + (which || '') + W + 'x' + H + '@' + dpr;
     if (backs[name] && backs[name].key === key) return backs[name].cv;
     var cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     var x = cv.getContext('2d'); x.scale(dpr, dpr);
@@ -436,7 +439,9 @@
     backs[name] = { key: key, cv: cv };
     return cv;
   }
-  function background(ctx, W, H, night) {
+  function background(ctx, W, H, night, theme) {
+    var own = theme !== null && theme !== undefined && pic(ASSETS.ponds[theme].pic);
+    if (own) { ctx.drawImage(backdrop(own, W, H, 'pond', ASSETS.ponds[theme].pic), 0, 0, W, H); return true; }
     var dark = pic(ASSETS.night), day = night >= 1 && dark ? null : pic(ASSETS.day);
     if (!day && !(night >= 1 && dark)) return false;
     if (!(night >= 1 && dark)) ctx.drawImage(backdrop(day, W, H, 'day'), 0, 0, W, H);
@@ -537,7 +542,23 @@
     ctx.restore();
   }
 
-  window.FrogDraw = { preload: preload,
+  function sun(ctx, cx, cy, s, n, t) { // a sunflower: asleep, or awake (n) and about to burst
+    var im = pic(n ? ASSETS.sun : ASSETS.sunBud), sway = Math.sin(t * (n ? 5 : 1.6) + cx) * (n ? 0.09 : 0.04), k = n ? 1.04 + 0.06 * Math.sin(t * 6) : 0.96;
+    ctx.save(); ctx.translate(cx, cy);
+    if (n) { ctx.fillStyle = 'rgba(255, 214, 70, ' + (0.3 + 0.14 * Math.sin(t * 6)) + ')'; disc(ctx, 0, 0, s * 0.62); ctx.fill(); }
+    ctx.rotate(sway); ctx.scale(k, k);
+    if (im) stamp(ctx, im, 0, 0, s * 1.02); else { ctx.fillStyle = n ? '#ffc928' : '#7fae4a'; disc(ctx, 0, 0, s * 0.36); ctx.fill(); ctx.fillStyle = '#7a4312'; disc(ctx, 0, 0, s * 0.18); ctx.fill(); }
+    ctx.restore();
+  }
+  function bigCrown(ctx, cx, cy, s, t) { // the crown a frog wears, floating over its head
+    var im = pic(ASSETS.crown);
+    ctx.save(); ctx.translate(cx, cy + Math.sin(t * 3) * s * 0.03); ctx.rotate(Math.sin(t * 2) * 0.05);
+    ctx.fillStyle = 'rgba(255, 220, 90, 0.28)'; oval(ctx, 0, 0, s * 0.46, s * 0.32); ctx.fill();
+    if (im) stamp(ctx, im, 0, 0, s * 0.8); else crown(ctx, 0, 0, s * 0.25);
+    ctx.restore();
+  }
+
+  window.FrogDraw = { sun: sun, bigCrown: bigCrown, preload: preload, looks: looks,
     mud: mud, ice: ice, baby: baby, bud: bud,
     goalIcon: function (kind, size) {
       return toImage(size, function (ctx) {

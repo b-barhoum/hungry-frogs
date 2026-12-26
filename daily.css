@@ -113,3 +113,10 @@
 /* the race's all-time leaderboard */
 .dy-stats.race div { background: rgba(255, 190, 40, 0.28); } .dy-stats.race b { color: #a14a06; }
 .dy-panel > .btn-red.dy-month { margin-bottom: 6px; }
+
+/* version 38: "Beat my score", under the big button */
+.dy-foot .dy-share { font-size: 16px; padding: 7px 16px 9px; border-radius: 16px; gap: 7px; }
+.dy-share svg { width: 19px; height: 19px; }
+/* the tries left stand at the bottom right, since the task is at the top */
+.bar-right .dy-pips { display: none; gap: 3px; } #game.challenge .bar-right .dy-pips { display: flex; } .bar-right .dy-pips img { width: 34px; height: 34px; }
+#game.challenge #dyHud { display: none; }

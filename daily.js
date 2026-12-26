@@ -38,6 +38,36 @@
   function button(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); fn(); }); return b; }
   function num(n) { return Number(n).toLocaleString('en'); }
 
+  // ---------- sharing ----------
+  // FrogShare(text, link): the phone's own share sheet, or the text on the clipboard where there is none. Answers 'shared',
+  // 'copied', or '' if the player changed their mind or neither worked. The iPhone app can offer its own as FrogApp.share.
+  var GAME_LINK = 'https://b-barhoum.github.io/hungry-frogs/';
+  function copy(all) {
+    function byHand() {
+      var t = el('textarea'), ok = false; t.value = all; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) { /* not allowed */ }
+      t.remove(); return ok ? 'copied' : '';
+    }
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(all).then(function () { return 'copied'; }, byHand) : Promise.resolve(byHand());
+  }
+  window.FrogShare = function (text, link) {
+    link = link || GAME_LINK;
+    var all = text + ' ' + link;
+    if (window.FrogApp && window.FrogApp.share) return Promise.resolve(window.FrogApp.share(text, link)).then(function () { return 'shared'; }, function () { return ''; });
+    if (!navigator.share) return copy(all);
+    return navigator.share({ text: text, url: link }).then(function () { return 'shared'; }, function (e) { return e && e.name === 'AbortError' ? '' : copy(all); });
+  };
+  function shareButton(words, text) {
+    var b = button('btn btn-blue dy-share', '', function () {
+      window.FrogShare(text).then(function (how) {
+        if (how !== 'copied') return;
+        w.textContent = 'Copied, now paste it to a friend'; setTimeout(function () { w.textContent = words; }, 2600);
+      });
+    }), w = el('span', '', words);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M6 11H5v9h14v-9h-1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.appendChild(w); return b;
+  }
+
   var screen = el('section', 'screen'); screen.id = 'daily'; screen.hidden = true;
   screen.innerHTML = '<div class="dy-bg"></div><div class="dy-dim"></div>' +
     '<button class="round-btn dy-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -115,9 +145,24 @@
     kept: 'No connection. Your score is kept, and it will be posted when you\u2019re back online.',
     tries: 'That win couldn\u2019t be added: today\u2019s three tries were already used.' };
   function say(e) { return SAY[e.code] || 'That score couldn\u2019t be posted.'; }
-  function gotBoard(d) { skew = d.now - Date.now(); if (d.day === today()) { board = d; boardState = 'ok'; } }
+  function gotBoard(d) { skew = d.now - Date.now(); if (d.day === today()) { if (among()) { fetchAmong(); return; } board = d; boardState = 'ok'; } }
+  // FRIENDS: the board shows everyone, or only this player and their friends. The one it shows is also the one to catch in a race.
+  function among() { return !!mem.among && !!window.FrogFriends; }
+  function fetchAmong() {
+    return Scores.board(true).then(function (d) { skew = d.now - Date.now(); if (!among() || d.day !== today()) return; board = d; boardState = 'ok'; if (last && last.board && last.day === d.day) last.board = d; redrawRace(); },
+      function (e) { if (!board) { boardState = e.code; redrawRace(); } });
+  }
+  function whoSwitch() {
+    var s = el('div', 'fr-switch');
+    [['Everyone', false], ['Friends', true]].forEach(function (w) {
+      var b = button('', w[0], function () { if (among() === w[1]) return; mem.among = w[1]; store(); board = null; boardState = 'load'; if (last) last.board = null; drawRace(); if (w[1]) fetchAmong(); else Scores.board().then(function (d) { gotBoard(d); redrawRace(); }, function (e) { boardState = e.code; redrawRace(); }); });
+      b.setAttribute('aria-pressed', String(among() === w[1])); s.appendChild(b);
+    });
+    return s;
+  }
   function fetchBoard() {
     if (!last) flush();
+    if (among()) { fetchAmong(); return; } // FRIENDS
     Scores.board().then(function (d) { gotBoard(d); redrawRace(); }, function (e) { if (!board) { boardState = e.code; redrawRace(); } });
   }
   function redrawRace() { if (tab === 'race' && !screen.hidden && !typing() && !must()) drawRace(); }
@@ -154,13 +199,16 @@
       if (last.state === 'sending') p.appendChild(el('p', 'dy-note', 'Posting your score\u2026'));
       else if (last.state !== 'sent') p.appendChild(el('p', 'dy-note', say({ code: last.state })));
     }
+    if (window.FrogBugs) window.FrogBugs.chest(p, Days.dayNumber(m.day), m.best > 0, chMem().used > 0); // BUGS
     var b = last && last.board || board; // a race from before midnight shows that day's board
     if (b) {
       if (b.king && !last) p.appendChild(add(el('p', 'dy-crown'), pic('king-sit'), el('span', '', 'Yesterday\u2019s king: '), el('b', '', b.king.name), el('span', '', num(b.king.score))));
       p.appendChild(button('btn btn-red dy-month', titles && titles.me ? 'All-time wins: you\u2019re ' + nth(titles.me.rank) : 'All-time wins', function () { last = null; allTime = true; show('race'); }));
+      if (window.FrogFriends) p.appendChild(whoSwitch()); // FRIENDS
       var list = el('ol', 'dy-list');
-      b.top.forEach(function (r) { list.appendChild(row(r)); });
-      if (!b.top.length) p.appendChild(el('p', 'dy-note', 'Nobody has raced today. Be the first on the board!'));
+      b.top.forEach(function (r) { var d = row(r); if (window.FrogFriends) window.FrogFriends.mark(d, r); list.appendChild(d); });
+      if (among() && !window.FrogFriends.count()) p.appendChild(add(el('div'), el('p', 'dy-note', 'Add a friend to race each other here.'), button('btn btn-blue fr-add', 'Add friends', function () { window.FrogFriends.open(); })));
+      else if (!b.top.length) p.appendChild(el('p', 'dy-note', 'Nobody has raced today. Be the first on the board!'));
       p.appendChild(list);
       if (b.me && b.me.rank > b.top.length) p.appendChild(add(el('ol', 'dy-list mine'), row(b.me)));
       else if (!b.me && m.best && !last) p.appendChild(el('p', 'dy-note', 'Your best today: ' + num(m.best)));
@@ -172,7 +220,9 @@
       p.appendChild(el('p', 'dy-note', boardState === 'load' ? 'Loading the leaderboard\u2026' : say({ code: boardState })));
       if (m.best && !last) p.appendChild(add(el('div', 'dy-got'), el('span', '', 'Your best today'), el('b', '', num(m.best))));
     }
-    add(foot, button('play-btn', last || m.runs ? 'Race again' : 'Race', startRace), next('New pond in'));
+    var mineNow = was ? 0 : Math.max(m.best, last ? last.score : 0);
+    add(foot, button('play-btn', last || m.runs ? 'Race again' : 'Race', startRace),
+      mineNow ? shareButton('Beat my score', 'I scored ' + num(mineNow) + ' in today\u2019s Daily Race on Hungry Frogs. Can you beat my score?') : null, next('New pond in'));
   }
 
   // ---------- the race's all-time leaderboard: most days won ----------
@@ -256,7 +306,8 @@
   var hud = el('div'); hud.id = 'dyHud'; hud.hidden = true;
   hud.innerHTML = '<div class="dy-clock"><b>60</b></div><div class="dy-score"><b>0</b><span></span><i><u></u></i></div><div class="dy-pips"></div>';
   $('hud').appendChild(hud);
-  var clockEl = hud.querySelector('.dy-clock'), scoreEl = hud.querySelector('.dy-score b'), chaseEl = hud.querySelector('.dy-score span'), barEl = hud.querySelector('.dy-score u'), pipsEl = hud.querySelector('.dy-pips');
+  document.querySelector('.bar-right').appendChild(hud.querySelector('.dy-pips')); // the task has the top
+  var clockEl = hud.querySelector('.dy-clock'), scoreEl = hud.querySelector('.dy-score b'), chaseEl = hud.querySelector('.dy-score span'), barEl = hud.querySelector('.dy-score u'), pipsEl = document.querySelector('.bar-right .dy-pips');
   function pips() {
     var c = chMem(); pipsEl.textContent = '';
     for (var i = 0; i < Days.TRIES; i++) pipsEl.appendChild(pic('king-idle', i < c.used - (G && G.counted ? 1 : 0) ? 'gone' : i === c.used - (G && G.counted ? 1 : 0) ? 'now' : ''));
@@ -360,7 +411,7 @@
   // Posts one kept race. Answers with the board of the day it was raced on.
   function post(o, name) {
     return Scores.submit(o.run, o.moves, name || (Scores.name() ? '' : mem.wish), o.rules).then(function (d) {
-      mem.wish = ''; paid(o); gotBoard(d); return d;
+      mem.wish = ''; paid(o); gotBoard(d); if (window.FrogFriends) window.FrogFriends.refresh(); return d;
     }, function (e) {
       if (e.code === 'old' && o.rules !== window.FROG_RULES) e.code = 'run'; // raced before an update that changed the race
       if (UNNAMED.test(e.code)) { mem.wish = ''; store(); }
@@ -400,7 +451,7 @@
 
   // ---------- Daily Challenge ----------
   var lastTry = null;
-  var JOB = { lotus: 'Open every lotus bud and fill the jar.', mud: 'Wash every muddy pad and fill the jar.', rescue: 'Save every baby frog and fill the jar.' };
+  var JOB = { lotus: 'Open every lotus bud and fill the bar.', mud: 'Wash every muddy pad and fill the bar.', rescue: 'Save every baby frog and fill the bar.' };
   var LEFT = { lotus: ['lotus bud', 'lotus buds'], mud: ['muddy pad', 'muddy pads'], rescue: ['baby frog', 'baby frogs'] };
   function drawChallenge() {
     if (months) { drawMonth(); return; }
@@ -408,10 +459,11 @@
     var tries = el('div', 'dy-tries');
     for (var i = 0; i < Days.TRIES; i++) tries.appendChild(add(el('div', 'dy-try' + (c.won === i + 1 ? ' won' : i < c.used ? ' lost' : i === c.used && !c.won ? ' now' : '')), pic('king-sit'), el('span', '', c.won === i + 1 ? 'Beaten!' : i < c.used ? 'Missed' : 'Try ' + (i + 1))));
     p.appendChild(tries);
+    if (window.FrogBugs) window.FrogBugs.chest(p, Days.dayNumber(today()), raceMem().best > 0, c.used > 0); // BUGS
     if (c.won) p.appendChild(add(el('div', 'dy-got'), el('span', '', 'You beat today\u2019s pond'), el('b', '', c.won === 1 ? 'First try!' : c.won === 2 ? 'Second try!' : 'Last try!'), el('em', 'new', num(c.score || 0) + ' points')));
     else if (c.used) {
       var t = lastTry || { pct: c.pct }, j = t.goal && t.left ? t.left + ' ' + LEFT[t.goal][t.left === 1 ? 0 : 1] + ' left' : 'Best try today: ' + c.pct + '%';
-      p.appendChild(add(el('div', 'dy-got'), el('span', '', 'Jar filled'), el('b', '', t.pct + '%'), el('em', '', j)));
+      p.appendChild(add(el('div', 'dy-got'), el('span', '', 'Bar filled'), el('b', '', t.pct + '%'), el('em', '', j)));
     }
     if (!over) {
       p.appendChild(add(el('ul', 'dy-rules'), el('li', '', JOB[L.goal]), el('li', '', 'You have ' + L.moves + ' moves.'), el('li', '', 'Every try starts from the same pond.')));
@@ -424,6 +476,9 @@
     var beaten = Math.max(mem.total, wins ? wins.total : 0), row1 = Math.max(streak(), wins ? wins.streak : 0);
     p.appendChild(add(el('div', 'dy-stats'), add(el('div'), el('b', '', beaten), el('span', '', beaten === 1 ? 'Challenge beaten' : 'Challenges beaten')), add(el('div'), el('b', '', row1), el('span', '', row1 === 1 ? 'Day in a row' : 'Days in a row'))));
     if (Scores.on()) p.appendChild(button('btn btn-violet dy-month', wins && wins.me ? 'You\u2019re ' + nth(wins.me.rank) + ' in ' + monthName() : monthName() + ' leaderboard', function () { months = true; show('challenge'); }));
+    if (over) foot.appendChild(shareButton(c.won ? 'Beat my score' : 'Challenge a friend', c.won
+      ? 'I beat today\u2019s Daily Challenge on Hungry Frogs on my ' + ['first', 'second', 'last'][c.won - 1] + ' try with ' + num(c.score || 0) + ' points. Can you beat my score?'
+      : 'Today\u2019s Daily Challenge on Hungry Frogs beat me. My best try got to ' + c.pct + '%. Can you do better?'));
     foot.appendChild(next('New pond in'));
   }
 
@@ -479,6 +534,7 @@
   entry($('mapFoot'), $('btnPlay').nextSibling);
 
   window.FrogDaily = {
+    kit: { el: el, add: add, pic: pic, button: button, num: num, nameForm: nameForm, card: showCard, hideCard: hideCard, carded: function () { return !!card; }, SAY: SAY, say: say, close: function () { screen.hidden = true; last = null; lastTry = null; } }, // FRIENDS
     open: open, sure: sure, started: started, tick: tick, ended: ended, won: won,
     seed: function (L) { return L.seed; },
     speed: 1.3, // a race plays a little quicker than a normal pond

@@ -1,19 +1,19 @@
 {
- "release": 1798207522,
+ "release": 1798301168,
  "needs": 7,
- "id": "34c687ec47651f01",
- "game": "37",
- "rules": "3c645a1d3f",
+ "id": "143d0db41fff0a28",
+ "game": "38",
+ "rules": "146184aab3",
  "files": [
   {
    "path": "app-bridge.js",
-   "size": 11425,
-   "sha": "21b88df5d27c049bc714f73e9bc4c0d472f43902b37e1bf782f8600ecb0a2158"
+   "size": 12225,
+   "sha": "639b615f2f7305bdd488e9d0230c61ba4dbaee44e6470a80d4d7085ebcbbde02"
   },
   {
    "path": "assets.js",
-   "size": 6071,
-   "sha": "b69212349d4acb25140b4fd861bd89952ee6337389cc01c598d95b99cb0aa613"
+   "size": 7577,
+   "sha": "d699163e944b1ef6cc7bc6ced57dec5cc53f87a322b2002ac6a5b048433ab592"
   },
   {
    "path": "assets/baby-frog.webp",
@@ -34,6 +34,26 @@
    "path": "assets/bg-night2.jpg",
    "size": 132864,
    "sha": "11b9607c5381dd6286e75ba26cafa67ca18a88e7453c9a179d117fcfce50a022"
+  },
+  {
+   "path": "assets/bg-pond-2.jpg",
+   "size": 127954,
+   "sha": "9d74ccdad862b08a3792466eabc54d580188fc57807576203cfc7b7b98a11219"
+  },
+  {
+   "path": "assets/bg-pond-3.jpg",
+   "size": 133828,
+   "sha": "769e5b518f447e86654987831b1a074b1752d651a148bb79e75acb285e8c1a45"
+  },
+  {
+   "path": "assets/bg-pond-4.jpg",
+   "size": 132778,
+   "sha": "6d49d0f4347a0ae1c5c50a98f2ee2c346811e7cd0805be93e4664f5e3254b623"
+  },
+  {
+   "path": "assets/bg-pond-5.jpg",
+   "size": 156247,
+   "sha": "c06bf88617e382597dda4912b92dabd0724bbd61db4ef18a7dcf5dd2f11b6eb8"
   },
   {
    "path": "assets/bug-blue.webp",
@@ -79,6 +99,11 @@
    "path": "assets/chef-power.webp",
    "size": 53646,
    "sha": "87792c9b8ad5b9382d4a7006f3af9801572120fed821fffd4ba8c1b11af6ef47"
+  },
+  {
+   "path": "assets/crown.webp",
+   "size": 25420,
+   "sha": "35e16710a638208078a2f5aacf90e01f6dccc021cdf58371e75966d9d7d14643"
   },
   {
    "path": "assets/explorer-fight.webp",
@@ -156,9 +181,19 @@
    "sha": "99a78cac60754df0e88c1f6049b54476c0bf74ad0aa1aca2fb1c58e2b457ebeb"
   },
   {
+   "path": "assets/island-1-short.webp",
+   "size": 118192,
+   "sha": "28e9df97ad6fb579bf77b509a7d8b437ff905162c4243b39488d998d724bfb4f"
+  },
+  {
    "path": "assets/island-1.webp",
    "size": 236804,
    "sha": "72d81795b61c4e9930758e4139d11ab70def29d58248b77435ffed325ead9151"
+  },
+  {
+   "path": "assets/island-2-short.webp",
+   "size": 142446,
+   "sha": "7d0603c0b328ad7b2ad73421ea79390a1cacf812af28d0d05584bbb47f8535dd"
   },
   {
    "path": "assets/island-2.webp",
@@ -166,14 +201,29 @@
    "sha": "0c15c691bc473de9155bbe28f7363ebd45852084e4bff24b9baf16e46412f365"
   },
   {
+   "path": "assets/island-3-short.webp",
+   "size": 128060,
+   "sha": "fe3980e430738f044d53f1240acc3369eb8b0b6379c1f5872311415ff5dd7089"
+  },
+  {
    "path": "assets/island-3.webp",
    "size": 254674,
    "sha": "04bf962a3d3d2f6ba55730d76c62e9e57debf7b5ed73547152de8d60560852e4"
   },
   {
+   "path": "assets/island-4-short.webp",
+   "size": 131332,
+   "sha": "6b28eefd30df141e306389ffbd3e2524957ff31cc7941b202df14deef2bc7095"
+  },
+  {
    "path": "assets/island-4.webp",
    "size": 267564,
    "sha": "55bf95b98233931c3488dfa21cf14bd7ec7875d6423b593f08f9cbf6ee02b3a7"
+  },
+  {
+   "path": "assets/island-5-short.webp",
+   "size": 175982,
+   "sha": "b3eaa2aa8bd927fd6a772efd6b2e6664fdc27c93926ca990a30cfcf56791ff8f"
   },
   {
    "path": "assets/island-5.webp",
@@ -326,6 +376,16 @@
    "sha": "ffdd3ed91112917a94dc75e128f03b9443f6de533477a725b3ecb028bbd22666"
   },
   {
+   "path": "assets/sunflower-bud.webp",
+   "size": 26472,
+   "sha": "e3ce082b9db415ec95fae12a5445a344a5cae92ba9ffdcb1549439a115dd100a"
+  },
+  {
+   "path": "assets/sunflower.webp",
+   "size": 28950,
+   "sha": "ccc048acaf4b760c0aeeda710f2f8d67278a35aedae825a09458a1a1c086ba6b"
+  },
+  {
    "path": "assets/title-bg.webp",
    "size": 433710,
    "sha": "071987caa5edb02f623fc945c6510b3266dbcbb67986f83965123fc91e6f96dd"
@@ -381,9 +441,19 @@
    "sha": "6dcf93b7b878283525370bff7a286e2ecb0bd443efa37f9f251dbd95add7def6"
   },
   {
+   "path": "bugs.css",
+   "size": 6089,
+   "sha": "b693a719ec6e71b7681b933b574ade231a94d7609559b4a5a65dfb04defb454a"
+  },
+  {
+   "path": "bugs.js",
+   "size": 11935,
+   "sha": "473001bf0c4b57b879391a304b5c3ac9b1b269524007a1841c8497d3b12ee46d"
+  },
+  {
    "path": "challenges.js",
-   "size": 6041,
-   "sha": "66ba524adf267b7ebd719bbdc8aa98aac9d90e0433a4228cb8f14619d03e963e"
+   "size": 8056,
+   "sha": "9855087bd9cae1032f368b82a55da7283a0ca68eaf6be938a3a2588c8bcd95da"
   },
   {
    "path": "clips.js",
@@ -392,43 +462,53 @@
   },
   {
    "path": "core.js",
-   "size": 86519,
-   "sha": "e73a335ce797b1e0b51ad5d65637df6ea95bd31a635c47da9acc7208495d11e1"
+   "size": 100816,
+   "sha": "e609c5a251b66923cc3a74dd6eb05ecff510d7af351937f7d37602845e9fb36d"
   },
   {
    "path": "daily-level.js",
-   "size": 9286,
-   "sha": "c8afa308d59bcf4b88777025cc857fb9073046fa8237584ac17e21a0759adfa4"
+   "size": 9754,
+   "sha": "647673e3f83b552da9d2fada9d303b62cc19e70dd4f9f689219bdb08d4f3cce2"
   },
   {
    "path": "daily.css",
-   "size": 15164,
-   "sha": "712bb64539303192a105e0a2f1b17d2e3f6d5d89a73cca80eaf11c14eae3837d"
+   "size": 15638,
+   "sha": "3f2b35f41d8766f0742f1c230022b7be0bd090d499f50a3f41071333f6a60c42"
   },
   {
    "path": "daily.js",
-   "size": 36352,
-   "sha": "0660bfef542a2fc3865e454ddfff85994ed8cdcad0d7c6f2e639e39401099b8e"
+   "size": 41187,
+   "sha": "631668fbd5c23f9f9a4bc7164245f46867150732437f007afef1a3f84e273994"
   },
   {
    "path": "draw.js",
-   "size": 35801,
-   "sha": "69574b697e712fcf7ce523c054d6b8fab88ba20f5884236d8bea00727bc7f02d"
+   "size": 37590,
+   "sha": "a5e3e1e90cbc034258977c1cebb1777fe8050d87ea6b2eea95490143a3d115f7"
+  },
+  {
+   "path": "friends.css",
+   "size": 6319,
+   "sha": "b3aed3423a6935813c34517b0da4165db893a380143ec84023f99dbd6af4e169"
+  },
+  {
+   "path": "friends.js",
+   "size": 22725,
+   "sha": "8e2400fc303712b893017e4e8fa93484ad69c88e13219bf00bbfaae04ae37682"
   },
   {
    "path": "index.html",
-   "size": 14733,
-   "sha": "1b6f89c399efa0d72105f96db9743eb3a4f58d8d638b2959efa3f88ceb1983fb"
+   "size": 15486,
+   "sha": "28ae433e7dfec457fed8eea5382006881f87707aa94cbed42fe94ced22b0d805"
   },
   {
    "path": "pictures.js",
-   "size": 5782252,
-   "sha": "723133023faba3cbce0030f0753c184f56fa5fa89eb9ff5b9c44c93ce21505a4"
+   "size": 7553109,
+   "sha": "791738a64adc6a01d1e7173ebb69bbc3d66a9c8765f98991c094fe09c5ea8a28"
   },
   {
    "path": "rules.js",
    "size": 71,
-   "sha": "e2b2c97fe5aea8414bf53ea8e8ae863d96151e2aa6337b45603324c7dd2d3c25"
+   "sha": "a9b88b57501202f4209c6aa79a5cc2036444ccf91f2e19cda132173e09ad6eb2"
   },
   {
    "path": "scores-config.js",
@@ -437,18 +517,18 @@
   },
   {
    "path": "scores.js",
-   "size": 2595,
-   "sha": "72d89b8721f018939af955306bd64ba8ac7836e74c246f9880edcec30102713a"
+   "size": 2706,
+   "sha": "372c349c49ee701aa4b7b81cd6195702ca13ee27e3d7f719760aaf6d9892fad2"
   },
   {
    "path": "style.css",
-   "size": 67801,
-   "sha": "273dd88c811aab4daf426ad294805a39e975e02dccca2ba7521b6b80b1dade75"
+   "size": 74095,
+   "sha": "333728f42d64ae57df257a741d1c42b78482965eaf8749bd42d5b357aac7dbf1"
   },
   {
    "path": "ui.js",
-   "size": 160574,
-   "sha": "35decdf3d6c339f3877f9049f0e43f76396a409751363c4ac068a55c84cd8d80"
+   "size": 172955,
+   "sha": "e6415183d2df6e088a10fe961a488c99691af9db545c0e83271d6320d81a5c9d"
   }
  ]
 }

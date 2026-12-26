@@ -32,6 +32,10 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  // From this day on the daily ponds have no stones (feedback: "take them out of everywhere"). A new day's pond, so no board ever
+  // mixes scores made with and without them, and a version from before still plays the days before it the same. The rest of a
+  // pond keeps its place. It has to be the day after the release or later.
+  var CLEAR = '2026-12-28';
   // Picks free pads. Stones come in mirrored pairs so a pond looks laid out, not scattered.
   function board(w, h, rnd) {
     var taken = {}, B = { taken: taken };
@@ -86,13 +90,13 @@
     }
     var pre = B.many(2, 2, h - 2).map(function (q, n) { return [shuffled(kinds.slice(0, 4), rnd)[n], q[0], q[1]]; });
     var ice = B.many(4 + Math.floor(rnd() * 4), 1, h - 2).map(function (q) { return [q[0], q[1], 1]; });
-    return { daily: 'race', day: day, seed: seed, name: 'Daily Race', w: w, h: h, rocks: rocks, frogs: frogs, need: BIG, moves: 999, time: RACE_SECONDS,
+    return { daily: 'race', day: day, seed: seed, name: 'Daily Race', w: w, h: h, rocks: day < CLEAR ? rocks : [], frogs: frogs, need: BIG, moves: 999, time: RACE_SECONDS,
       clump: 0.14, marks: marks, cap: CAP, gold: [], pre: pre, ice: ice, stars: [], points: [], tip: '' };
   }
 
   // Daily Challenge: a very hard pond, three tries. Every try starts from the same pond, so what you learn on the
   // first counts on the next. CHALLENGES (challenges.js, made by tune-challenge.js) holds the moves and
-  // jar for each pond; every one of them has been beaten by the auto-player at least once.
+  // jar for each pond, and its jar without stones; every one of them has been beaten by the auto-player at least once.
   var JOBS = ['lotus', 'mud', 'rescue'];
   function challengePond(n) {
     var seed = seedFrom('challenge ' + n), rnd = dice(seed), w = 7, h = 9, B = board(w, h, rnd), job = JOBS[n % 3];
@@ -114,7 +118,8 @@
   function challenge(day) {
     var table = root.FROG_CHALLENGES || [], n = table.length ? dayNumber(day) % table.length : dayNumber(day), row = table[n];
     var L = challengePond(row ? row[0] : n);
-    if (row) { L.moves = row[1]; L.need = day < EASIER ? row[2] : Math.round(row[2] * 0.85 / 5) * 5; }
+    if (day >= CLEAR) L.rocks = [];
+    if (row) { L.moves = row[1]; L.need = day < EASIER ? row[2] : day < CLEAR ? Math.round(row[2] * 0.85 / 5) * 5 : row[3]; }
     L.day = day;
     return L;
   }

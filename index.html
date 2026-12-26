@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hungry Frogs</title>
 <meta name="claude:search" content="Hungry Frogs, a puzzle game set on a lily pond, for phones. You put a finger on one of four coloured frogs and draw a line across three or more shapes of its colour; the frog hops the line and eats it, filling five small jars before the moves or the clock run out. 50 ponds with mud, ice, baby frogs, lotus buds, fireflies and puzzles, laid out differently on every try. Pairs of frogs have team moves, three have a fight and four a Pond Smash. Also a daily race and a daily challenge. Similar to match and line-drawing puzzle games.">
-<link rel="icon" href="assets/icon-180.png?v=37">
+<link rel="icon" href="assets/icon-180.png?v=38">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hungry Frogs">
 <meta name="theme-color" content="#0c4150">
-<link rel="apple-touch-icon" href="assets/icon-180.png?v=37">
-<link rel="manifest" href="manifest.webmanifest?v=37">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=38">
+<link rel="manifest" href="manifest.webmanifest?v=38">
 <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/jar.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/chef-idle.webp" fetchpriority="high">
@@ -88,11 +88,15 @@ html { background: #0c4150; }
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="hud-title"><span id="lvNum">Pond 1</span><span id="lvName">Reed Corner</span></div>
+        <button id="btnHelp" class="round-btn ghost" type="button" aria-label="What the bugs do">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8.300 8.800a3.800 3.800 0 1 1 5.600 3.300c-1.300.7-1.900 1.400-1.900 2.800M12 19.200v.1" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i>
+        </button>
         <button id="btnMenu" class="round-btn ghost" type="button" aria-label="Settings" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13.9 2l.5 2.6 1.7.7 2.2-1.5 2 2-1.6 2.1.7 1.8 2.6.4v2.8l-2.6.5-.7 1.7 1.5 2.2-2 2-2.1-1.6-1.8.7-.4 2.6h-2.8l-.5-2.6-1.7-.7-2.2 1.5-2-2 1.6-2.1-.7-1.8L2 13.9v-2.8l2.6-.5.7-1.7-1.5-2.2 2-2 2.1 1.6 1.8-.7.4-2.6zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>
         </button>
       </div>
       <div id="starArc" aria-label="Stars"><i></i><i></i><i></i></div>
+      <div id="job"><div id="goal" class="pill" hidden><img id="goalIcon" alt="" draggable="false"><b id="goalNum"></b><span id="goalWord"></span></div></div>
     </header>
 
     <div id="notes" hidden><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div>
@@ -111,14 +115,13 @@ html { background: #0c4150; }
       <div class="bar-left">
         <div id="moves" aria-label="Moves left"><div class="bubble"><b id="movesNum">12</b><span id="movesWord">moves</span></div></div>
         <button id="btnShuffle" type="button" aria-label="Shuffle the shapes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7h3.5c2 0 3 1 4.2 2.6l2.6 3.8C14.5 15 15.5 16 17.5 16H21M3 16h3.5c1.4 0 2.3-.5 3.1-1.4M13.4 8.4c.8-.9 1.7-1.4 3.1-1.4H21M18 4l3 3-3 3M18 13l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Shuffle</span><i id="shufN">2</i></button>
+        <button id="btnHint" type="button" aria-label="Show a hint"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.8H9.300c0-.8-.2-1.300-.8-1.800z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="bar-right">
         <div id="crowns" aria-label="Golden fireflies caught"></div>
-        <div id="goal" class="pill" hidden><img id="goalIcon" alt="" draggable="false"><b id="goalNum"></b><span id="goalWord"></span></div>
       </div>
     </footer>
     <div id="menu" class="panel" hidden><div class="panel-in">
-      <button id="btnHint" class="btn btn-gold" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.8H9.300c0-.8-.2-1.300-.8-1.800z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hint</span></button>
       <button id="btnMoves" class="btn btn-gold" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM16 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 19c.5-3 2.500-4.500 5-4.500s3.500 1 4 2c.5-1 1.500-2 4-2s4.500 1.500 5 4.500" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Frog Moves</span></button>
       <button id="btnRestart" class="btn btn-green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Restart</span></button>
       <div class="menu-row">
@@ -129,6 +132,7 @@ html { background: #0c4150; }
     </div></div>
 
     <div id="movesPanel" hidden><div class="panel"><div class="ribbon"><b>Frog Moves</b></div><div class="panel-in"><p>End a line beside another frog.</p><ul id="movesList"></ul><button id="btnMovesClose" class="btn btn-green" type="button"><span>Got It</span></button></div></div></div>
+    <div id="helpPanel" hidden><div class="panel"><div class="ribbon"><b>What They Do</b></div><div class="panel-in"><ul id="helpList"></ul><button id="btnHelpClose" class="btn btn-green" type="button"><span>Got It</span></button></div></div></div>
     <div id="intro" hidden><div class="spot"></div><div class="intro-card panel"><div class="ribbon"><b class="intro-title"></b></div><div class="panel-in"><img class="intro-pic" alt="" hidden><ul class="intro-goals" hidden></ul><p class="intro-text"></p><p class="intro-bonus" hidden><img alt=""><span></span></p><small>Tap to continue</small></div></div></div>
 
     <div id="result" class="sheet" hidden>
@@ -165,8 +169,8 @@ html { background: #0c4150; }
 <script>
 // Load the game's files under the newest version stamp, so a phone that kept old copies still gets every update.
 (function () {
-  var files = ['assets.js', 'core.js', 'audio.js', 'draw.js', 'ui.js',
-    'rules.js', 'scores-config.js', 'scores.js', 'challenges.js', 'daily-level.js', 'daily.js'];
+  var files = ['assets.js', 'core.js', 'audio.js', 'draw.js', 'bugs.js', 'ui.js',
+    'rules.js', 'scores-config.js', 'scores.js', 'challenges.js', 'daily-level.js', 'daily.js', 'friends.js'];
   function fill(k) { document.getElementById('loadFill').style.transform = 'scaleY(' + Math.max(0.04, k) + ')'; }
   function open() { // the loading screen steps aside
     var el = document.getElementById('load'); if (!el || el.className) return;
@@ -191,7 +195,7 @@ html { background: #0c4150; }
       el.onerror = stuck; document.body.appendChild(el);
     });
   }
-  var fallback = '37';
+  var fallback = '38';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

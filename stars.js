@@ -1,5 +1,5 @@
 // Works out the points for one, two and three stars on each pond by auto-playing it.
-// The ordinary player in player.js. A win early enough gets its three stars anyway (feast in core.js).
+// The keen player in player.js. A win early enough gets its three stars anyway (feast in core.js).
 // Usage: node stars.js [games] [from] [to]   (ponds counted from 1). Prints a POINTS list for core.js.
 require('./core.js');
 const C = globalThis.FrogCore, { play } = require('./player.js');

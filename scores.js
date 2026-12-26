@@ -31,7 +31,8 @@
   window.FrogScores = {
     on: function () { return !!conf.url; },
     name: function () { return me.name || ''; },
-    board: function () { return call({ do: 'board' }); },
+    board: function (friends) { return call({ do: 'board', friends: !!friends }); },
+    ask: function (q) { return call(q); }, // friends.js: friends, gifts and alerts
     start: function () { return call({ do: 'start' }); },
     submit: function (run, moves, name, rules) { return call({ do: 'submit', run: run, moves: moves, name: name || undefined, rules: rules }); },
     raceWins: function () { return call({ do: 'races' }); },

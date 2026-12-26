@@ -9,6 +9,7 @@
   var calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- saved progress (this browser only) ----------
+  var FA = window.FROG_ASSETS || {};
   var SAVE_KEY = 'frogpond.v1';
   var save = { stars: [], gold: [], best: [], unlocked: 1, sound: true, music: true, voice: true, lines: {} };
   try { var raw = localStorage.getItem(SAVE_KEY); if (raw) Object.assign(save, JSON.parse(raw)); } catch (e) { /* play without saving */ }
@@ -114,12 +115,12 @@
     tw(f, { s: 1 }, dur * 0.6, ease.out);
     wait(dur * 0.45).then(function () { return tw(f, { a: 0 }, dur * 0.55, ease.lin); }).then(function () { V.splashes.splice(V.splashes.indexOf(f), 1); });
   }
-  function floatText(x, y, text, col, size) {
+  function floatText(x, y, text, col, size, stay) { // stay: how long it can be read, in milliseconds
     var f = { x: x, y: y, text: text, col: col, size: size || V.cell * 0.3, a: 1, s: 0.5 };
     V.floats.push(f);
     tw(f, { s: 1 }, 120, ease.back);
     tw(f, { y: y - V.cell * 0.7 }, 650, ease.out);
-    wait(380).then(function () { return tw(f, { a: 0 }, 270, ease.lin); }).then(function () { V.floats.splice(V.floats.indexOf(f), 1); });
+    wait(stay || 380).then(function () { return tw(f, { a: 0 }, 270, ease.lin); }).then(function () { V.floats.splice(V.floats.indexOf(f), 1); });
   }
   function shake(px) { if (!calmMotion) V.shake = Math.max(V.shake, busy ? px : Math.min(px, 3)); } // hardly any while the player is drawing
   function hitStop(ms) { if (V.party || V.hold) A.freeze = Math.max(A.freeze, ms); } // a beat of stillness, only where the player is watching anyway
@@ -200,6 +201,7 @@
     var arc = $('starArc').children;
     for (var k = V.starsLit || 0; k < n && k < 3; k++) (function (k) {
       var el = arc[k]; el.classList.add('on', 'pop');
+      if (!el.offsetWidth) return;
       var r = rectIn(el), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       burst(cx, cy, '#ffc93c', 16, 1.3); ring(cx, cy, '#fff4d6', 1.1, 420); Snd.sfx.starPop(k);
     })(k);
@@ -239,6 +241,7 @@
       var c = document.createElement('img'); c.className = 'slot'; c.alt = ''; c.src = D.crownIcon(30); crowns.appendChild(c);
     }
     $('tip').hidden = true; $('intro').hidden = true;
+    $('game').classList.toggle('task', !!S.goal); // the task takes the place of the stars; the result card still counts them
     var goal = $('goal'); goal.hidden = !S.goal; goal.className = 'pill' + (S.eat ? ' eat' : '');
     $('goalIcon').hidden = !S.goal || !!S.eat;
     if (S.eat) { V.eat = null; setEat(S.eat, true); }
@@ -251,7 +254,7 @@
   function goalText(left, eat) {
     if (eat) return 'Eat ' + eat.map(function (n, c) { return n ? n + ' ' + COLOUR_WORDS[c] : ''; }).filter(Boolean).join(', ');
     var w = GOAL_WORDS[S.goal];
-    return w ? w[0] + ' ' + left + ' ' + w[left === 1 ? 1 : 2] : 'Fill the Jar';
+    return w ? w[0] + ' ' + left + ' ' + w[left === 1 ? 1 : 2] : 'Fill the Bar';
   }
   function tickGoal(done) {
     var g = $('goal'); g.classList.toggle('done', done); g.classList.remove('tick'); void g.offsetWidth; g.classList.add('tick');
@@ -260,6 +263,7 @@
   function setGoal(left, quiet) {
     if (!GOAL_WORDS[S.goal] || (V.goalLeft !== undefined && left >= V.goalLeft && !quiet)) return;
     V.goalLeft = left;
+    if (S.solo && !quiet) setJar((S.total - left) * S.need / S.total); // on these ponds the bar shows the task
     $('goalNum').textContent = left ? '' : '\u2713';
     $('goalWord').textContent = left ? goalText(left) : 'Done';
     if (quiet) $('goal').classList.toggle('done', !left); else tickGoal(!left);
@@ -310,6 +314,9 @@
   }
 
   // ---------- starting a level ----------
+  // Ponds wear the look of their part of the map: a new one every PER ponds (assets.js, ponds and islands). null on the daily ponds.
+  var PER = 25;
+  function themeOf(i) { var n = (FA.ponds || []).length; return n ? Math.floor(i / PER) % n : null; }
   var BASE_NIGHT = 1; // the pond is drawn at dusk: the darker look of the Golden Feast, now the base
   var laidOut = {}; // the layout each pond had last time
   function startLevel(i) {
@@ -324,7 +331,7 @@
     V = {
       w: S.w, h: S.h, cell: 60, ox: 0, oy: 0, cells: new Array(S.w * S.h).fill(null), pads: [], frogs: [],
       ribbons: [], comics: [], dim: 0, lit: null, lean: { id: -1, x: 0, y: 0 }, parts: [], rings: [], floats: [], orbs: [], beams: [], ghosts: [], hops: [], fireflies: [], splashes: [], clouds: [], note: null, bigRun: false, said: [], powered: false,
-      shake: 0, night: BASE_NIGHT, flash: 0, starsLit: 0, timed: !!L.time, timeLeft: L.time || 0, clockOn: false, hold: false, idle: 1e9, at: { jar: 0, left: S.left, score: 0 }, earned: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
+      shake: 0, theme: L.daily ? null : themeOf(i), night: BASE_NIGHT, flash: 0, starsLit: 0, timed: !!L.time, timeLeft: L.time || 0, clockOn: false, hold: false, idle: 1e9, at: { jar: 0, left: S.left, score: 0 }, earned: 0, hint: null, sel: -1, jar: 0, moves: L.moves, score: 0, feastN: 0, fresh: true, tipped: {}
     };
     $('map').hidden = true; $('title').hidden = true; $('game').hidden = false; $('result').hidden = true;
     buildHud(); layout();
@@ -339,6 +346,7 @@
       else if (g.t === 'item') V.cells[idx(x, y)] = arrive({ kind: 'item', k: g.k, x: x, y: y }, 260 + delay);
       else if (g.t === 'ice') V.cells[idx(x, y)] = arrive({ kind: 'bug', c: g.c, gold: false, ice: g.n, x: x, y: y, ph: Math.random() * 6 }, 200 + delay);
       else if (g.t === 'baby') V.cells[idx(x, y)] = arrive({ kind: 'baby', x: x, y: y, ph: Math.random() * 6 }, 260 + delay);
+      else if (g.t === 'sun') V.cells[idx(x, y)] = arrive({ kind: 'sun', n: g.n, x: x, y: y }, 260 + delay);
       else if (g.t === 'bud') V.cells[idx(x, y)] = arrive({ kind: 'bud', open: 0, x: x, y: y }, 260 + delay);
     }
     S.frogs.forEach(function (f) {
@@ -348,11 +356,12 @@
         squash(o); Snd.sfx.land(); var c = center(o.x, o.y); ring(c[0], c[1], '#bfeff5');
       });
     });
-    V.gift = gift;
+    V.gift = gift; V.crown = S.crown === undefined ? null : { from: S.crown, to: S.crown, k: 1 };
     if (gift) { // it parachutes in last, in a shower of gold
       var gs = V.cells[idx(gift[0], gift[1])], gc = center(gift[0], gift[1]);
       tw(gs, { t: 0 }, 650).then(function () { gs.y = gift[1] - 3; gs.s = 1.6; gs.a = 1; return tw(gs, { y: gift[1], s: 1 }, 420, ease.inn); }).then(function () { Snd.sfx.star(); ring(gc[0], gc[1], '#ffc93c', 1.8, 520); burst(gc[0], gc[1], '#ffc93c', 22, 1.4); });
     }
+    if (window.FrogBugs) window.FrogBugs.begin(S, V, L, i); // BUGS
     busy = true;
     if (ownStart) return; // DAILY
     wait(gift ? 1150 : 700).then(function () {
@@ -363,6 +372,15 @@
         else if (i < 2 && !save.stars[i]) showHint(); // a line is shown only in the teaching ponds
         resume();
       });
+    });
+  }
+  // A saved bug lands on its pad (BUGS).
+  function dropBug(x, y, k) {
+    var sp = { kind: 'item', k: k, x: x, y: y - 2.2, s: 1.7, a: 1 }, c = center(x, y);
+    V.cells[idx(x, y)] = sp; V.idle = 200; V.cues = 1;
+    tw(sp, { y: y, s: 1 }, 300, ease.inn).then(function () {
+      Snd.sfx.star(); shake(4); ring(c[0], c[1], '#ffc93c', 1.8, 480); burst(c[0], c[1], '#ffc93c', 20, 1.3);
+      var pad = V.pads[idx(x, y)]; pad.s = 0.8; tw(pad, { s: 1 }, 260, ease.back);
     });
   }
   function popIn(p, delay, dur) { wait(delay).then(function () { tw(p, { s: 1 }, dur, ease.back); }); }
@@ -572,20 +590,65 @@
     }
     bonusFx(c, e);
   }
-  // Frogs together: a big share of the goal at once, in a gush of gold.
+  // What a bonus adds to the task, beside the sign that counts it down: "+8". So the count always adds up for the player.
+  function plus(n) {
+    var g = $('goal'), old = g.querySelector('.plus'), el = document.createElement('i');
+    if (old) { n += +old.dataset.n; old.remove(); } // several in a row become one number
+    el.className = 'plus'; el.dataset.n = n; el.textContent = '+' + n; g.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1500);
+  }
+  // Frogs together: a good number at once, in a gush of gold.
   function doBoon(e) {
     var c = center(e.x, e.y);
     if (e.kind === 'quick') { Snd.sfx.quick(Math.min(6, e.streak - 1)); bonusFx(c, e); if (e.left !== undefined) setGoal(e.left); return; } // heard, and seen on the bar: nothing else
-    var n = { duo: 1, fight: 2, smash: 3 }[e.kind] || Math.min(3, 1 + 5 * e.bonus / S.need); // 'big': a long line with bonuses, as grand as what it adds
-    if (e.kind === 'big') { shake(3 + 3 * n); splashFx(c[0], c[1], 1.5 + n, 520); ring(c[0], c[1], '#ffffff', 0.8 + n * 0.6, 420); }
+    if (e.kind === 'bugs') { doBugs(c, e); return; }
+    if (e.kind === 'big') { bonusFx(c, e); if (e.left !== undefined) setGoal(e.left); return; } // a long line on a task pond: doBonus has made the splash
+    var n = { duo: 1, fight: 2, smash: 3 }[e.kind] || 1.5;
     ring(c[0], c[1], '#ffc93c', 1.2 + n * 0.7, 480); burst(c[0], c[1], '#ffc93c', 8 + n * 10, 1.1 + n * 0.25);
     bonusFx(c, e);
     if (e.left !== undefined) setGoal(e.left);
   }
+  // What the pickups of a line pay (core.js BUGS): one is a good splash of gold, and each one more makes it wilder.
+  // The points pop up under the bar, at the very top of the pond, bigger the more there were.
+  function doBugs(c, e) {
+    var n = Math.min(6, e.n);
+    ring(c[0], c[1], '#ffc93c', 1.2 + n * 0.75, 440 + 40 * n); burst(c[0], c[1], '#ffc93c', 10 + n * 9, 1 + n * 0.22);
+    if (n > 1) {
+      shake(4 + 4 * n); splashFx(c[0], c[1], 1.8 + n, 560);
+      for (var k = 1; k < n; k++) (function (k) { // one more wave of colour for each pickup past the first
+        wait(k * 90).then(function () { ring(c[0], c[1], COL[k % 4].main, 1.6 + k * 1.1, 520); burst(c[0], c[1], COL[k % 4].main, 14, 1.4 + 0.2 * k); Snd.sfx.starPop(Math.min(2, k - 1)); });
+      })(k);
+    }
+    if (n > 2) { V.flash = 0.12 * n; tw(V, { flash: 0 }, 320, ease.lin); Snd.sfx.smash(); }
+    bonusFx(c, e);
+    if (e.left !== undefined) setGoal(e.left);
+    floatText(W / 2, V.oy + V.cell * 0.6, '+' + e.bonusPts.toLocaleString('en-US') + ' points', n > 2 ? '#ffffff' : '#ffe27a', V.cell * (0.34 + 0.06 * n), 300 + 170 * n);
+  }
+  function doSun(e) { // a sunflower wakes up, or bursts: the blast and the bonus that follow come as events of their own
+    var sp = V.cells[idx(e.x, e.y)], c = center(e.x, e.y);
+    if (!sp || sp.kind !== 'sun') return;
+    if (!e.burst) { sp.n = e.n; Snd.sfx.bloom(4); ring(c[0], c[1], '#ffd23f', 1.1, 420); burst(c[0], c[1], '#ffd23f', 10, 1); sp.s = 0.7; tw(sp, { s: 1 }, 380, ease.back); return; }
+    Snd.sfx.star(); shake(12);
+    V.flash = 0.35; tw(V, { flash: 0 }, 320, ease.lin);
+    [0, 80, 170].forEach(function (ms, n) { wait(ms).then(function () { ring(c[0], c[1], ['#ffffff', '#ffd23f', '#ff9a3c'][n], 4.2 - n * 0.6, 560); }); });
+    burst(c[0], c[1], '#ffd23f', 40, 2.2); burst(c[0], c[1], '#ffffff', 16, 1.6);
+    sp.n = 1; tw(sp, { s: 2.1 }, 170, ease.out).then(function () { return tw(sp, { s: 0.3 }, 170, ease.inn); }).then(function () { sp.n = e.n; tw(sp, { s: 1 }, 300, ease.back); });
+  }
+  function doCrown(e) { // the crown has paid out and hops to the next frog
+    var a = V.frogs[e.from], c = center(a.x, a.y);
+    Snd.sfx.star(); shake(8);
+    ring(c[0], c[1], '#ffd23f', 2.6, 520); burst(c[0], c[1], '#ffd23f', 30, 1.8);
+    floatText(c[0], c[1] - V.cell * 1.1, '\u00d7' + Core.CROWN_MULT, '#ffd23f', V.cell * 0.8);
+    V.crown = { from: e.from, to: e.to, k: 0 };
+    var cr = V.crown;
+    wait(220).then(function () { return tw(cr, { k: 1 }, 460, ease.io); }).then(function () { var o = V.frogs[e.to], q = center(o.x, o.y); Snd.sfx.land(); ring(q[0], q[1] - V.cell * 0.5, '#ffd23f', 1.2, 380); });
+  }
   function bonusFx(c, e) { // what a bonus adds flies to the jar as gold drops; one that adds nothing there goes to the points
-    var to = e.bonus ? jarTip() : scoreTip(), n = e.bonus ? Math.min(e.kind === 'smash' || e.kind === 'big' ? 30 : e.kind === 'fight' ? 22 : 16, e.bonus) : 3, each = e.bonus / n;
+    var to = e.bonus ? jarTip() : scoreTip(), n = e.bonus ? Math.min(e.kind === 'smash' || e.kind === 'big' || e.kind === 'bugs' && e.n > 1 ? 30 : e.kind === 'fight' ? 22 : 16, e.bonus) : 3, each = e.bonus / n;
     addScore(e.bonusPts); if (e.eat) setEat(e.eat);
-    if (e.bonus) floatText(to[0], to[1] + V.cell * 0.75, '+' + e.bonus, '#ffc93c', V.cell * 0.46);
+    var add = S.eat ? e.bonus : e.got; // on a task pond the number goes beside the task
+    if (S.goal && !L.daily) { if (add > 0) plus(add); }
+    else if (e.bonus && !S.solo) floatText(Math.max(V.cell * 0.8, to[0]), to[1] + V.cell * 0.75, '+' + e.bonus, '#ffc93c', V.cell * 0.46);
     for (var k0 = 0; k0 < n; k0++) (function (m) {
       var orb = { x: c[0], y: c[1], col: '#ffc93c', r: V.cell * (e.bonus ? e.kind ? 0.16 : 0.12 : 0.06), t: 0 };
       var mx = (c[0] + to[0]) / 2 + (Math.random() - 0.5) * V.cell * 2.2, my = Math.min(c[1], to[1]) - V.cell * 0.5;
@@ -786,7 +849,7 @@
   // How long the pond has been the player's without a line begun: a quick start keeps the streak going (core.js hurry).
   // It stands still behind a menu or an explanation, and once the line has its first shape.
   function idle(dt) {
-    if (V && S && !S.over && !busy && !(drag && drag.path.length) && !$('game').hidden && $('intro').hidden && $('menu').hidden && $('movesPanel').hidden && !document.hidden) V.idle += dt;
+    if (V && S && !S.over && !busy && !V.pick && !(drag && drag.path.length) && !$('game').hidden && $('intro').hidden && $('menu').hidden && $('movesPanel').hidden && !document.hidden) V.idle += dt;
     else return;
     if (V.idle < 200) V.cues = 0;
     if ((!V.cues && V.idle >= 80 && V.idle < 1500) || (V.cues === 1 && V.idle > 5000 && V.idle < 1e8)) { V.cues = (V.cues || 0) + 1; cue(); }
@@ -968,12 +1031,39 @@
     });
   }
 
+  // After a Pond Smash: baby frogs (or what the pond asks for) rain down through the empty pond, and each one counts.
+  function doRain(e) {
+    var show = Math.min(30, e.n), step = 1000 / Math.max(12, show), all = [], g0 = V.jar;
+    if (!show) return Promise.resolve();
+    Snd.sfx.leap(5); shake(8);
+    for (var k = 0; k < show; k++) (function (k) {
+      var c = e.drops.length ? e.drops[Math.floor(k * e.drops.length / show)] : 2, kind = { rescue: 'baby', lotus: 'bud' }[S.goal] || 'bug';
+      if (S.goal === 'mud') c = 3; // water
+      if (S.eat) c = e.drops[(k * 7919) % e.drops.length];
+      var sp = { kind: kind, c: c, gold: S.goal === 'glow', open: kind === 'bud' ? 1 : 0, x: (k * 3 + (Math.floor(k / V.w) % 3)) % V.w, y: -(V.oy / V.ch) - 0.7, ph: k, s: 1.1, a: 1, flip: 0 };
+      all.push(wait(k * step).then(function () {
+        V.ghosts.push(sp);
+        return tw(sp, { y: V.h - 1 }, 520, ease.inn);
+      }).then(function () {
+        var q = center(sp.x, sp.y), i = k + 1;
+        ring(q[0], q[1], '#ffffff', 1.1, 260); burst(q[0], q[1], S.goal === 'glow' ? '#ffd23f' : '#bfeff5', 6, 1); Snd.sfx.tick(k % 16);
+        if (S.solo || S.goal === 'glow') setGoal(e.left + Math.round(e.n * (1 - i / show)));
+        setJar(Math.round(g0 + (e.jar - g0) * i / show));
+        if (k === show - 1 && e.eat) setEat(e.eat);
+        return tw(sp, { s: 0.3, a: 0 }, 150, ease.out);
+      }).then(function () { V.ghosts.splice(V.ghosts.indexOf(sp), 1); }));
+    })(k);
+    if (S.goal) wait(show * step * 0.5).then(function () { plus(e.n); });
+    else wait(show * step * 0.5).then(function () { floatText(W / 2, V.oy + V.cell * 0.6, '+' + e.n, '#ffc93c', V.cell * 0.7, 900); });
+    return Promise.all(all);
+  }
+
   // Everything a move does after its line, shown at once. The rules (core.js) have worked the whole chain out already:
   // splashes, powers, tumbles, a second round of all that. collapse() follows every shape through those events to where
   // it ends up. What is eaten goes in one burst, the rest drops straight to its last pad, and the pond is the player's
   // again about half a second after the line. The effects carry on over the top.
   function collapse(ev) {
-    var cells = V.cells.slice(), pops = [], late = [], fx = [], saved = [], ice = [], open = [], drops = [], paint = new Map(), runs = {}, meet = null, wave = 0;
+    var cells = V.cells.slice(), pops = [], late = [], fx = [], saved = [], ice = [], open = [], grown = [], drops = [], paint = new Map(), runs = {}, meet = null, wave = 0;
     var F = V.frogs.map(function (o) { return { x: o.x, y: o.y, leap: false }; }), seen = new Set(cells);
     function eaten(b) { var i = idx(b.x, b.y), sp = cells[i]; cells[i] = null; if (sp && seen.has(sp)) pops.push([b, sp]); else late.push(b); }
     ev.forEach(function (e) {
@@ -989,7 +1079,15 @@
           break;
         case 'paint': e.cells.forEach(function (q) { var sp = cells[idx(q.x, q.y)]; if (sp) paint.set(sp, q.to); }); fx.push(e); break;
         case 'ice': e.cells.forEach(function (q) { var sp = cells[idx(q.x, q.y)]; if (sp) ice.push([sp, q.n]); }); break;
-        case 'bloom': e.cells.forEach(function (q) { var sp = cells[idx(q.x, q.y)]; if (sp) open.push([sp, q.left]); }); break;
+        case 'bloom': e.cells.forEach(function (q) { i = idx(q.x, q.y); if (cells[i]) open.push([cells[i], q.left]); if (S.solo) cells[i] = null; }); break;
+        case 'sprout': // the next buds or muddy pads of a task pond
+          e.cells.forEach(function (q) {
+            i = idx(q.x, q.y);
+            if (S.goal === 'mud') { grown.push([null, i]); return; }
+            var bd = { kind: 'bud', open: 0, x: q.x, y: q.y, s: 0, a: 1, flip: 0, grow: true };
+            grown.push([bd, i, seen.has(cells[i]) ? cells[i] : null]); cells[i] = bd;
+          });
+          break;
         case 'saved': e.cells.forEach(function (q) { i = idx(q.x, q.y); if (cells[i]) saved.push([cells[i], q]); cells[i] = null; }); break;
         case 'drop':
           i = idx(e.x, e.y);
@@ -1002,7 +1100,7 @@
           e.falls.forEach(function (f, n) {
             if (f.frog !== undefined) F[f.frog].y = f.to; else cells[idx(f.x, f.to)] = moving[n];
           });
-          e.cells.forEach(function (q) { cells[idx(q.x, q.y)] = { kind: 'bug', c: q.c, gold: q.gold, x: q.x, y: null, ph: Math.random() * 6, s: 1, a: 1, flip: 0 }; });
+          e.cells.forEach(function (q) { cells[idx(q.x, q.y)] = { kind: q.baby ? 'baby' : 'bug', c: q.c, gold: q.gold, x: q.x, y: null, ph: Math.random() * 6, s: 1, a: 1, flip: 0 }; });
           break;
         case 'fight':
           e.cells.forEach(eaten);
@@ -1033,7 +1131,7 @@
     A.scale = 1; V.bigRun = false;
     var shown = 0; // effects that follow one another start a moment apart, so each can still be made out
     fx.forEach(function (e) {
-      var go = { bonus: doBonus, paint: doPaint, star: doStar, moves: doMoves, fly: doFly, blast: doBlast, rainbow: doRainbow, sweep: doSweep, mix: doMix, combo: doCombo, power: doPower, fight: doFight, boon: doBoon }[e.e];
+      var go = { bonus: doBonus, paint: doPaint, star: doStar, moves: doMoves, sun: doSun, crown: doCrown, fly: doFly, blast: doBlast, rainbow: doRainbow, sweep: doSweep, mix: doMix, combo: doCombo, power: doPower, fight: doFight, boon: doBoon }[e.e];
       if (!go) return;
       var bare = Object.assign({}, e, { cells: [] }), first = e.e === 'bonus' || e.e === 'mix', from = e.pk !== undefined && tray[e.pk];
       if (from) { fromTray(bare, go); return; }
@@ -1071,7 +1169,12 @@
       });
       open.forEach(function (q, n) {
         var sp = q[0], c = center(sp.x, sp.y);
-        wait(n * 60).then(function () { tw(sp, { open: 1 }, 380, ease.out); ring(c[0], c[1], '#ff9cc7', 1.3, 480); burst(c[0], c[1], '#ffd9ec', 12, 1.1); Snd.sfx.bloom(n * 2); setGoal(q[1]); });
+        if (S.solo) V.ghosts.push(sp);
+        wait(n * 60).then(function () {
+          ring(c[0], c[1], '#ff9cc7', 1.3, 480); burst(c[0], c[1], '#ffd9ec', 12, 1.1); Snd.sfx.bloom(n * 2);
+          if (!S.solo) { tw(sp, { open: 1 }, 380, ease.out); setGoal(q[1]); return; }
+          sp.s = 1; tw(sp, { open: 1 }, 260, ease.out).then(function () { V.ghosts.splice(V.ghosts.indexOf(sp), 1); hopToSign(sp, q[1]); }); // the flower leaves its pad and flies to the sign that counts it
+        });
       });
 
       // ---- and the rest drops straight to where it will stay
@@ -1103,7 +1206,7 @@
         });
       }
       for (var y = V.h - 1; y >= 0; y--) for (var x = 0; x < V.w; x++) {
-        var sp = cells[idx(x, y)]; if (!sp || (sp.kind === 'item' && !seen.has(sp))) continue;
+        var sp = cells[idx(x, y)]; if (!sp || ((sp.kind === 'item' || sp.grow) && !seen.has(sp))) continue;
         if (seen.has(sp)) {
           if (sp.x !== x || sp.y !== y) fall(sp, x, y, Math.min(320, 110 + 34 * Math.hypot(x - sp.x, y - sp.y)), START + (V.h - 1 - y) * 5, true);
           continue;
@@ -1115,6 +1218,19 @@
       }
       if (Object.keys(fresh).length) Snd.sfx.tumble();
       drops.forEach(function (q) { dropItem(q[0], q[1], q[2], cells); });
+      var soil = Math.max(last, START + 160); // the new ones come up once the pond is still
+      grown.forEach(function (q, n) {
+        var bd = q[0], at = bd ? cells.indexOf(bd) : q[1], old = q[2];
+        if (at < 0 || !bd && !S.mud[at]) { if (old) old.a = 0; return; } // gone again before it was seen
+        var gx = at % V.w, gy = Math.floor(at / V.w), gc = center(gx, gy);
+        if (bd) { bd.x = gx; bd.y = gy; bd.grow = false; }
+        if (old) { V.ghosts.push(old); tw(old, { a: 0, s: 0.5 }, 160).then(function () { V.ghosts.splice(V.ghosts.indexOf(old), 1); }); }
+        wait(soil + Math.min(200, n * 35)).then(function () {
+          ring(gc[0], gc[1], bd ? '#ff9cc7' : '#a9713d', 0.9, 320); burst(gc[0], gc[1], bd ? '#ffd9ec' : '#8a5c34', 7, 0.8); if (n < 3) Snd.sfx.arrive();
+          tw(bd || V.pads[at], bd ? { s: 1 } : { mud: 1 }, 240, bd ? ease.back : ease.out);
+        });
+      });
+      if (grown.length) last = Math.max(last, soil + 260);
       if (drops.length) last = Math.max(last, 60 + 360);
       saved.forEach(function (q, n) { // a baby frog drops to the bottom, then hops up into the sign that counts it
         var sp = q[0]; V.ghosts.push(sp);
@@ -1213,6 +1329,7 @@
     ev.slice(n).forEach(function (e) { // these three keep the pond to themselves
       if (e.e === 'gather') gathered = e; // shown with the smash that follows it
       else if (e.e === 'smash') { flush(); p = p.then(function () { V.hold = true; return doSmash(e, gathered); }).then(function () { V.hold = false; }); }
+      else if (e.e === 'rain') { flush(); p = p.then(function () { V.hold = true; return doRain(e); }).then(function () { V.hold = false; }); }
       else if (e.e === 'ripple') { flush(); p = p.then(function () { return doRipple(e); }); }
       else if (e.e === 'shuffle') { flush(); p = p.then(function () { return doShuffle(e); }); }
       else rest.push(e);
@@ -1234,6 +1351,7 @@
         var f = S.frogs[o.id]; if (o.x !== f.x || o.y !== f.y) { o.x = f.x; o.y = f.y; }
         setCharge(o, f.charge);
       });
+      if (S.mud && !S.over) V.pads.forEach(function (p, n) { if (!!p.mud !== !!S.mud[n]) tw(p, { mud: S.mud[n] }, 160); }); // and so is the mud
       if (S.over) { A.rush = false; held = null; }
       if (S.over === 'win') return wait(520).then(function () { V.frogs.forEach(calm); setJar(S.need); return winFlow(); });
       if (S.over === 'lose') return wait(420).then(loseFlow);
@@ -1400,31 +1518,6 @@
     for (var i = 1; i < h.pts.length; i++) trace(h.pts[i]);
     if (h.up) endLine(true);
   }
-  var ITEM_TIPS = {
-    bomb: 'A bomb beetle, left by a line of seven. It counts as any colour. Draw through it to blast every shape around.',
-    rainbow: 'A rainbow bug, left by a line of ten. It counts as any colour. Draw through it and the frog takes every shape of its own colour.',
-    paint: 'A paint flower. It counts as any colour. Draw through it to turn the shapes around into the frog\u2019s colour.',
-    fly: 'A dragonfly. It counts as any colour. Draw through it to catch every shape in that row and column.',
-    bounce: 'A bounce petal. Draw onto one and your line carries on from the other, right across the pond.',
-    moves: 'A lucky bubble. Draw through it for two more moves.',
-    star: 'A star. It counts as any colour. Draw through it and every shape counts double for that move.'
-  };
-  function itemTip() { // explains an item the first two times its kind waits on a pond
-    for (var i = 0; i < V.cells.length; i++) {
-      var sp = V.cells[i], k = sp && sp.kind === 'item' && sp.k;
-      if (!k || !ITEM_TIPS[k]) continue;
-      if (once(k)) return ITEM_TIPS[k];
-    }
-    return '';
-  }
-  // One line under the counters, the first two times each thing comes up.
-  function once(key) {
-    save.tips = save.tips || {};
-    if (V.tipped[key]) return true;
-    if ((save.tips[key] || 0) >= 2) return false;
-    V.tipped[key] = true; save.tips[key] = (save.tips[key] || 0) + 1; store();
-    return true;
-  }
   // ---------- first-time explanations ----------
   // The first time something new turns up (a pickup, a kind of pond piece, a meter), the
   // game stops for a moment: a spotlight on it and a card that says what it does. Tap and it
@@ -1435,44 +1528,59 @@
     ice: ['Frozen shapes', 'Frozen shapes can\u2019t be eaten. Draw a line right beside the ice, or splash it, to crack it open.'],
     ice2: ['Thick ice', 'Thick ice takes two cracks before the shape inside is free.'],
     baby: ['Baby frogs', 'Clear the shapes under a baby frog so it drops to the bottom. It slips past the big frogs.'],
+    sun: ['Sunflower', 'Draw past it twice and it bursts. Every shape around it is eaten and counts triple, with a bonus on top.'],
+    crown: ['Golden Crown', 'The frog with the crown counts triple on its next line, with a bonus on top. Then the crown hops to the nearest frog.'],
     bud: ['Lotus buds', 'End a line right beside a bud, or splash it, and it blooms.'],
-    eat: ['New Goal', 'Only these shapes fill the bar. Splashes and pickups count too.'],
+    eat: ['New Goal', 'Eat these and you win the pond. Each shape counts as one, also in a splash. Bonuses add a few extra.'],
     glow: ['Catch the Fireflies', 'Any frog can catch a golden firefly, with a line or a splash.'],
     quick: ['Quick streak', 'Start your next line within three seconds and it fills the bar a little more. Keep it up and it grows. Taking your time costs you nothing.'],
     team: ['Frog Teamwork', 'End a line right beside another frog. When they glow gold, the two will do a special move together. Every pair has its own: look under Frog Moves in the settings.'],
+    saved: ['Saved Bugs', 'These are yours to keep. Tap here to drop one on the pond when it gets hard. It lands somewhere random. Stars and the daily chest bring you more.'],
     gift: ['Win Streak', 'Three wins in a row! This pond starts with a free pickup. Win three more for the next one.'],
-    timed: ['Timed pond', 'Race the clock! Fill the jar before the time runs out. Moves don\u2019t run out here, so draw fast.'],
+    timed: ['Timed pond', 'Race the clock! Win before the time runs out. Moves don\u2019t run out here, so draw fast.'],
     gold: ['Golden firefly', 'A bonus: you don\u2019t need it to win. It counts as any colour. Catch all three and the pond ends with a Golden Feast.'],
-    bomb: ['Bomb beetle', 'Left by a line of seven. Counts as any colour. Draw through it to blast every shape around it.'],
+    bomb: ['Bomb beetle', 'Left by a line of seven. Counts as any colour. Draw through it to blast every shape within two pads.'],
     rainbow: ['Rainbow bug', 'Left by a line of ten. Counts as any colour. Draw through it and the frog takes every shape of its colour.'],
-    paint: ['Paint flower', 'Counts as any colour. Draw through it and the shapes around turn the frog\u2019s colour.'],
+    paint: ['Paint flower', 'Counts as any colour. Draw through it and every shape within two pads turns the frog\u2019s colour.'],
     fly: ['Dragonfly', 'Counts as any colour. Draw through it to catch its whole row and column.'],
-    moves: ['Lucky bubble', 'Draw through it for two more moves.'],
+    moves: ['Lucky bubble', 'Draw through it for two more moves, or five more seconds where a clock is running.'],
     star: ['Star', 'Counts as any colour. Draw through it and the whole line counts double, and so does everything after it that move.'],
-    mix: ['Combos', 'Take two or more pickups in one line and they go off together, each one more powerful.'],
+    bugs: ['Helper Bugs', 'Draw a line through a special bug to set it off. Tap the ? at the top to see what each one does.'],
+    mix: ['Combos', 'Every bug on a line fills the bar. Take two, three or four in one line and they go off together for a much bigger reward.'],
     ring: ['Power ring', 'The ring around a frog fills as it eats. When it is full, that frog\u2019s power goes off by itself.']
   };
+  // Only what stops a player who doesn't know it gets a card of its own. Everything else is behind the ? button, which
+  // shows a dot while something on the pond has not been looked up yet.
+  var CARDS = { sun: 1, crown: 1, ice: 1, timed: 1, bugs: 1, saved: 1 }, BUGS = ['bomb', 'fly', 'star', 'paint', 'rainbow', 'moves', 'gold'], MORE = ['mix', 'saved', 'ring', 'team', 'quick', 'gift'], PIECES = ['sun', 'crown', 'mud', 'baby', 'bud', 'ice', 'ice2', 'rock'];
   function seen(key) { save.seen = save.seen || {}; return !!(save.seen[key] || save.seen.all); }
-  function nextIntro() { // the first thing on screen that has not been explained yet
-    var found = null;
-    function want(key, at, el) { if (!found && !seen(key) && INTRO_TEXT[key]) found = { key: key, title: INTRO_TEXT[key][0], text: INTRO_TEXT[key][1], at: at, el: el }; }
+  function nextIntro() { // the first card this pond still needs
+    var found = null, news = V.news = V.news || {}; // V.news: what the ? button has to say about this pond
+    function want(key, at, el) {
+      news[key] = 1;
+      if (at && BUGS.indexOf(key) >= 0 && !L.tutor) want('bugs', at); // not in the middle of the first lesson
+      if (!found && CARDS[key] && !seen(key)) found = { key: key, title: INTRO_TEXT[key][0], text: INTRO_TEXT[key][1], at: at, el: el };
+    }
     if (V.mixed) want('mix'); // right after the first combo
     if (L.time) want('timed', null, $('moves'));
     if (V.fresh && !L.daily && !L.time && levelIndex >= 4) want('quick', null, $('jarBar'));
     if (V.gift) want('gift', V.gift);
+    if (V.fresh && !L.daily && window.FrogBugs && window.FrogBugs.shown()) want('saved', null, window.FrogBugs.button); // BUGS
     if (V.fresh && !L.daily && levelIndex >= 3) want('team', [S.frogs[0].x, S.frogs[0].y]);
-    for (var y = 0; y < S.h && !found; y++) for (var x = 0; x < S.w && !found; x++) {
+    for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
       var g = Core.at(S, x, y);
       if (S.mud && S.mud[y * S.w + x]) want('mud', [x, y]);
       if (!g) continue;
       if (g.t === 'rock') want('rock', [x, y]);
       else if (g.t === 'ice') want(g.n >= 2 ? 'ice2' : 'ice', [x, y]);
       else if (g.t === 'baby') want('baby', [x, y]);
+      else if (g.t === 'sun') want('sun', [x, y]);
       else if (g.t === 'bud') want('bud', [x, y]);
       else if (g.t === 'item') want(g.k, [x, y]);
       else if (g.t === 'bug' && g.gold) want('gold', [x, y]);
     }
+    if (S.crown !== undefined) want('crown', [S.frogs[S.crown].x, S.frogs[S.crown].y]);
     S.frogs.forEach(function (f) { if (V.frogs[f.id].charge >= 0.4) want('ring', [f.x, f.y]); });
+    $('btnHelp').classList.toggle('new', Object.keys(news).some(function (k) { return k !== 'bugs' && !seen(k); }));
     return found;
   }
   // A pond that asks for more than a full bar says so in the middle of the screen every time it starts, then the card
@@ -1483,8 +1591,9 @@
     var key = { rescue: 'baby', lotus: 'bud' }[S.goal] || S.goal, isNew = !seen(key), jar = 'assets/jar.webp' + VQ, rows;
     function row(pic, words) { return '<li><i>' + (pic ? '<img alt="" src="' + pic + '">' : '') + '</i><b>' + words + '</b></li>'; }
     if (S.eat) rows = S.eat.map(function (n, c) { return n ? row(D.tokenIcon(c, 64), 'Eat ' + n + ' ' + COLOUR_WORDS[c]) : ''; }).join('');
-    else rows = row(D.goalIcon(S.goal, 64), goalText(S.left)) + (S.goal === 'glow' ? '' : row(jar, 'Fill the Bar'));
-    showIntro({ key: key, title: 'To Win', text: isNew ? INTRO_TEXT[key][1] : '', rows: rows, bonus: L.gold.length ? 'Golden fireflies are a bonus' : '', into: $('goal'), auto: isNew ? 0 : 2600 }, go);
+    else rows = row(D.goalIcon(S.goal, 64), goalText(S.left)) + (S.goal === 'glow' || S.solo ? '' : row(jar, 'Fill the Bar')); // the Daily Challenge asks for both
+    var more = S.solo && S.total > (S.mud ? L.mud : L.babies || L.buds).length ? ' More come as you go.' : '';
+    showIntro({ key: key, title: 'To Win', text: isNew ? INTRO_TEXT[key][1] + more : '', rows: rows, bonus: L.gold.length ? 'Golden fireflies are a bonus' : '', into: $('goal'), auto: isNew ? 0 : 2600 }, go);
   }
   function introduce(done) {
     var it = !S.over && V.daily !== 'race' && nextIntro(); // DAILY: no explanations in the middle of a race
@@ -1540,13 +1649,6 @@
     box.addEventListener('pointerdown', close); window.addEventListener('keydown', key, true);
     if (it.auto) wait(it.auto).then(function () { if (!closed) close(); });
   }
-  function tipLine() {
-    var tip = $('tip'), text = itemTip();
-    if (!text && V.frogs.some(function (o) { return o.charge >= 0.4; }) && once('ring')) text = 'The ring around a frog fills as it eats. When it is full, that frog\u2019s power goes off by itself.';
-    tip.textContent = text; tip.hidden = !text;
-    if (text) $('toast').hidden = true;
-  }
-
   // ---------- finishing ----------
   // A win is kept the moment the last line is let go, not when the celebration ends: leaving or reloading in between used
   // to lose it. The finish is worked out on a copy, since the pond on screen still has to play it.
@@ -1561,6 +1663,7 @@
     if (F.golden) save.gold[i] = true;
     save.unlocked = Math.max(save.unlocked, Math.min(Core.LEVELS.length, i + 2));
     save.streak = (save.streak || 0) + 1;
+    if (window.FrogBugs) V.bugs = window.FrogBugs.won(F.stars); // BUGS
     save.at = Math.min(i + 1, Core.LEVELS.length - 1); // won: Resume goes to the pond after it
     store();
   }
@@ -1691,13 +1794,13 @@
   function showResult(won, F) {
     var last = levelIndex === Core.LEVELS.length - 1;
     $('resTitle').textContent = won ? (last ? 'River complete' : 'Pond clear') : V.outOfTime ? 'Out of time' : (S.moves > 0 ? 'No lines left' : 'Out of moves');
-    var full = S.jar >= S.need, share = Math.min(1, S.jar / S.need), own = S.eat || S.goal === 'glow', jobs = S.left ? goalText(S.left, S.eat) : '';
+    var full = S.jar >= S.need, share = Math.min(1, S.jar / S.need), own = S.eat || S.goal === 'glow', per = S.solo ? S.need / S.total : S.goal === 'glow' ? S.need / L.glow : 1, jobs = S.left ? goalText(S.left, S.eat) : '';
     $('resLine').textContent = won
       ? (V.timed ? F.spare * 5 + ' seconds' : F.spare + (F.spare === 1 ? ' move' : ' moves')) + ' left'
-      : (share >= 0.85 ? 'So close!' : share >= 0.5 ? 'More than halfway there.' : own ? 'Longer lines count for more.' : 'Longer lines fill the jar faster.') + (jobs ? ' Still to do: ' + jobs + '.' : '');
+      : (share >= 0.85 ? 'So close!' : share >= 0.5 ? 'More than halfway there.' : S.solo ? 'A line of five or more ends with a splash that helps.' : own ? 'Longer lines count for more.' : 'Longer lines fill the bar faster.') + (jobs ? ' Still to do: ' + jobs + '.' : '');
     // a lost pond shows how full the jar got; a won one counts up the points
     $('resJar').hidden = won; $('resScore').hidden = !won; $('result').classList.toggle('won', !!won);
-    var per = S.goal === 'glow' ? S.need / L.glow : 1; $('resJarNow').textContent = Math.min(S.jar, S.need) / per; $('resJarNeed').textContent = S.need / per;
+    $('resJarNow').textContent = Math.floor(Math.min(S.jar, S.need) / per); $('resJarNeed').textContent = S.need / per;
     $('resJarFill').style.height = $('resBar').style.width = '0%';
     if (won) { var cnt = { v: 0 }, endPts = V.score; $('resPts').textContent = '0'; tw(cnt, { v: endPts }, 900, ease.out, function () { $('resPts').textContent = Math.round(cnt.v).toLocaleString('en-US'); }); }
     else setTimeout(function () { $('resJarFill').style.height = $('resBar').style.width = Math.round(share * 100) + '%'; }, 250);
@@ -1718,6 +1821,7 @@
     var sk = save.streak ? (save.streak - 1) % 3 + 1 : 0, pips = ''; // the win streak: three lily pads to fill
     for (var q = 0; q < 3; q++) pips += '<i class="' + (q < sk ? 'on' : '') + (won && q === sk - 1 ? ' new' : '') + '"></i>';
     $('resStreak').innerHTML = '<span>' + (!won ? 'Win Streak' : save.streak > 3 ? 'Win Streak ' + save.streak : 'Win Streak') + '</span>' + pips + (sk === 3 ? '<em>Free Pickup Next Pond</em>' : '');
+    if (window.FrogBugs) window.FrogBugs.result(won, V.bugs); // BUGS
     $('btnNext').hidden = !won || last;
     $('againText').textContent = won ? 'Again' : 'Try again';
     $('btnAgain').classList.toggle('primary', !won || last);
@@ -1743,7 +1847,7 @@
       text = 'A line can turn any way, even corner to corner. The longer it is, the bigger the splash. Trace this one.';
     } else {
       V.tutor = null;
-      text = 'Now you. Find the longest line you can and fill the jar. Drag back to undo a step. Stuck? Tap Hint.';
+      text = 'Now you. Find the longest line you can and fill the bar. Drag back to undo a step. Stuck? Tap Hint.';
     }
     if (m) V.hint = { f: m.f, path: m.path, t: 0, demo: true };
     var key = 'tutor' + Math.min(t.step || 0, 2) + (V.tutor ? '' : 'x');
@@ -1896,7 +2000,7 @@
   }
   function render(t, dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var painted = D.background(ctx, W, H, V.night);
+    var painted = D.background(ctx, W, H, V.night, V.theme);
     if (!painted) {
       var g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#1d7f83'); g.addColorStop(1, '#0c4150');
@@ -1923,7 +2027,7 @@
       if (p.rock) D.rock(ctx, c[0], c[1], s * p.s); else D.pad(ctx, c[0], c[1], s * p.s, p.rot, p.bloom);
       if (p.mud > 0) D.mud(ctx, c[0], c[1], s * p.s, p.mud);
     }
-    if (V.night > 0) { ctx.fillStyle = 'rgba(12, 14, 60, ' + (0.3 * V.night) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
+    if (V.night > 0) { ctx.fillStyle = 'rgba(12, 14, 60, ' + (V.theme === null ? 0.3 : FA.ponds[V.theme].dusk) * V.night + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
 
     if (drag) { // the frog under the finger
       var df = V.frogs[drag.id]; c = center(df.x, df.y);
@@ -1968,6 +2072,7 @@
     function piece(q, px, py) {
       if (q.kind === 'bug') { D.bug(ctx, q.c, q.gold, px, py, q.ice > 0 ? s * 0.8 : s, t, q.ph); if (q.ice > 0) D.ice(ctx, px, py, s, q.ice); }
       else if (q.kind === 'baby') D.baby(ctx, px, py, s, t, q.ph);
+      else if (q.kind === 'sun') D.sun(ctx, px, py, s, q.n, t);
       else if (q.kind === 'bud') D.bud(ctx, px, py, s, q.open, t);
       else D.item(ctx, q.k, px, py, s, t);
     }
@@ -2005,6 +2110,10 @@
         ctx.rotate(t * 4 + dz); burstPath(5, s * 0.13, s * 0.06); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#072026'; ctx.lineWidth = s * 0.035; ctx.stroke(); ctx.fill(); ctx.restore();
       }
     });
+    if (V.crown && V.frogs[V.crown.to].a) {
+      var cw = V.crown, fa = V.frogs[cw.from], fb = V.frogs[cw.to], headOf = function (o) { return center(o.x + o.ox, o.y + (o.oy || 0) - o.z * 0.55 - 0.72); }, ha = headOf(fa), hb = headOf(fb);
+      D.bigCrown(ctx, ha[0] + (hb[0] - ha[0]) * cw.k, ha[1] + (hb[1] - ha[1]) * cw.k - Math.sin(Math.PI * cw.k) * s * (cw.from === cw.to ? 0 : 1.1), s, t);
+    }
     if (!dimmed) { dimPond(); backBursts(); }
     V.clouds.forEach(function (cl) { fightCloud(cl, s); });
     V.hops.forEach(drawSprite);
@@ -2096,7 +2205,7 @@
   // The clock of a timed pond. It stops for the explanation cards, the settings menu and a hidden tab.
   function tickClock(dt) {
     if (V && V.daily === 'race' && S && !$('game').hidden) { window.FrogDaily.tick(V, S, timeUp); return; } // DAILY: real time, never paused
-    if (!V || !V.timed || !V.clockOn || !S || S.over || $('game').hidden || !$('intro').hidden || !$('menu').hidden || !$('movesPanel').hidden || document.hidden || V.hold) return;
+    if (!V || !V.timed || !V.clockOn || !S || S.over || $('game').hidden || !$('intro').hidden || !$('menu').hidden || !$('movesPanel').hidden || !$('helpPanel').hidden || document.hidden || V.hold || V.pick) return; // V.pick: a saved bug is being chosen (BUGS)
     var was = Math.ceil(V.timeLeft);
     V.timeLeft = Math.max(0, V.timeLeft - dt / 1000);
     var now = Math.ceil(V.timeLeft);
@@ -2134,6 +2243,7 @@
     if (V && V.party && S) { V.party = 2; A.scale = Math.max(A.scale, 2); return; } // a tap hurries the party along
     if (!S || S.over || drag || held) return;
     var p = pointer(e);
+    if (V.pick) { window.FrogBugs.shut(); return; } // BUGS
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
     if (busy) { held = { pts: [p], up: false }; rush(); return; } // the last move hurries to its end, then this line starts
     var o = frogNear(p);
@@ -2175,12 +2285,13 @@
   $('btnShuffle').addEventListener('click', function () {
     Snd.start();
     if (!S || S.over || busy || drag || !$('intro').hidden) return;
+    if (V.pick) window.FrogBugs.shut(); // BUGS
     var ev = Core.reshuffle(S);
     if (!ev) { Snd.sfx.bonk(); var b = $('btnShuffle'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
     Snd.sfx.tap(); menu(false); setShuffles(S.shuffles);
     act(ev);
   });
-  function menu(open) { $('menu').hidden = !open; $('btnMenu').setAttribute('aria-expanded', String(open)); }
+  function menu(open) { if (open && V && V.pick) window.FrogBugs.shut();  $('menu').hidden = !open; $('btnMenu').setAttribute('aria-expanded', String(open)); }
   press('btnMenu', function () { menu($('menu').hidden); });
   $('btnHint').addEventListener('click', function () { menu(false); });
   $('btnRestart').addEventListener('click', function () { menu(false); });
@@ -2197,9 +2308,45 @@
     });
     $('movesPanel').hidden = false;
   });
+  // The ? button: what every bug does, the ones on this pond first. The words are the ones of the cards (INTRO_TEXT).
+  function helpIcon(k) {
+    var im = document.createElement('img'); im.alt = '';
+    if (k === 'rock' || k === 'ice' || k === 'ice2') {
+      var cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = 96;
+      if (k === 'rock') D.rock(x, 48, 48, 92); else { D.bug(x, 0, false, 48, 48, 66, 0, 0); D.ice(x, 48, 48, 88, k === 'ice' ? 1 : 2); }
+      return cv;
+    }
+    im.src = k === 'sun' || k === 'crown' ? D.art(k) + VQ : PICKUPS[k] ? D.itemIcon(k, 96) : k === 'gold' ? D.crownIcon(96) : k === 'ring' ? D.frogFace(2) : k === 'team' ? D.frogFace(1) : k === 'mix' || k === 'saved' ? D.itemIcon(k === 'mix' ? 'rainbow' : 'bomb', 96) : k === 'quick' ? 'assets/jar.webp' + VQ : k === 'gift' ? 'assets/lotus.webp' + VQ : D.goalIcon({ mud: 'mud', baby: 'rescue', bud: 'lotus' }[k], 96);
+    return im;
+  }
+  press('btnHelp', function () {
+    if (!V || !S || !$('intro').hidden) return;
+    menu(false);
+    var box = $('helpList'), news = V.news || {}; box.textContent = '';
+    function part(title, keys) {
+      if (!keys.length) return;
+      var h = document.createElement('li'); h.className = 'head'; h.textContent = title; box.appendChild(h);
+      keys.forEach(function (k) {
+        var li = document.createElement('li'), tx = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+        b.textContent = INTRO_TEXT[k][0]; sp.textContent = INTRO_TEXT[k][1]; tx.appendChild(b); tx.appendChild(sp);
+        if (news[k] && !seen(k)) li.className = 'new';
+        li.appendChild(helpIcon(k)); li.appendChild(tx); box.appendChild(li);
+      });
+    }
+    function here(k) { return !!news[k]; }
+    function away(k) { return !news[k]; }
+    part('On this pond', BUGS.concat(PIECES).filter(here));
+    part('Other bugs', BUGS.filter(away));
+    part('Good to know', MORE);
+    save.seen = save.seen || {}; Object.keys(news).concat(MORE).forEach(function (k) { save.seen[k] = 1; }); store();
+    $('btnHelp').classList.remove('new');
+    $('helpPanel').hidden = false; box.scrollTop = 0;
+  });
+  $('helpPanel').addEventListener('pointerdown', function (e) { e.stopPropagation(); if (e.target === $('helpPanel')) $('helpPanel').hidden = true; });
+  press('btnHelpClose', function () { $('helpPanel').hidden = true; });
   $('movesPanel').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   press('btnMovesClose', function () { $('movesPanel').hidden = true; });
-  press('btnMap', function () { $('movesPanel').hidden = true; menu(false); if (V && V.banked && S && $('result').hidden && !$('game').hidden) { skipParty(); return; } if (V && V.daily) window.FrogDaily.sure(function () { leave(); window.FrogDaily.leave(); }); else showMap(-1); }); // DAILY
+  press('btnMap', function () { $('movesPanel').hidden = true; $('helpPanel').hidden = true; menu(false); if (V && V.banked && S && $('result').hidden && !$('game').hidden) { skipParty(); return; } if (V && V.daily) window.FrogDaily.sure(function () { leave(); window.FrogDaily.leave(); }); else showMap(-1); }); // DAILY
   press('btnToMap', function () { showMap(-1); });
   press('btnAgain', function () { startLevel(levelIndex); });
   press('btnNext', function () { showMap(levelIndex + 1); });
@@ -2216,7 +2363,7 @@
   // ---------- river map ----------
   // The map is a stretch of river bigger than the screen. Drag it with a finger (or
   // the mouse, or scroll) to look around, and tap a pond to play it.
-  var FA = window.FROG_ASSETS || {}, MAP = D.art('map'), STOPS = FA.mapStops || [];
+  var MAP = D.art('map'), STOPS = FA.mapStops || [];
   var nodePos = [], world = { w: 0, h: 0, x: 0 }, cam = { x: 0, y: 0, vx: 0, vy: 0 }, mapDrag = null, mapMoved = false;
   var mapView = $('mapView'), river = $('river');
   // The map is one tall column: the islands stack upward, one screen wide each, and it scrolls up and down only.
@@ -2267,10 +2414,12 @@
   // Each island: a picture, its shape (width / height) and where its ponds sit, as [across, down] shares of
   // the picture, from the first pond to the last. assets.js islands lists them in order; without it the one
   // map picture repeats with mapStops.
-  function islandAt(k) {
-    var list = FA.islands && FA.islands.length ? FA.islands : null;
-    if (list && k < list.length) { var it = list[k]; return { pic: it.pic ? it.pic + VQ : MAP, shape: it.shape || FA.mapShape || 0.55, stops: it.stops && it.stops.length ? it.stops : STOPS, stones: !!it.stones, cut: !!it.pic }; }
-    return { pic: MAP, shape: FA.mapShape || 0.55, stops: STOPS.length ? STOPS : [[0.3, 0.85], [0.7, 0.68], [0.3, 0.5], [0.7, 0.32], [0.35, 0.15]] };
+  // The islands, from the first pond up: a part of PER ponds is drawn as whole islands of ten stones and a small one for the rest.
+  function islandAt(first) {
+    var list = FA.islands || [], it = list.length ? list[themeOf(first) % list.length] : null, left = PER - first % PER;
+    if (it && it.small && left <= it.small.stops.length) it = it.small;
+    if (it) return { pic: it.pic + VQ, shape: it.shape, stops: it.stops, stones: !!it.stones, cut: true, first: first, count: Math.min(it.stops.length, left) };
+    return { pic: MAP, shape: FA.mapShape || 0.55, stops: STOPS.length ? STOPS : [[0.3, 0.85], [0.7, 0.68], [0.3, 0.5], [0.7, 0.32], [0.35, 0.15]], first: first, count: 5 };
   }
   var CHAPTERS = ['Lily Shallows', 'Muddy Marsh', 'Frosty Pond', 'Lotus Garden', 'Frog King\u2019s Temple'];
   // The pond Resume and the map point to: the last one played, or the one after it once that is won (save.at, set in
@@ -2286,7 +2435,7 @@
   function buildMap() {
     var n = Core.LEVELS.length, vw = mapView.clientWidth || 360, i, k;
     var iw = Math.min(vw, 520), gap = Math.round(iw * 0.16), islands = [], placed = 0;
-    for (k = 0; placed < n; k++) { var isl = islandAt(k); isl.first = placed; isl.count = Math.min(isl.stops.length, n - placed); placed += isl.count; isl.h = iw / isl.shape; islands.push(isl); }
+    for (k = 0; placed < n; k++) { var isl = islandAt(placed); isl.count = Math.min(isl.count, n - placed); placed += isl.count; isl.h = iw / isl.shape; islands.push(isl); }
     // the first island is at the bottom, the last at the top
     var y = 40; for (k = islands.length - 1; k >= 0; k--) { islands[k].top = y; y += islands[k].h + gap; }
     world.w = iw; world.h = y + 30; world.x = Math.round((vw - iw) / 2);
@@ -2314,14 +2463,14 @@
       if (a && b && padPic) { // stepping pads across the water up to the next island
         for (var q = 1; q <= 4; q++) { var u = q / 5; deco('leaf step', a[0] + (b[0] - a[0]) * u + Math.sin(u * Math.PI) * iw * 0.12, a[1] + (b[1] - a[1]) * u, 28, padPic); }
       }
-      // the chapter sign: every ten ponds a new part of the river, with its stars
-      var ch = Math.floor(isl.first / 10);
-      if (isl.first % 10 === 0 || k === 0) {
-        var last = Math.min(n, (ch + 1) * 10), sign = document.createElement('div');
+      // the chapter sign: every PER ponds a new part of the river, with its stars
+      var ch = Math.floor(isl.first / PER);
+      if (isl.first % PER === 0) {
+        var last = Math.min(n, (ch + 1) * PER), sign = document.createElement('div');
         sign.className = 'chapter'; sign.style.top = (isl.top + isl.h + gap * 0.5) + 'px';
         sign.innerHTML = '<b></b><span><img alt="" src="' + (STAR || '') + '"><i></i></span>';
-        sign.querySelector('b').textContent = CHAPTERS[ch] || ('Ponds ' + (ch * 10 + 1) + '\u2013' + last);
-        sign.querySelector('i').textContent = starsIn(ch * 10, last) + ' / ' + (last - ch * 10) * 3;
+        sign.querySelector('b').textContent = CHAPTERS[ch] || ('Ponds ' + (ch * PER + 1) + '\u2013' + last);
+        sign.querySelector('i').textContent = starsIn(ch * PER, last) + ' / ' + (last - ch * PER) * 3;
         river.appendChild(sign);
       }
     });
@@ -2508,6 +2657,7 @@
       g.appendChild(s);
     }
   })();
+  D.looks.count = Math.min((FA.ponds || []).length, Math.ceil(Core.LEVELS.length / PER)); D.looks.next = themeOf(resumeAt());
   press('btnTitlePlay', function () { startLevel(resumeAt()); });
   press('btnTitleMap', function () { showMap(-1); });
   press('btnHome', function () { showTitle(); });
@@ -2517,6 +2667,6 @@
 
   // For checks in the browser console.
   function leave() { resetClock(); busy = true; S = null; $('game').hidden = true; $('map').hidden = true; $('title').hidden = true; } // DAILY
-  window.FrogPond = { showMap: showMap, showTitle: showTitle, leave: leave, layout: layout, shout: function (t) { Snd.sfx.ready(); note(t); }, // DAILY
+  window.FrogPond = { showMap: showMap, showTitle: showTitle, leave: leave, layout: layout, drop: dropBug, shout: function (t) { Snd.sfx.ready(); note(t); }, // DAILY
     introOpen: function () { return !$('intro').hidden; }, state: function () { return S; }, view: function () { return V; }, start: startLevel, draw: function (fid, path) { var ev = Core.draw(S, fid, path); if (!ev) return false; setMoves(S.moves); act(ev); return true; }, hint: showHint, line: function () { return drag; }, isBusy: function () { return busy; } };
 })();
