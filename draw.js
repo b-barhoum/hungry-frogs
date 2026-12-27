@@ -36,8 +36,10 @@
       else if (Array.isArray(v)) v.forEach(function (q) { walk(q, key); });
       else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], k); });
     })(ASSETS, '');
-    // Of the looks a pond can have (every 25 ponds another), the one to play next comes first, then the others the river has.
-    (ASSETS.ponds || []).slice(0, looks.count).forEach(function (q, n) { (n === looks.next ? first : later).push(q.pic); later.push(ASSETS.islands[n].pic, ASSETS.islands[n].small.pic); });
+    // Of the looks a pond can have (every 25 ponds another), the one to play next comes first, then its island and the look after
+    // it. The map fetches the other islands when they come near (ui.js), and a pond its own picture.
+    var P = ASSETS.ponds || [], I = ASSETS.islands || [], after = Math.min(looks.next + 1, looks.count - 1);
+    if (P[looks.next]) { first.push(P[looks.next].pic); later.push(I[looks.next].pic, P[after].pic, I[after].pic); }
     first.push('assets/pad.webp');
     function one() { done++; step(done, first.length + 1); if (done === first.length + 1) later.forEach(pic); }
     var bg = new Image(); bg.onload = bg.onerror = one; bg.src = 'assets/title-bg.webp'; // the style sheet's own picture, under the same name

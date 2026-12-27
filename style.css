@@ -377,7 +377,7 @@ body { font-weight: 500; }
 
 /* ---------- v23: the painted islands, water and first screen ---------- */
 /* the cut-out island floats on the water with a soft shadow under it */
-#river.art .island.cut { filter: drop-shadow(0 16px 14px rgba(4, 50, 70, 0.45)); }
+#river.art .island.cut { filter: none; } /* its shadow is in the picture */
 #water.art > div + div { opacity: 0.28; mix-blend-mode: overlay; transform-origin: 0 0; }
 /* ponds on the painted stones: the number sits on the stone itself */
 #river.art .node.stone { width: 58px; height: 42px; margin: -24px 0 0 -29px; background: none; filter: none; border-radius: 50%; }

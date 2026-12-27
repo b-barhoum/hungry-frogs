@@ -13,6 +13,11 @@
   var SAVE_KEY = 'frogpond.v1';
   var save = { stars: [], gold: [], best: [], unlocked: 1, sound: true, music: true, voice: true, lines: {} };
   try { var raw = localStorage.getItem(SAVE_KEY); if (raw) Object.assign(save, JSON.parse(raw)); } catch (e) { /* play without saving */ }
+  // The river has grown since this phone won what was then its last pond: open the next one, and let Resume go there.
+  (function () {
+    var u = save.unlocked, n = Core.LEVELS.length;
+    if (u < n && save.stars[u - 1]) { if (save.at === u - 1) save.at = u; save.unlocked = u + 1; }
+  })();
   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 
   // ---------- animation clock ----------
@@ -1031,31 +1036,56 @@
     });
   }
 
-  // After a Pond Smash: baby frogs (or what the pond asks for) rain down through the empty pond, and each one counts.
+  // After a Pond Smash: first every pickup the frogs gathered bursts in turn, "+39" beside it, and then baby frogs (or what the pond
+  // asks for) rain down through the empty pond. Everything that falls counts on the bar.
   function doRain(e) {
-    var show = Math.min(30, e.n), step = 1000 / Math.max(12, show), all = [], g0 = V.jar;
-    if (!show) return Promise.resolve();
-    Snd.sfx.leap(5); shake(8);
-    for (var k = 0; k < show; k++) (function (k) {
-      var c = e.drops.length ? e.drops[Math.floor(k * e.drops.length / show)] : 2, kind = { rescue: 'baby', lotus: 'bud' }[S.goal] || 'bug';
-      if (S.goal === 'mud') c = 3; // water
-      if (S.eat) c = e.drops[(k * 7919) % e.drops.length];
-      var sp = { kind: kind, c: c, gold: S.goal === 'glow', open: kind === 'bud' ? 1 : 0, x: (k * 3 + (Math.floor(k / V.w) % 3)) % V.w, y: -(V.oy / V.ch) - 0.7, ph: k, s: 1.1, a: 1, flip: 0 };
-      all.push(wait(k * step).then(function () {
-        V.ghosts.push(sp);
-        return tw(sp, { y: V.h - 1 }, 520, ease.inn);
-      }).then(function () {
-        var q = center(sp.x, sp.y), i = k + 1;
+    var kind = { rescue: 'baby', lotus: 'bud' }[S.goal] || 'bug', task = S.solo || S.goal === 'glow', g0 = V.jar, landed = 0, all = [];
+    var bugs = (e.bugs || []).slice(0, Math.ceil(e.n / Math.max(1, e.each))), gap = 300, after = bugs.length ? bugs.length * gap + 200 : 0;
+    var rest = Math.max(0, e.n - bugs.length * e.each);
+    if (!e.n) return Promise.resolve();
+    function count(n) { // n more of them have landed
+      landed = Math.min(e.n, landed + n);
+      var at = landed > e.n - 0.01 ? 1 : landed / e.n;
+      if (task) setGoal(e.left + Math.round(e.n * (1 - at)));
+      setJar(Math.round(g0 + (e.jar - g0) * at));
+      if (at === 1 && e.eat) setEat(e.eat);
+    }
+    function drop(k, x, y, worth, ms) {
+      var c = S.goal === 'mud' ? 3 : S.eat ? e.drops[(k * 7919) % e.drops.length] : e.drops.length ? e.drops[k % e.drops.length] : 2;
+      var sp = { kind: kind, c: c, gold: S.goal === 'glow', open: kind === 'bud' ? 1 : 0, x: x, y: y, ph: k, s: 1.1, a: 1, flip: 0 };
+      V.ghosts.push(sp);
+      return tw(sp, { y: V.h - 1 }, ms, ease.inn).then(function () {
+        var q = center(sp.x, sp.y);
         ring(q[0], q[1], '#ffffff', 1.1, 260); burst(q[0], q[1], S.goal === 'glow' ? '#ffd23f' : '#bfeff5', 6, 1); Snd.sfx.tick(k % 16);
-        if (S.solo || S.goal === 'glow') setGoal(e.left + Math.round(e.n * (1 - i / show)));
-        setJar(Math.round(g0 + (e.jar - g0) * i / show));
-        if (k === show - 1 && e.eat) setEat(e.eat);
+        count(worth);
         return tw(sp, { s: 0.3, a: 0 }, 150, ease.out);
-      }).then(function () { V.ghosts.splice(V.ghosts.indexOf(sp), 1); }));
-    })(k);
-    if (S.goal) wait(show * step * 0.5).then(function () { plus(e.n); });
-    else wait(show * step * 0.5).then(function () { floatText(W / 2, V.oy + V.cell * 0.6, '+' + e.n, '#ffc93c', V.cell * 0.7, 900); });
-    return Promise.all(all);
+      }).then(function () { V.ghosts.splice(V.ghosts.indexOf(sp), 1); });
+    }
+    bugs.forEach(function (name, n) { // spread over the pond, so no two go off in the same place
+      var x = (n * 3 + 1) % V.w, y = 1 + (n * 2) % 4, n0 = Math.min(e.each, e.n - n * e.each), show = Math.min(7, n0), c = center(x, y);
+      all.push(wait(n * gap).then(function () {
+        var sp = { kind: 'item', k: name, x: x, y: y, ph: 0, s: 0.4, a: 1, flip: 0 };
+        V.hops.push(sp);
+        return tw(sp, { s: 1.9 }, 200, ease.back).then(function () { V.hops.splice(V.hops.indexOf(sp), 1); });
+      }).then(function () {
+        Snd.sfx.boom ? Snd.sfx.boom() : Snd.sfx.leap(5); shake(9);
+        ring(c[0], c[1], '#ffc93c', 2.6, 420); ring(c[0], c[1], '#ffffff', 1.6, 300); burst(c[0], c[1], '#ffc93c', 18, 1.8); burst(c[0], c[1], '#ffffff', 8, 1.3);
+        floatText(c[0], c[1], '+' + n0, '#ffc93c', V.cell * 0.85, 700);
+        if (S.goal) plus(n0);
+        var out = [];
+        for (var k = 0; k < show; k++) out.push(drop(n * 7 + k, Math.max(0, Math.min(V.w - 1, x - 3 + k)), y, n0 / show, 330 + 45 * Math.abs(k - 3)));
+        return Promise.all(out);
+      }));
+    });
+    var show = Math.min(30, rest), step = 1000 / Math.max(12, show);
+    if (show) all.push(wait(after).then(function () {
+      Snd.sfx.leap(5); shake(8);
+      wait(show * step * 0.5).then(function () { if (S.goal) plus(rest); else floatText(W / 2, V.oy + V.cell * 0.6, '+' + rest, '#ffc93c', V.cell * 0.7, 900); });
+      var out = [];
+      for (var k = 0; k < show; k++) (function (k) { out.push(wait(k * step).then(function () { return drop(k, (k * 3 + (Math.floor(k / V.w) % 3)) % V.w, -(V.oy / V.ch) - 0.7, rest / show, 520); })); })(k);
+      return Promise.all(out);
+    }));
+    return Promise.all(all).then(function () { landed = e.n; count(0); });
   }
 
   // Everything a move does after its line, shown at once. The rules (core.js) have worked the whole chain out already:
@@ -2375,9 +2405,19 @@
   function camApply() { // held inside the ends of the river
     cam.x = 0; cam.y = Math.max(camLo(), Math.min(camHi(), cam.y)); camPlace();
   }
+  // An island's picture is large and has 25 buttons on it, so only those within a screen or so of the view are kept.
+  var mapIsles = [];
+  function islesNear() {
+    var h = mapView.clientHeight || 600;
+    mapIsles.forEach(function (isl) {
+      if (!isl.img) return;
+      var near = isl.top < cam.y + h * 2.2 && isl.top + isl.h > cam.y - h * 1.2;
+      if (near && !isl.on) { isl.on = true; isl.img.src = isl.pic; isl.nodes.forEach(function (b) { b.style.display = ''; }); } else if (!near && isl.on && (isl.top > cam.y + h * 6 || isl.top + isl.h < cam.y - h * 5)) { isl.on = false; isl.img.removeAttribute('src'); isl.nodes.forEach(function (b) { b.style.display = 'none'; }); }
+    });
+  }
   function camPlace() { // may sit a little past an end while it stretches and springs back
     river.style.transform = 'translate3d(' + world.x + 'px,' + (-cam.y) + 'px,0)';
-    waterPlace();
+    waterPlace(); islesNear();
   }
   // Past an end the map stretches less and less the further it is pulled, like a rubber band.
   function band(y) {
@@ -2415,15 +2455,14 @@
   // Each island: a picture, its shape (width / height) and where its ponds sit, as [across, down] shares of
   // the picture, from the first pond to the last. assets.js islands lists them in order; without it the one
   // map picture repeats with mapStops.
-  // The islands, from the first pond up: a part of PER ponds is drawn as whole islands of ten stones and a small one for the rest.
+  // The islands, from the first pond up: one long island for each part of PER ponds.
   function islandAt(first) {
     var list = FA.islands || [], it = list.length ? list[themeOf(first) % list.length] : null, left = PER - first % PER;
-    if (it && it.small && left <= it.small.stops.length) it = it.small;
     if (it) return { pic: it.pic + VQ, shape: it.shape, stops: it.stops, stones: !!it.stones, cut: true, first: first, count: Math.min(it.stops.length, left) };
     return { pic: MAP, shape: FA.mapShape || 0.55, stops: STOPS.length ? STOPS : [[0.3, 0.85], [0.7, 0.68], [0.3, 0.5], [0.7, 0.32], [0.35, 0.15]], first: first, count: 5 };
   }
   var FINAL = 'Final Challenge'; // the last pond of every part of the map (L.tough), the one hard pond that is announced
-  var CHAPTERS = ['Lily Shallows', 'Muddy Marsh', 'Frosty Pond', 'Lotus Garden', 'Frog King\u2019s Temple'];
+  var CHAPTERS = ['Lily Shallows', 'Muddy Marsh', 'Frosty Pond', 'Lotus Garden', 'Frog King\u2019s Temple', 'Autumn Harvest', 'Mushroom Hollow', 'Rosy Glacier', 'Dragon Lanterns', 'Blossom Garden', 'Ember Swamp', 'Royal Palace'];
   // The pond Resume and the map point to: the last one played, or the one after it once that is won (save.at, set in
   // startLevel and bankWin). A save from before version 34 has no such note: then it is the first pond not won yet, never
   // just the last one open, because some phones have all ponds open.
@@ -2442,7 +2481,7 @@
     var y = 40; for (k = islands.length - 1; k >= 0; k--) { islands[k].top = y; y += islands[k].h + gap; }
     world.w = iw; world.h = y + 30; world.x = Math.round((vw - iw) / 2);
     river.textContent = ''; river.style.width = iw + 'px'; river.style.height = world.h + 'px';
-    river.classList.add('art');
+    river.classList.add('art'); mapIsles = islands;
     nodePos = []; var onStone = [];
     islands.forEach(function (isl) { for (k = 0; k < isl.count; k++) onStone.push(isl.stones), nodePos.push([iw * isl.stops[k][0], isl.top + isl.h * isl.stops[k][1]]); });
     var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -2450,7 +2489,7 @@
     islands.forEach(function (isl, k) {
       if (isl.pic) {
         var im = document.createElement('img');
-        im.className = 'island' + (isl.cut ? ' cut' : ''); im.alt = ''; im.src = isl.pic; im.draggable = false;
+        im.className = 'island' + (isl.cut ? ' cut' : ''); im.alt = ''; isl.img = im; im.draggable = false;
         im.style.left = '0px'; im.style.top = isl.top + 'px'; im.style.width = iw + 'px'; im.style.height = isl.h + 'px';
         river.appendChild(im);
       }
@@ -2496,7 +2535,8 @@
         if (!bt.matches(':focus-visible')) return;
         var t = camOn(j); cam.y = t.y; cam.vx = cam.vy = 0; camApply();
       });
-      river.appendChild(bt);
+      river.appendChild(bt); bt.style.display = 'none';
+      islands.forEach(function (isl) { if (j >= isl.first && j < isl.first + isl.count) (isl.nodes = isl.nodes || []).push(bt); });
     });
     // the bars over the map: stars for the whole river, and a big button for the next pond
     $('mapStars').textContent = starsIn(0, n) + ' / ' + n * 3;

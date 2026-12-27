@@ -1,9 +1,9 @@
 {
- "release": 1798362201,
+ "release": 1798372738,
  "needs": 7,
- "id": "51f46a33cb7210d0",
- "game": "39",
- "rules": "ba280217da",
+ "id": "1e065d4c2c722d02",
+ "game": "40",
+ "rules": "39e667b783",
  "files": [
   {
    "path": "app-bridge.js",
@@ -12,8 +12,8 @@
   },
   {
    "path": "assets.js",
-   "size": 7577,
-   "sha": "d699163e944b1ef6cc7bc6ced57dec5cc53f87a322b2002ac6a5b048433ab592"
+   "size": 12329,
+   "sha": "e0f8448466484342e2c0e7444b22cee02fd7e947fe5b91ee9bd9f3dbd65bc003"
   },
   {
    "path": "assets/baby-frog.webp",
@@ -36,6 +36,21 @@
    "sha": "11b9607c5381dd6286e75ba26cafa67ca18a88e7453c9a179d117fcfce50a022"
   },
   {
+   "path": "assets/bg-pond-10.jpg",
+   "size": 131861,
+   "sha": "d9989f81bbe4d30c45fd93d814b6cc2a67daccc6a05b601ec21ae61e55988c19"
+  },
+  {
+   "path": "assets/bg-pond-11.jpg",
+   "size": 127906,
+   "sha": "a531253c87f590326c69dd732c3bd2f9e2c69f66a7b694c1d785282fc0014cc1"
+  },
+  {
+   "path": "assets/bg-pond-12.jpg",
+   "size": 167535,
+   "sha": "6119c228220c0c7b2ef9314fb2e6f3d0be93b32c28e9d5cfec8cccd7cc12b0b5"
+  },
+  {
    "path": "assets/bg-pond-2.jpg",
    "size": 127954,
    "sha": "9d74ccdad862b08a3792466eabc54d580188fc57807576203cfc7b7b98a11219"
@@ -54,6 +69,26 @@
    "path": "assets/bg-pond-5.jpg",
    "size": 156247,
    "sha": "c06bf88617e382597dda4912b92dabd0724bbd61db4ef18a7dcf5dd2f11b6eb8"
+  },
+  {
+   "path": "assets/bg-pond-6.jpg",
+   "size": 133408,
+   "sha": "aa8ae3f1922b87f56216bd6bc120ab956da0ab2f11239a484f44eaa866eee3a9"
+  },
+  {
+   "path": "assets/bg-pond-7.jpg",
+   "size": 141735,
+   "sha": "49063e5731d6f69feace5648702215baf22d08fa768be1518d9de263b253eb12"
+  },
+  {
+   "path": "assets/bg-pond-8.jpg",
+   "size": 130632,
+   "sha": "73542ede0280c4dfaf15b53e0eb40579b5a2d90888644ed7c9a7c3b282f7f304"
+  },
+  {
+   "path": "assets/bg-pond-9.jpg",
+   "size": 147151,
+   "sha": "bae35227cadd5a8ccb772bbc25dd9dacc0cbdf798589daf2e005d045ca77ed33"
   },
   {
    "path": "assets/bug-blue.webp",
@@ -181,54 +216,64 @@
    "sha": "99a78cac60754df0e88c1f6049b54476c0bf74ad0aa1aca2fb1c58e2b457ebeb"
   },
   {
-   "path": "assets/island-1-short.webp",
-   "size": 118192,
-   "sha": "28e9df97ad6fb579bf77b509a7d8b437ff905162c4243b39488d998d724bfb4f"
+   "path": "assets/isle-1.webp",
+   "size": 404990,
+   "sha": "23859864a678bcdba85e0a9288749660591c08955c4023f30758fc4fa3962fbe"
   },
   {
-   "path": "assets/island-1.webp",
-   "size": 236804,
-   "sha": "72d81795b61c4e9930758e4139d11ab70def29d58248b77435ffed325ead9151"
+   "path": "assets/isle-10.webp",
+   "size": 400142,
+   "sha": "af4e8c20ce364164a243628e75674e4224e32841e70ef39cd5342f740c5b7c72"
   },
   {
-   "path": "assets/island-2-short.webp",
-   "size": 142446,
-   "sha": "7d0603c0b328ad7b2ad73421ea79390a1cacf812af28d0d05584bbb47f8535dd"
+   "path": "assets/isle-11.webp",
+   "size": 431136,
+   "sha": "ad9ef81e631eda63c18560a2763ac72059f0f1ce7fb36393fa8183ecc1856bf4"
   },
   {
-   "path": "assets/island-2.webp",
-   "size": 283434,
-   "sha": "0c15c691bc473de9155bbe28f7363ebd45852084e4bff24b9baf16e46412f365"
+   "path": "assets/isle-12.webp",
+   "size": 518936,
+   "sha": "9fd8aeb16db1305e2d3db0e724311e997bfd6d8e013e22d189ed439574325a97"
   },
   {
-   "path": "assets/island-3-short.webp",
-   "size": 128060,
-   "sha": "fe3980e430738f044d53f1240acc3369eb8b0b6379c1f5872311415ff5dd7089"
+   "path": "assets/isle-2.webp",
+   "size": 481418,
+   "sha": "2c8ad487bfc8f1be11882d334f8e5b39ec2e4f839e0cafc091219c4878a55f55"
   },
   {
-   "path": "assets/island-3.webp",
-   "size": 254674,
-   "sha": "04bf962a3d3d2f6ba55730d76c62e9e57debf7b5ed73547152de8d60560852e4"
+   "path": "assets/isle-3.webp",
+   "size": 417696,
+   "sha": "4e50a9a292bf17da03e5dad77b55bb3a6fbad2bdbe95a5e4dbec0f2b43054bf0"
   },
   {
-   "path": "assets/island-4-short.webp",
-   "size": 131332,
-   "sha": "6b28eefd30df141e306389ffbd3e2524957ff31cc7941b202df14deef2bc7095"
+   "path": "assets/isle-4.webp",
+   "size": 430556,
+   "sha": "ae079997450ae903a9ec70dc1e570f43428726a4d12beefdf4927ef1a462d2f5"
   },
   {
-   "path": "assets/island-4.webp",
-   "size": 267564,
-   "sha": "55bf95b98233931c3488dfa21cf14bd7ec7875d6423b593f08f9cbf6ee02b3a7"
+   "path": "assets/isle-5.webp",
+   "size": 524162,
+   "sha": "62eb5fef38f3761e1521e62392f4dc846066f8e8caff975b78672073f4d311c5"
   },
   {
-   "path": "assets/island-5-short.webp",
-   "size": 175982,
-   "sha": "b3eaa2aa8bd927fd6a772efd6b2e6664fdc27c93926ca990a30cfcf56791ff8f"
+   "path": "assets/isle-6.webp",
+   "size": 407048,
+   "sha": "25f43e642d968a141803b2f2bc058178cf0eb8ee938457ebbff31ad5899db70e"
   },
   {
-   "path": "assets/island-5.webp",
-   "size": 346234,
-   "sha": "66b5cefb36eb86ddbdd2e73cfea9b911493d43e642c7d158d5a8323e7d98d751"
+   "path": "assets/isle-7.webp",
+   "size": 485136,
+   "sha": "aac6692cf38210507c6bae5bb04ba49235b90663525292c1fbbb6a244e7f3226"
+  },
+  {
+   "path": "assets/isle-8.webp",
+   "size": 367436,
+   "sha": "f87019de6023ba92d2e77ed5ce16026a3054ba0784096ef1f572ee6fd0ca2e1b"
+  },
+  {
+   "path": "assets/isle-9.webp",
+   "size": 449954,
+   "sha": "21dfe7898f099f600e4703ce2ce830a9f7f0680f2a579f23ddf1a938968fe529"
   },
   {
    "path": "assets/item-bomb.webp",
@@ -462,8 +507,8 @@
   },
   {
    "path": "core.js",
-   "size": 100914,
-   "sha": "50430e84ee413944991ebe5ab32bda1dac0b7bea9fbace85bf1d815442da8526"
+   "size": 105403,
+   "sha": "ee2876fc55492620cff5fa4d242ff97c980fa3c7f0be2679707be2d0d5d50cae"
   },
   {
    "path": "daily-level.js",
@@ -482,8 +527,8 @@
   },
   {
    "path": "draw.js",
-   "size": 37590,
-   "sha": "a5e3e1e90cbc034258977c1cebb1777fe8050d87ea6b2eea95490143a3d115f7"
+   "size": 37733,
+   "sha": "a35f81baf10d596e3518a68aebcf66211f220024ceb8158d1ace05952981e124"
   },
   {
    "path": "friends.css",
@@ -497,18 +542,23 @@
   },
   {
    "path": "index.html",
-   "size": 15486,
-   "sha": "28ae433e7dfec457fed8eea5382006881f87707aa94cbed42fe94ced22b0d805"
+   "size": 15519,
+   "sha": "b6c42ee99a0562e8722745207a514d38bb580f7f9773c9f5092138e352e642b4"
   },
   {
    "path": "pictures.js",
-   "size": 7553109,
-   "sha": "791738a64adc6a01d1e7173ebb69bbc3d66a9c8765f98991c094fe09c5ea8a28"
+   "size": 6080271,
+   "sha": "dd0e41603ea2257b0cb699807c645d310652e5d0b5a7dfc60671c7b95947b17e"
+  },
+  {
+   "path": "ponds.js",
+   "size": 30682,
+   "sha": "f547dead81c81ca63fffae78e21d2a1bff9c9219d0cd8b7260bb01a26a5841b0"
   },
   {
    "path": "rules.js",
    "size": 71,
-   "sha": "79cd5747679f908c7bdec3914134bbbfe84f361c6af79525b6a1994e5a8dd440"
+   "sha": "438811543e4d47b641951c5f9757838f2257890434cf6e6f4bd2c9aa190b7ba4"
   },
   {
    "path": "scores-config.js",
@@ -522,13 +572,13 @@
   },
   {
    "path": "style.css",
-   "size": 75470,
-   "sha": "73565e85981604717570068d6a3853b650d985c4c419092b3ab657e36e112607"
+   "size": 75463,
+   "sha": "dbf33e9e7eb9d45bb40f2f3e203ddcd5b5c414fe768b23c0e247d038cd65c19b"
   },
   {
    "path": "ui.js",
-   "size": 173823,
-   "sha": "89e1ef6221bb1633968f196f7eafb7ca14205180c6ea240822b02d59a4900c2c"
+   "size": 176703,
+   "sha": "207c492e7606fdec39e495c5b26ff08b2cfce51c9976e8c00e737d21c9639d55"
   }
  ]
 }

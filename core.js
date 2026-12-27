@@ -97,7 +97,7 @@
     rescue: 'Baby frogs are stuck! Clear the shapes under them so they drop to the bottom. Save them all to win.',
     lotus: 'A lotus bud opens when a line ends right beside it, or a splash reaches it. Open them all to win.'
   };
-  function dress(L, kind, k, seed) {
+  function dress(L, kind, k, seed, ice) { // ice: [how many, layers], for the ponds after 50
     var taken = {};
     function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
     L.rocks.forEach(function (r) { taken[r[0] + ',' + r[1]] = true; });
@@ -113,7 +113,7 @@
       return out;
     }
     L.kind = kind;
-    if (kind === 'plain') return;
+    if (kind === 'plain' && !ice) return;
     L.tip = TIPS[kind];
     if (kind.slice(0, 3) === 'eat') {
       var cols = +kind[3] || 1; kind = L.kind = 'eat'; L.goal = 'eat'; L.tip = TIPS.eat; L.gold = []; L.eat = [0, 0, 0, 0];
@@ -130,6 +130,7 @@
     if (L.goal === 'mud') L.spots = L.mud.concat(many(6, 0, L.h - 1));
     if (L.goal === 'rescue') L.spots = L.babies.concat(many(6, 0, 1));
     if (L.goal === 'lotus') L.spots = L.buds.concat(many(6, 1, L.h - 2));
+    if (ice) L.ice = many(ice[0], 1, L.h - 1).map(function (q, i) { return [q[0], q[1], ice[1] > 1 && i % 2 === 0 ? 2 : 1]; });
     L.moves += kind === 'rescue' ? 2 : 1;
     L.need = Math.round(L.need * (kind === 'ice' ? 1 : 0.85) / 5) * 5;
   }
@@ -189,6 +190,7 @@
   // Twists: a surprise on about one pond in five, never two on a pond and never on a daily pond.
   // sun: sunflowers that stand on their pads like stones. A line passing beside one wakes it; after SUN_LINES lines it
   // bursts, catches every shape within SUN_REACH pads, SUN_MULT times over, and adds a bonus, and closes again.
+  // both: sunflowers and a crown on one pond, from pond 226 on.
   // crown: one frog wears the crown. Its line counts CROWN_MULT times and adds a bonus, then the crown hops to the frog nearest to it.
   // They have to feel big or they are only in the way: these lines fill about three times as much as an ordinary one.
   var TWISTS = {}; // none on the first 50 ponds, they come later. A pond's number: 'sun' or 'crown'
@@ -258,6 +260,27 @@
     return M;
   }
 
+  // The ponds after 50 are in ponds.js, which hands them over one at a time, so that a change to them leaves this file, and with
+  // it the score server, alone. P: { name, kind (as in ORDER), ice: [how many, layers], twist, time or moves, need (as in NEEDS),
+  // points, layouts, tough }. The rest of the recipe is that of ponds 11 to 50.
+  function addPond(P) {
+    var n = LEVELS.length, k = n - 10, seed = 9001 + n * 7919, kinds = ['paint', 'star', 'fly', P.time ? 'moves' : 'bomb'];
+    var die = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    var L = { name: P.name, w: 7, h: k % 2 ? 9 : 8, rocks: [], need: 400, moves: P.moves || 20, clump: 0.14, pre: [], stars: [5, 7], tip: '', tough: !!P.tough,
+      frogs: SPOTS[k % SPOTS.length].map(function (q, c) { return [(c + k) % 4, q[0], q[1]]; }).sort(function (a, b) { return a[0] - b[0]; }),
+      marks: [0.2, 0.4, 0.6, 0.8].map(function (at, i) { return [at, kinds[(k + i * 2 + Math.floor(die() * 2)) % 4]]; }), gold: [0.08, 0.36, 0.62] };
+    LEVELS.push(L);
+    dress(L, P.kind, k, 5003 + n * 977, P.ice);
+    if (!L.goal) L.tip = '';
+    var last = ['rainbow', 'fly', 'star'][n % 3], one = !P.time && !P.twist && !P.tough && n % 2; // a lucky bubble is worth two moves: one at most, on some ponds
+    L.pre = L.pre.map(function (q) { return q[0] === 'moves' && !P.time ? [last].concat(q.slice(1)) : q; });
+    if (one) L.marks[n % 4] = [L.marks[n % 4][0], 'moves'];
+    L.moves = P.moves || 20; if (P.time) L.time = P.time;
+    if (P.twist) L.twist = P.twist;
+    size(L, P.need); L.points = P.points || [0, 0, 0]; LAYOUTS[n] = P.layouts || null;
+    return L;
+  }
+
   // seed: the shapes' colours. layout: which of the pond's layouts to use; left out, the seed picks one.
   function newGame(index, seed, layout) {
     var L = LEVELS[index], all = L.daily ? [0] : [0].concat(LAYOUTS[index] || []);
@@ -277,10 +300,15 @@
     });
     L.pre.forEach(function (p) { put(S, p[1], p[2], { t: 'item', k: p[0] }); });
     (L.buds || []).forEach(function (b) { put(S, b[0], b[1], { t: 'bud' }); });
-    (L.babies || []).forEach(function (b) { put(S, b[0], b[1], { t: 'baby' }); });
+    if (L.daily) (L.babies || []).forEach(function (b) { put(S, b[0], b[1], { t: 'baby' }); });
     (L.ice || []).forEach(function (b) { put(S, b[0], b[1], { t: 'ice', n: b[2], c: bugColour(S, b[0], b[1]) }); });
     if (L.mud) { S.mud = new Array(L.w * L.h).fill(0); L.mud.forEach(function (m) { S.mud[m[1] * L.w + m[0]] = 1; }); }
     if (L.twist) twist(S, L.twist);
+    if (!L.daily && L.babies) { // baby frogs start somewhere else on every try
+      var free = [];
+      for (var i = 0; i < S.w * BABY_ROWS; i++) if (!S.grid[i]) free.push({ x: i % S.w, y: Math.floor(i / S.w) });
+      nursery(S, free, L.babies.length).forEach(function (c) { put(S, c.x, c.y, { t: 'baby' }); });
+    }
     S.left = S.total = S.eat ? L.need : L.glow || (L[TASKS[S.goal]] || []).length;
     for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
       if (!at(S, x, y)) put(S, x, y, { t: 'bug', c: bugColour(S, x, y), gold: false });
@@ -295,8 +323,25 @@
     if (!L.daily && TASKS[S.goal]) { S.solo = true; S.credit = 0; S.left = S.total = L.many; S.need = S.total * GLOW; }
     return S;
   }
+  // Where the next n baby frogs go, out of these free pads: by chance, in the top rows, each in a column without a baby if there is one,
+  // and with at least three loose pads to fall through.
+  var BABY_ROWS = 4;
+  function nursery(S, cells, n) {
+    var taken = {}, out = [];
+    S.grid.forEach(function (g, i) { if (g && g.t === 'baby') taken[i % S.w] = true; });
+    cells = cells.filter(function (c) {
+      var under = 0; for (var y = c.y + 1; y < S.h; y++) if (!fixed(at(S, c.x, y))) under++;
+      return c.y < BABY_ROWS && under >= 3;
+    });
+    while (out.length < n && cells.length) {
+      var open = cells.filter(function (c) { return !taken[c.x]; }), c = pick(S, open.length ? open : cells);
+      taken[c.x] = true; out.push(c); cells = cells.filter(function (q) { return q !== c; });
+    }
+    return out;
+  }
   function twist(S, kind) {
-    if (kind === 'crown') { S.crown = Math.floor(rnd(S) * S.frogs.length); return; }
+    if (kind !== 'sun') S.crown = Math.floor(rnd(S) * S.frogs.length);
+    if (kind === 'crown') return;
     var spots = [], suns = [];
     for (var y = 1; y < S.h - 1; y++) for (var x = 0; x < S.w; x++) { // on a free, clean pad, a step away from the frogs
       if (!at(S, x, y) && !(S.mud && S.mud[y * S.w + x]) && !anyFrogTouches(S, x, y)) spots.push([x, y]);
@@ -420,7 +465,10 @@
   // What rains down after a Pond Smash has cleared the pond: baby frogs, lotus flowers, fireflies, water that washes pads, or
   // shapes (of every colour still asked for), and pick more for each pickup the frogs gathered. Feedback: "when i get the frog
   // smash it should clear the screen and drop extra frogs".
-  var RAIN = { rescue: 12, lotus: 14, mud: 24, glow: 12, eat: 20, plain: 80 };
+  // Version 40, "when im getting pond smash and collecting all the bonuses, are they going off?": both grow with the goal, so a smash is
+  // as big an event on pond 300 as on pond 30. The rain is at least RAIN_SHARE of it, and every pickup the frogs gathered bursts into a
+  // PICK_SHARE batch of its own (never less than pick in EXTRA and JOB), with its number on the screen.
+  var RAIN = { rescue: 12, lotus: 14, mud: 24, glow: 12, eat: 20, plain: 80 }, RAIN_SHARE = 0.16, PICK_SHARE = 0.03;
   var BUGS_PTS = [0, 500, 3000, 10000, 25000, 60000, 100000];
   function extra(S, kind, n) {
     var v = (S.solo || S.goal === 'glow' ? JOB : EXTRA)[kind];
@@ -471,10 +519,13 @@
     if (n && S.goal === 'mud') cells = all.map(function (q) { wash(S, q[0], q[1]); return { x: q[0], y: q[1], left: S.left }; });
     else if (n && S.goal === 'lotus') cells = open(S, all);
     else if (n) cells = all.map(function (q) { put(S, q[0], q[1], null); did(S); return { x: q[0], y: q[1], left: S.left }; });
+    // A crown or a sunflower can be worth more of them than are on the pond: the rest counts at once, or the bar would run ahead of the sign.
+    var over = LEVELS[S.level].twist ? Math.min(S.left, Math.floor(S.credit + 1e-6)) : 0;
+    for (var o = 0; o < over; o++) { S.credit--; did(S); }
     tally(S);
     if (n) ev.push({ e: { mud: 'wash', lotus: 'bloom', rescue: 'saved' }[S.goal], cells: cells, left: S.left });
     var e = { e: 'boon', kind: kind, x: x, y: y, bonus: S.jar - before, bonusPts: pts || 0, jar: S.jar, left: S.left };
-    if (n) e.got = n;
+    if (n + over) e.got = n + over;
     if (bugs) e.n = bugs;
     if (kind === 'quick') e.streak = S.streak;
     if (e.bonus > 0 || pts) ev.push(e);
@@ -1058,7 +1109,8 @@
       }
     }
     var babies = S.goal === 'rescue' && cells.length ? short(S) : 0; // the next babies come in at the top, with the new shapes
-    if (babies > 0) cells.filter(function (c) { return c.y < 2; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (c) {
+    if (babies > 0 && !L.daily) nursery(S, cells, babies).forEach(function (c) { c.baby = true; put(S, c.x, c.y, { t: 'baby' }); });
+    else if (babies > 0) cells.filter(function (c) { return c.y < 2; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (c) {
       if (babies > 0 && !cells.some(function (q) { return q.baby && q.x === c.x; })) { c.baby = true; put(S, c.x, c.y, { t: 'baby' }); babies--; }
     });
     var kin = cells.filter(function (c) { return !c.baby; });
@@ -1373,8 +1425,8 @@
       if (specials) boon(S, 'bugs', f.x, f.y, ev, extra(S, 'bugs', specials), specials);
     }
     if (S.crown === fid) pass(S, f, ev);
-    if (LEVELS[S.level].twist === 'sun') shine(S, f, path, ev);
-    S.held = pocket.length;
+    if (LEVELS[S.level].twist && LEVELS[S.level].twist !== 'crown') shine(S, f, path, ev);
+    S.held = LEVELS[S.level].daily ? 0 : pocket.map(function (q) { return q.k; }); // they join a Pond Smash this line makes
     if (!done(S)) teamwork(S, f, ev);
     settle(S, fid, ev);
     // On the last move a ring that filled too late still gets its power.
@@ -1579,20 +1631,22 @@
     ev.push({ e: 'smash', frogs: group, x: cx, y: cy, rounds: rounds, scatter: scatter });
     if (S.mud) S.mud.forEach(function (m, i) { var x = i % S.w, y = Math.floor(i / S.w); if (wash(S, x, y)) mud.push({ x: x, y: y, left: S.left }); });
     if (mud.length) ev.push({ e: 'wash', cells: mud });
-    var picks = LEVELS[S.level].daily ? 0 : took.length + (S.held || 0); S.held = 0;
+    var held = S.held || []; S.held = 0;
     if (LEVELS[S.level].daily) { boon(S, 'smash', cx, cy, ev); return; }
     if (S.goal === 'rescue') { // no baby is left behind
       var home = [];
       S.grid.forEach(function (g, i) { if (g && g.t === 'baby') { S.grid[i] = null; did(S); home.push({ x: i % S.w, y: Math.floor(i / S.w), left: S.left }); } });
       if (home.length) ev.push({ e: 'saved', cells: home, left: S.left });
     }
-    rain(S, extra(S, 'pick') * picks, ev);
+    rain(S, took.map(function (q) { return q.k; }).concat(held), ev);
   }
 
-  // The rain after a Pond Smash. drops: the colours that fall, on a pond that counts shapes.
-  function rain(S, more, ev) {
+  // The rain after a Pond Smash. drops: the colours that fall, on a pond that counts shapes. bugs: the pickups the frogs gathered, and
+  // each: how many of the drops come out of every one of them (they fall first).
+  function rain(S, bugs, ev) {
     if (done(S)) return;
-    var n = RAIN[S.goal || 'plain'] + more, before = S.jar, drops = [], i;
+    var L = LEVELS[S.level], all = S.solo || S.goal === 'glow' ? S.total : S.eat ? Math.max.apply(null, L.eat) : S.need;
+    var each = Math.max(extra(S, 'pick'), Math.round(all * PICK_SHARE)), n = Math.max(RAIN[S.goal || 'plain'], Math.round(all * RAIN_SHARE)) + each * bugs.length, before = S.jar, drops = [], i;
     if (S.solo) { n = Math.min(n, S.left); for (i = 0; i < n; i++) did(S); }
     else if (S.goal === 'glow') { n = Math.min(n, S.left); S.left -= n; S.jar += n * GLOW; }
     else if (S.eat) {
@@ -1601,10 +1655,10 @@
       n = sum;
     }
     else { S.jar += n; for (i = 0; i < n; i++) drops.push(i % 4); }
-    ev.push(tell(S, { e: 'rain', n: n, drops: drops, left: S.left, jar: Math.min(S.jar, S.need), from: before }));
+    ev.push(tell(S, { e: 'rain', bugs: bugs, each: each, n: n, drops: drops, left: S.left, jar: Math.min(S.jar, S.need), from: before }));
   }
 
-  root.FrogCore = { RAIN: RAIN, CROWN_MULT: CROWN_MULT, EXTRA: EXTRA, JOB: JOB, size: size, gift: gift, place: place, spots: spots, canPlace: canPlace, SAVED_MAX: SAVED_MAX, meets: meets, foresee: foresee, DUOS: DUOS, reshuffle: reshuffle, SHUFFLES: SHUFFLES,
+  root.FrogCore = { addPond: addPond, RAIN: RAIN, CROWN_MULT: CROWN_MULT, EXTRA: EXTRA, JOB: JOB, size: size, gift: gift, place: place, spots: spots, canPlace: canPlace, SAVED_MAX: SAVED_MAX, meets: meets, foresee: foresee, DUOS: DUOS, reshuffle: reshuffle, SHUFFLES: SHUFFLES,
     LAYOUTS: LAYOUTS, LEVELS: LEVELS, DIRS: DIRS, LINE: LINE, newGame: newGame, draw: draw, lineOk: lineOk, preview: preview, bestMove: bestMove,
     longest: longest, reach: reach, offers: offers, food: food, feast: feast, pack: pack, at: at, BITES: BITES, lineBonus: lineBonus, CHALLENGE: CHALLENGE, QUICK_MS: QUICK_MS, PERFECT: PERFECT, isBounce: isBounce, bounces: bounces,
     CHARGE: CHARGE, SHORT: SHORT, plan: plan, done: done, fixed: fixed, TIPS: TIPS, shuffle: shuffle, TUNE: TUNE, MIN: MIN
