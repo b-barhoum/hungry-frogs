@@ -216,7 +216,7 @@
 
   function buildHud() {
     trayClear();
-    $('lvNum').textContent = 'Pond ' + (levelIndex + 1);
+    $('lvNum').textContent = 'Pond ' + (levelIndex + 1) + (L.tough ? ' \u2022 ' + FINAL : ''); $('game').classList.toggle('final', !!L.tough);
     $('lvName').textContent = L.name;
     $('jarNeed').textContent = L.need; $('jarNow').textContent = '0';
     $('movesNum').textContent = L.time || L.moves; $('moves').classList.remove('low');
@@ -1587,13 +1587,14 @@
   // drops into the sign that keeps count. The first time it also explains how, and waits for a tap.
   function goalCard(done) {
     function go() { introduce(done); }
-    if (V.daily === 'race' || !S.goal) { go(); return; } // DAILY
-    var key = { rescue: 'baby', lotus: 'bud' }[S.goal] || S.goal, isNew = !seen(key), jar = 'assets/jar.webp' + VQ, rows;
+    if (V.daily === 'race' || !S.goal && !L.tough) { go(); return; } // DAILY
+    var key = { rescue: 'baby', lotus: 'bud' }[S.goal] || S.goal || 'bar', isNew = !!S.goal && !seen(key), jar = 'assets/jar.webp' + VQ, rows;
     function row(pic, words) { return '<li><i>' + (pic ? '<img alt="" src="' + pic + '">' : '') + '</i><b>' + words + '</b></li>'; }
     if (S.eat) rows = S.eat.map(function (n, c) { return n ? row(D.tokenIcon(c, 64), 'Eat ' + n + ' ' + COLOUR_WORDS[c]) : ''; }).join('');
+    else if (!S.goal) rows = row(jar, 'Fill the Bar');
     else rows = row(D.goalIcon(S.goal, 64), goalText(S.left)) + (S.goal === 'glow' || S.solo ? '' : row(jar, 'Fill the Bar')); // the Daily Challenge asks for both
     var more = S.solo && S.total > (S.mud ? L.mud : L.babies || L.buds).length ? ' More come as you go.' : '';
-    showIntro({ key: key, title: 'To Win', text: isNew ? INTRO_TEXT[key][1] + more : '', rows: rows, bonus: L.gold.length ? 'Golden fireflies are a bonus' : '', into: $('goal'), auto: isNew ? 0 : 2600 }, go);
+    showIntro({ key: key, title: L.tough ? FINAL : 'To Win', text: isNew ? INTRO_TEXT[key][1] + more : L.tough ? 'The last pond of ' + CHAPTERS[Math.floor(levelIndex / PER)] : '', rows: rows, bonus: L.gold.length ? 'Golden fireflies are a bonus' : '', into: $(S.goal ? 'goal' : 'jarBar'), auto: isNew ? 0 : 2600 }, go);
   }
   function introduce(done) {
     var it = !S.over && V.daily !== 'race' && nextIntro(); // DAILY: no explanations in the middle of a race
@@ -1793,7 +1794,7 @@
 
   function showResult(won, F) {
     var last = levelIndex === Core.LEVELS.length - 1;
-    $('resTitle').textContent = won ? (last ? 'River complete' : 'Pond clear') : V.outOfTime ? 'Out of time' : (S.moves > 0 ? 'No lines left' : 'Out of moves');
+    $('resTitle').textContent = won ? (last ? 'River complete' : L.tough ? 'Challenge won!' : 'Pond clear') : V.outOfTime ? 'Out of time' : (S.moves > 0 ? 'No lines left' : 'Out of moves');
     var full = S.jar >= S.need, share = Math.min(1, S.jar / S.need), own = S.eat || S.goal === 'glow', per = S.solo ? S.need / S.total : S.goal === 'glow' ? S.need / L.glow : 1, jobs = S.left ? goalText(S.left, S.eat) : '';
     $('resLine').textContent = won
       ? (V.timed ? F.spare * 5 + ' seconds' : F.spare + (F.spare === 1 ? ' move' : ' moves')) + ' left'
@@ -2421,6 +2422,7 @@
     if (it) return { pic: it.pic + VQ, shape: it.shape, stops: it.stops, stones: !!it.stones, cut: true, first: first, count: Math.min(it.stops.length, left) };
     return { pic: MAP, shape: FA.mapShape || 0.55, stops: STOPS.length ? STOPS : [[0.3, 0.85], [0.7, 0.68], [0.3, 0.5], [0.7, 0.32], [0.35, 0.15]], first: first, count: 5 };
   }
+  var FINAL = 'Final Challenge'; // the last pond of every part of the map (L.tough), the one hard pond that is announced
   var CHAPTERS = ['Lily Shallows', 'Muddy Marsh', 'Frosty Pond', 'Lotus Garden', 'Frog King\u2019s Temple'];
   // The pond Resume and the map point to: the last one played, or the one after it once that is won (save.at, set in
   // startLevel and bankWin). A save from before version 34 has no such note: then it is the first pond not won yet, never
@@ -2478,11 +2480,15 @@
     Core.LEVELS.forEach(function (lv, j) {
       var bt = document.createElement('button'), open = j < save.unlocked, got = save.stars[j] || 0;
       bt.type = 'button';
-      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (onStone[j] ? ' stone' + (nodePos[j][0] < iw * 0.5 ? ' flip' : '') : '');
+      bt.className = 'node' + (open ? '' : ' locked') + (j === current ? ' current' : '') + (lv.time ? ' timed' : '') + (lv.tough ? ' final' : '') + (onStone[j] ? ' stone' + (nodePos[j][0] < iw * 0.5 ? ' flip' : '') : '');
       bt.style.left = nodePos[j][0] + 'px'; bt.style.top = nodePos[j][1] + 'px';
-      bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + lv.name + (open ? '' : ', locked'));
+      bt.setAttribute('aria-label', 'Pond ' + (j + 1) + ', ' + (lv.tough ? FINAL + ', ' : '') + lv.name + (open ? '' : ', locked'));
       bt.innerHTML = '<span class="pad">' + (j + 1) + '</span><span class="stars">' + starRow(got) + '</span><span class="name"></span>';
       bt.querySelector('.name').textContent = (lv.time ? '\u23F1 ' : '') + lv.name;
+      if (lv.tough) {
+        var tag = document.createElement('span'), top = document.createElement('img'); tag.className = 'finalTag'; tag.textContent = FINAL; bt.appendChild(tag);
+        top.className = 'finalCrown'; top.alt = ''; top.draggable = false; top.src = 'assets/crown.webp' + VQ; bt.appendChild(top);
+      }
       if (save.gold[j]) { var cr = document.createElement('img'); cr.className = 'crownBadge'; cr.alt = 'Golden Feast'; cr.src = D.crownIcon(30); bt.appendChild(cr); }
       if (open) bt.addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); startLevel(j); });
       else bt.disabled = true;
@@ -2494,7 +2500,7 @@
     });
     // the bars over the map: stars for the whole river, and a big button for the next pond
     $('mapStars').textContent = starsIn(0, n) + ' / ' + n * 3;
-    $('btnPlay').textContent = 'Play pond ' + (current + 1);
+    $('btnPlay').textContent = Core.LEVELS[current].tough ? 'Play ' + FINAL : 'Play pond ' + (current + 1);
     $('btnPlay').onclick = function () { Snd.start(); Snd.sfx.tap(); startLevel(current); };
     var mk = document.createElement('div'); mk.id = 'marker'; if (onStone[current]) mk.className = 'stone';
     var mi = document.createElement('img'); mi.alt = ''; mi.draggable = false; mi.src = D.frogIcon(0, 64); mk.appendChild(mi);

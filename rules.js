@@ -1,1 +1,1 @@
-globalThis.FROG_RULES = "146184aab3"; // made by server/build.mjs
+globalThis.FROG_RULES = "ba280217da"; // made by server/build.mjs

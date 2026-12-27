@@ -38,11 +38,16 @@ function sharp(S) {
   });
   return best;
 }
+// skill: the share of keen moves. Below 0 it is the share of a beginner's moves instead, and the rest are an ordinary person's.
 function choose(S, box, skill) {
   if (rand(box) < (skill === undefined ? keen(S.level) : skill)) return sharp(S);
   const have = S.frogs.map(f => ({ f: f.id, c: f.c, path: C.longest(S, f, 500) })).filter(m => m.path.length >= C.MIN);
   if (!have.length) return null;
   const eat = S.eat ? have.filter(m => S.eat[m.c] > 0) : [], pool = eat.length ? eat : have;
+  if (skill < 0 && rand(box) < -skill) { // a beginner: any frog, and the first few shapes they see
+    const b = have[Math.floor(rand(box) * have.length)], n = C.MIN + Math.floor(3 * rand(box) * rand(box) + (rand(box) < 0.15 ? 3 : 0));
+    b.path = b.path.slice(0, Math.max(C.MIN, Math.min(n, b.path.length))); return b;
+  }
   if (rand(box) < 0.5) return pool.reduce((a, b) => (b.path.length > a.path.length ? b : a));
   const m = pool[Math.floor(rand(box) * pool.length)], least = Math.max(C.MIN, Math.ceil(m.path.length * 0.5));
   m.path = m.path.slice(0, least + Math.floor(rand(box) * (m.path.length - least + 1)));

@@ -1,9 +1,9 @@
 {
- "release": 1798301168,
+ "release": 1798362201,
  "needs": 7,
- "id": "143d0db41fff0a28",
- "game": "38",
- "rules": "146184aab3",
+ "id": "51f46a33cb7210d0",
+ "game": "39",
+ "rules": "ba280217da",
  "files": [
   {
    "path": "app-bridge.js",
@@ -462,8 +462,8 @@
   },
   {
    "path": "core.js",
-   "size": 100816,
-   "sha": "e609c5a251b66923cc3a74dd6eb05ecff510d7af351937f7d37602845e9fb36d"
+   "size": 100914,
+   "sha": "50430e84ee413944991ebe5ab32bda1dac0b7bea9fbace85bf1d815442da8526"
   },
   {
    "path": "daily-level.js",
@@ -508,7 +508,7 @@
   {
    "path": "rules.js",
    "size": 71,
-   "sha": "a9b88b57501202f4209c6aa79a5cc2036444ccf91f2e19cda132173e09ad6eb2"
+   "sha": "79cd5747679f908c7bdec3914134bbbfe84f361c6af79525b6a1994e5a8dd440"
   },
   {
    "path": "scores-config.js",
@@ -522,13 +522,13 @@
   },
   {
    "path": "style.css",
-   "size": 74095,
-   "sha": "333728f42d64ae57df257a741d1c42b78482965eaf8749bd42d5b357aac7dbf1"
+   "size": 75470,
+   "sha": "73565e85981604717570068d6a3853b650d985c4c419092b3ab657e36e112607"
   },
   {
    "path": "ui.js",
-   "size": 172955,
-   "sha": "e6415183d2df6e088a10fe961a488c99691af9db545c0e83271d6320d81a5c9d"
+   "size": 173823,
+   "sha": "89e1ef6221bb1633968f196f7eafb7ca14205180c6ea240822b02d59a4900c2c"
   }
  ]
 }
