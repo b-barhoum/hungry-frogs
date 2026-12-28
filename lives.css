@@ -1,0 +1,18 @@
+/* Lives (lives.js, and the friends' part in friends.js). */
+.lives-pill { position: absolute; z-index: 5; right: 12px; top: calc(58px + var(--sat)); pointer-events: auto; display: flex; align-items: center; gap: 5px; padding: 3px 10px 3px 6px; border-radius: 16px; color: #fff;
+  background: linear-gradient(180deg, rgba(40, 110, 150, 0.95), rgba(14, 52, 86, 0.95)); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.lives-pill[hidden], #resLives[hidden] { display: none; }
+.lives-pill::after { content: ''; position: absolute; inset: -8px; } /* easier to hit */
+.lives-pill svg { width: 24px; height: 23px; }
+.lives-pill b { font-family: var(--font-display); font-weight: 700; font-size: 17px; text-shadow: 0 2px 0 var(--ink); }
+.lives-pill span { font: 700 13px var(--font-body); font-variant-numeric: tabular-nums; opacity: 0.95; }
+.hearts { display: flex; justify-content: center; gap: 4px; margin: 2px 0 8px; } .hearts i { position: relative; width: 34px; height: 32px; } .hearts svg { display: block; width: 100%; height: 100%; }
+.hearts i:not(.on) svg { filter: grayscale(1) brightness(0.75); opacity: 0.32; }
+.hearts i.lost svg { animation: lifeGone 0.9s 0.5s ease-in both; }
+@keyframes lifeGone { 0% { filter: none; opacity: 1; transform: none; } 25% { filter: none; opacity: 1; transform: scale(1.35); } 45% { filter: none; opacity: 1; transform: scale(1.2) rotate(-9deg); } 60% { transform: scale(1.2) rotate(9deg); } 100% { filter: grayscale(1) brightness(0.75); opacity: 0.32; transform: none; } }
+.lives-clock { font-weight: 700; font-variant-numeric: tabular-nums; } .lives-clock:empty { display: none; }
+#resLives { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 8px; font-size: 14px; } #resLives .hearts { gap: 2px; margin: 0; } #resLives .hearts i { width: 23px; height: 22px; }
+.fr-heart, .fr-ask > .fr-heart { flex: none; width: 30px; height: 29px; } .fr-heart svg, .fr-heart img { display: block; width: 100%; height: 100%; }
+.fr-asklist { display: grid; gap: 6px; max-height: 38vh; overflow-y: auto; margin: 0 2px 4px; padding: 2px; touch-action: pan-y; }
+.fr-asklist .fr-ask { margin: 0; } .fr-asklist .btn:disabled { filter: grayscale(0.7); opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { .hearts i.lost svg { animation: none; } }

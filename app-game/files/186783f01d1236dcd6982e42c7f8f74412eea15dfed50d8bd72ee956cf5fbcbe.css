@@ -1,0 +1,57 @@
+/* Saved bugs and the daily chest (bugs.js). */
+#btnBugs { pointer-events: auto; position: relative; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 34% 28%, #fff6cf, #ffd25a 45%, #e8981c); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+#btnBugs[hidden] { display: none; }
+#btnBugs img { width: 34px; height: 34px; object-fit: contain; }
+#btnBugs i { position: absolute; right: -7px; top: -8px; min-width: 21px; height: 21px; box-sizing: border-box; padding: 0 3px; border-radius: 11px; background: #e3503f; color: #fff; border: 2.5px solid var(--ink); font-style: normal; font-weight: 700; font-size: 12px; line-height: 16px; text-align: center; }
+#btnBugs:active, #btnBugs.on { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+#btnBugs.empty { filter: grayscale(1) brightness(0.8); }
+#btnBugs.nope { animation: nope 0.3s; }
+/* with this button there, Shuffle shows only its arrows */
+#game.bugs #btnShuffle > span:not([id]) { display: none; }
+#game.bugs .bar-left { gap: 9px; }
+
+#bugTray { position: absolute; z-index: 6; left: 50%; bottom: calc(80px + var(--sab)); transform: translateX(-50%); width: min(350px, calc(100% - 20px)); padding: 9px; border-radius: 24px; animation: bugUp 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
+#bugTray[hidden], #resBugs[hidden] { display: none; }
+#bugTray .panel-in { padding: 9px 8px 8px; text-align: center; }
+#bugTray p { margin: 0 4px 7px; font-weight: 700; font-size: 16px; line-height: 1.2; } #bugTray small { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; opacity: 0.8; }
+.bug-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bug-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border-radius: 15px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #fff3cf, #ffcf6a); color: var(--ink); font-family: var(--font-display); }
+.bug-tile img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(90, 42, 0, 0.3)); }
+.bug-tile span { font-size: 11.5px; font-weight: 700; line-height: 1.05; }
+.bug-tile i { position: absolute; right: 3px; top: 3px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--ink); color: #fff; font-style: normal; font-weight: 700; font-size: 13px; line-height: 20px; }
+.bug-tile:disabled { filter: grayscale(1); opacity: 0.5; }
+@keyframes bugUp { from { opacity: 0; transform: translateX(-50%) translateY(24px) scale(0.92); } }
+
+#resBugs { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 8px; font-weight: 700; font-size: 14px; }
+#resBugs span { white-space: nowrap; }
+#resBugs img { width: 34px; height: 34px; object-fit: contain; }
+.bug-bar { position: relative; flex: none; width: 96px; height: 20px; border: 2.5px solid var(--ink); border-radius: 11px; background: #5b3517; overflow: hidden; }
+.bug-bar b { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #ffe88c, var(--gold) 55%, var(--gold-deep)); transition: width 0.5s ease-out; }
+.bug-bar em { position: absolute; inset: 0; font-style: normal; font-size: 12px; line-height: 15px; color: #fff; text-align: center; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
+#resBugs.got { color: #b3331f; } #resBugs.got img { animation: bugGot 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+#resBugs.nudge { margin-top: 2px; }
+@keyframes bugGot { 40% { transform: scale(1.7) rotate(-10deg); } }
+
+.dy-chest { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 5px 9px 5px 6px; border-radius: 16px; background: rgba(140, 90, 10, 0.14); text-align: left; }
+.dy-chest-pic { flex: none; width: 46px; } .dy-chest-pic svg, .bug-chest-pic svg { display: block; width: 100%; height: auto; }
+.dy-chest-tx { flex: 1; min-width: 0; line-height: 1.2; } .dy-chest-tx b { display: block; font-family: var(--font-display); font-size: 16px; } .dy-chest-tx span { font-size: 13px; font-weight: 600; }
+.dy-chest-todo { display: flex; gap: 5px; margin-top: 3px; } .dy-chest-todo em { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 9px; background: rgba(7, 32, 38, 0.14); } .dy-chest-todo em.yes { background: #4fb84a; color: #fff; }
+.dy-chest.ready { background: linear-gradient(180deg, #ffe9a0, #ffc94a); box-shadow: 0 0 0 2.5px var(--ink); } .dy-chest.ready .dy-chest-pic { animation: chestHop 0.9s ease-in-out infinite; }
+.dy-chest .btn { flex: none; font-size: 16px; padding: 6px 14px 8px; border-radius: 14px; }
+@keyframes chestHop { 0%, 60%, 100% { transform: none; } 20% { transform: translateY(-4px) rotate(-5deg); } 40% { transform: translateY(-2px) rotate(5deg); } }
+.bug-chest .panel-in { text-align: center; } .bug-chest-pic { width: 120px; margin: 6px auto 2px; animation: chestHop 0.42s ease-in-out; } .bug-chest-pic.open { animation: bugGot 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); filter: drop-shadow(0 0 14px rgba(255, 214, 90, 0.95)); }
+.bug-chest-row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; } .bug-chest-row .bug-tile { width: 84px; opacity: 0; animation: chestBug 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) forwards; } .bug-chest-row img { width: 58px; height: 58px; }
+.bug-chest .btn { display: flex; margin: 8px auto 0; min-width: 150px; justify-content: center; }
+@keyframes chestBug { from { opacity: 0; transform: translateY(-60px) scale(0.3); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dy-chest.ready .dy-chest-pic, .bug-chest-pic { animation: none; } }
+@media (max-width: 374px) { #btnBugs { width: 36px; height: 36px; } #btnBugs img { width: 28px; height: 28px; } #btnBugs i { right: -5px; top: -9px; }
+  #game.bugs .bar-left { gap: 5px; } #game.bugs #btnShuffle, #game.bugs #btnHint { width: 34px; } #game.bugs #goal[data-asks="4"] { padding-left: 5px; padding-right: 5px; } }
+#resBugs.stuck { padding: 4px 10px; border-radius: 14px; background: linear-gradient(180deg, #ffe9a0, #ffc94a); box-shadow: 0 0 0 2.5px var(--ink); } #resBugs.stuck span { white-space: normal; line-height: 1.15; }
+/* a small sign over the button, for someone who keeps losing a pond */
+#bugSign { position: absolute; z-index: 5; left: 10px; bottom: calc(76px + var(--sab)); padding: 6px 12px 7px; border-radius: 14px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-weight: 700; font-size: 15px; pointer-events: none; animation: signUp 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+#bugSign[hidden] { display: none; }
+@keyframes signUp { from { opacity: 0; transform: translateY(12px) scale(0.9); } }
+#btnBugs.call { animation: bugCall 0.9s ease-in-out infinite; }
+@keyframes bugCall { 50% { transform: scale(1.14); box-shadow: 0 4px 0 var(--ink), 0 0 0 7px rgba(255, 214, 90, 0.45); } }
+@media (prefers-reduced-motion: reduce) { #btnBugs.call, #bugSign { animation: none; } }

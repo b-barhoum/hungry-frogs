@@ -1,9 +1,9 @@
 {
- "release": 1798372738,
+ "release": 1798441406,
  "needs": 7,
- "id": "1e065d4c2c722d02",
- "game": "40",
- "rules": "39e667b783",
+ "id": "0451257b6f84d4c9",
+ "game": "41",
+ "rules": "07432eab01",
  "files": [
   {
    "path": "app-bridge.js",
@@ -202,18 +202,18 @@
   },
   {
    "path": "assets/icon-180.png",
-   "size": 72651,
-   "sha": "5c4d65edaa83e146582b169899218db6f511478ea9c71d0fbd745d678e5542a9"
+   "size": 73358,
+   "sha": "23d0cf6eee535985044f1d443731957608a175f1c008d4ecc15e8c6cbce66a38"
   },
   {
    "path": "assets/icon-192.png",
-   "size": 80785,
-   "sha": "309d153ec6af85ad8cb391135dd76da46f60a527ec788bc055a812a4b73518ba"
+   "size": 81301,
+   "sha": "5f4483ea86c2efa7d984f8e5bd8fd77c0e736dc5b3e0a48ed5be24d4a60f98fe"
   },
   {
    "path": "assets/icon-512.png",
-   "size": 411533,
-   "sha": "99a78cac60754df0e88c1f6049b54476c0bf74ad0aa1aca2fb1c58e2b457ebeb"
+   "size": 413453,
+   "sha": "2c726aec53113e71f4a7e62cf5d501becfecb6bc38d09c4c77ea2241230b1f29"
   },
   {
    "path": "assets/isle-1.webp",
@@ -487,18 +487,18 @@
   },
   {
    "path": "bugs.css",
-   "size": 6089,
-   "sha": "b693a719ec6e71b7681b933b574ade231a94d7609559b4a5a65dfb04defb454a"
+   "size": 7123,
+   "sha": "186783f01d1236dcd6982e42c7f8f74412eea15dfed50d8bd72ee956cf5fbcbe"
   },
   {
    "path": "bugs.js",
-   "size": 11935,
-   "sha": "473001bf0c4b57b879391a304b5c3ac9b1b269524007a1841c8497d3b12ee46d"
+   "size": 14080,
+   "sha": "4acdb83018b7600e90ec22ed02fc688d1e0a1dd58836ae4eb43080f4a35e5087"
   },
   {
    "path": "challenges.js",
-   "size": 8056,
-   "sha": "9855087bd9cae1032f368b82a55da7283a0ca68eaf6be938a3a2588c8bcd95da"
+   "size": 9901,
+   "sha": "c8c5f83169e80bccbd18275b342da2542748194c2d5b022caae0a5904991ec6e"
   },
   {
    "path": "clips.js",
@@ -507,13 +507,13 @@
   },
   {
    "path": "core.js",
-   "size": 105403,
-   "sha": "ee2876fc55492620cff5fa4d242ff97c980fa3c7f0be2679707be2d0d5d50cae"
+   "size": 106365,
+   "sha": "916d84cc58b646f6c48788c227217b67b13b50705f3941973ac61bbbae50902d"
   },
   {
    "path": "daily-level.js",
-   "size": 9754,
-   "sha": "647673e3f83b552da9d2fada9d303b62cc19e70dd4f9f689219bdb08d4f3cce2"
+   "size": 10035,
+   "sha": "3f91705e1f6b65a4aa35dc6c81c79dc3a818b0305cbde6f4c385bbac54e0ea6b"
   },
   {
    "path": "daily.css",
@@ -537,13 +537,33 @@
   },
   {
    "path": "friends.js",
-   "size": 22725,
-   "sha": "8e2400fc303712b893017e4e8fa93484ad69c88e13219bf00bbfaae04ae37682"
+   "size": 27502,
+   "sha": "8230ed14c3f56576913ee3191c469932698a72aabb5948b8f66a36d730be4dd8"
   },
   {
    "path": "index.html",
-   "size": 15519,
-   "sha": "b6c42ee99a0562e8722745207a514d38bb580f7f9773c9f5092138e352e642b4"
+   "size": 15679,
+   "sha": "52fd97c3e0f4f65f45c7b114cea3248eefa7d1f6027642eeb56447c2954246cd"
+  },
+  {
+   "path": "lives-config.js",
+   "size": 410,
+   "sha": "93586c7b759d9716d77b419f9ad79541b25dbd4e2c670b059249799edbe00507"
+  },
+  {
+   "path": "lives.css",
+   "size": 2319,
+   "sha": "ded7db7b617be41eca6c961c02a301a3461afec007f6bb76215be894faa1b2a4"
+  },
+  {
+   "path": "lives.js",
+   "size": 8055,
+   "sha": "4ac83216fa43aaefd8de9810979d4809065e9c6047a3b934d23869693c21cf17"
+  },
+  {
+   "path": "log.js",
+   "size": 8832,
+   "sha": "93a874867ba63c57ddd30fd76af8d310c809ef74327c15c908415f0f7b766c5e"
   },
   {
    "path": "pictures.js",
@@ -552,18 +572,18 @@
   },
   {
    "path": "ponds.js",
-   "size": 30682,
-   "sha": "f547dead81c81ca63fffae78e21d2a1bff9c9219d0cd8b7260bb01a26a5841b0"
+   "size": 30685,
+   "sha": "6d874b4d4d09726489a371abfe4dfeadad3b7799009206ac0323c218de0615b6"
   },
   {
    "path": "rules.js",
    "size": 71,
-   "sha": "438811543e4d47b641951c5f9757838f2257890434cf6e6f4bd2c9aa190b7ba4"
+   "sha": "e540f7a881999a2143b1e03b189e1b09d8a25897660af411be24c934110bb120"
   },
   {
    "path": "scores-config.js",
-   "size": 398,
-   "sha": "80159ccc7f6658ee20a1eb3b5df506c627d0fc32e370dababea0d80180f72435"
+   "size": 641,
+   "sha": "47f7c7f6358218be0dfd1381c1c8941c5f626e88f487da2366aff791a61b9a36"
   },
   {
    "path": "scores.js",
@@ -577,8 +597,8 @@
   },
   {
    "path": "ui.js",
-   "size": 176703,
-   "sha": "207c492e7606fdec39e495c5b26ff08b2cfce51c9976e8c00e737d21c9639d55"
+   "size": 179406,
+   "sha": "39ad24952e0b37c4225d48fb19bfe34dcba80d274d5019b5f8e65cd9d5f44888"
   }
  ]
 }

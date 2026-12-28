@@ -325,6 +325,7 @@
   var BASE_NIGHT = 1; // the pond is drawn at dusk: the darker look of the Golden Feast, now the base
   var laidOut = {}; // the layout each pond had last time
   function startLevel(i) {
+    if (window.FrogLives && !window.FrogLives.may(i)) { window.FrogLives.card(i); return; } // LIVES
     resetClock();
     levelIndex = i; L = Core.LEVELS[i];
     if (!L.daily) { save.at = i; store(); } // where Resume goes
@@ -367,6 +368,7 @@
       tw(gs, { t: 0 }, 650).then(function () { gs.y = gift[1] - 3; gs.s = 1.6; gs.a = 1; return tw(gs, { y: gift[1], s: 1 }, 420, ease.inn); }).then(function () { Snd.sfx.star(); ring(gc[0], gc[1], '#ffc93c', 1.8, 520); burst(gc[0], gc[1], '#ffc93c', 22, 1.4); });
     }
     if (window.FrogBugs) window.FrogBugs.begin(S, V, L, i); // BUGS
+    if (window.FrogLog) window.FrogLog.pond(S, V, L, i); // LOG
     busy = true;
     if (ownStart) return; // DAILY
     wait(gift ? 1150 : 700).then(function () {
@@ -379,9 +381,17 @@
       });
     });
   }
+  // A little extra on a pond someone has lost many times (BUGS): two moves, or ten seconds on a clock.
+  function more() {
+    if (!S || S.over) return;
+    if (V.timed) { V.timeLeft += 10; showTime(Math.ceil(V.timeLeft)); } else { S.moves += 2; setMoves(S.moves); }
+    var b = rectIn($('moves')); floatText(b.x + b.w / 2, b.y - V.cell * 0.05, V.timed ? '+10' : '+2', '#ffffff', V.cell * 0.5);
+    Snd.sfx.star(); ring(b.x + b.w / 2, b.y + b.h / 2, '#ffc93c', 1.4, 480);
+  }
+  window.FrogMore = more;
   // A saved bug lands on its pad (BUGS).
   function dropBug(x, y, k) {
-    var sp = { kind: 'item', k: k, x: x, y: y - 2.2, s: 1.7, a: 1 }, c = center(x, y);
+    var sp = { kind: 'item', k: k, sv: true, x: x, y: y - 2.2, s: 1.7, a: 1 }, c = center(x, y); // sv: it glows, since it does more than the pond's own
     V.cells[idx(x, y)] = sp; V.idle = 200; V.cues = 1;
     tw(sp, { y: y, s: 1 }, 300, ease.inn).then(function () {
       Snd.sfx.star(); shake(4); ring(c[0], c[1], '#ffc93c', 1.8, 480); burst(c[0], c[1], '#ffc93c', 20, 1.3);
@@ -608,7 +618,7 @@
     if (e.kind === 'quick') { Snd.sfx.quick(Math.min(6, e.streak - 1)); bonusFx(c, e); if (e.left !== undefined) setGoal(e.left); return; } // heard, and seen on the bar: nothing else
     if (e.kind === 'bugs') { doBugs(c, e); return; }
     if (e.kind === 'big') { bonusFx(c, e); if (e.left !== undefined) setGoal(e.left); return; } // a long line on a task pond: doBonus has made the splash
-    var n = { duo: 1, fight: 2, smash: 3 }[e.kind] || 1.5;
+    var n = { duo: 1, fight: 2, smash: 3, saved: 2 }[e.kind] || 1.5;
     ring(c[0], c[1], '#ffc93c', 1.2 + n * 0.7, 480); burst(c[0], c[1], '#ffc93c', 8 + n * 10, 1.1 + n * 0.25);
     bonusFx(c, e);
     if (e.left !== undefined) setGoal(e.left);
@@ -649,7 +659,7 @@
     wait(220).then(function () { return tw(cr, { k: 1 }, 460, ease.io); }).then(function () { var o = V.frogs[e.to], q = center(o.x, o.y); Snd.sfx.land(); ring(q[0], q[1] - V.cell * 0.5, '#ffd23f', 1.2, 380); });
   }
   function bonusFx(c, e) { // what a bonus adds flies to the jar as gold drops; one that adds nothing there goes to the points
-    var to = e.bonus ? jarTip() : scoreTip(), n = e.bonus ? Math.min(e.kind === 'smash' || e.kind === 'big' || e.kind === 'bugs' && e.n > 1 ? 30 : e.kind === 'fight' ? 22 : 16, e.bonus) : 3, each = e.bonus / n;
+    var to = e.bonus ? jarTip() : scoreTip(), n = e.bonus ? Math.min(e.kind === 'smash' || e.kind === 'big' || e.kind === 'bugs' && e.n > 1 ? 30 : e.kind === 'fight' || e.kind === 'saved' ? 22 : 16, e.bonus) : 3, each = e.bonus / n;
     addScore(e.bonusPts); if (e.eat) setEat(e.eat);
     var add = S.eat ? e.bonus : e.got; // on a task pond the number goes beside the task
     if (S.goal && !L.daily) { if (add > 0) plus(add); }
@@ -709,11 +719,12 @@
     var o = V.frogs[e.f], c = center(e.x, e.y);
     Snd.sfx.boom(); shake(9);
     V.flash = 0.22; tw(V, { flash: 0 }, 220, ease.lin);
-    var reach = e.r || 1;
+    var all = e.r > 5, reach = all ? 5 : e.r || 1, gap = all ? 14 : 26; // all: a saved bomb takes the whole pond
+    if (all) { V.flash = 0.45; tw(V, { flash: 0 }, 380, ease.lin); Snd.sfx.smash(); shake(16); }
     ring(c[0], c[1], '#ff9a3c', 1.1 + 1.2 * reach, 420); ring(c[0], c[1], '#ffffff', 0.6 + reach, 320);
     splashFx(c[0], c[1], 1.2 + 2 * reach, 480); burst(c[0], c[1], '#ff9a3c', 14 + 8 * reach, 1.2 + 0.3 * reach);
-    e.cells.forEach(function (b, n) { wait(30 + n * 26).then(function () { eatFx(b, o, 'splash'); }); });
-    return wait(200 + e.cells.length * 26);
+    e.cells.forEach(function (b, n) { wait(30 + n * gap).then(function () { eatFx(b, o, 'splash'); }); });
+    return wait(200 + e.cells.length * gap);
   }
   // The rainbow bug: every bug of the frog's colour, nearest first.
   function doRainbow(e) {
@@ -1374,6 +1385,7 @@
     busy = true; V.hint = null; V.fresh = false; $('tip').hidden = true;
     if (V.tutor) V.tutor.step++;
     if (S.over === 'win') bankWin();
+    if (S.over === 'lose' && window.FrogLives && !L.daily) window.FrogLives.fail(levelIndex, V); // LIVES: at once, so closing the game changes nothing
     if (held) rush();
     playEvents(ev).then(function () {
       A.scale = 1; V.bigRun = false; $('mult').hidden = true;
@@ -1565,11 +1577,11 @@
     glow: ['Catch the Fireflies', 'Any frog can catch a golden firefly, with a line or a splash.'],
     quick: ['Quick streak', 'Start your next line within three seconds and it fills the bar a little more. Keep it up and it grows. Taking your time costs you nothing.'],
     team: ['Frog Teamwork', 'End a line right beside another frog. When they glow gold, the two will do a special move together. Every pair has its own: look under Frog Moves in the settings.'],
-    saved: ['Saved Bugs', 'These are yours to keep. Tap here to drop one on the pond when it gets hard. It lands somewhere random. Stars and the daily chest bring you more.'],
+    saved: ['Saved Bugs', 'These are yours to keep. Tap here to drop one on the pond when it gets hard. It lands somewhere random, and does more than the bugs already there: a saved bomb clears the whole pond! Stars and the daily chest bring you more.'],
     gift: ['Win Streak', 'Three wins in a row! This pond starts with a free pickup. Win three more for the next one.'],
     timed: ['Timed pond', 'Race the clock! Win before the time runs out. Moves don\u2019t run out here, so draw fast.'],
     gold: ['Golden firefly', 'A bonus: you don\u2019t need it to win. It counts as any colour. Catch all three and the pond ends with a Golden Feast.'],
-    bomb: ['Bomb beetle', 'Left by a line of seven. Counts as any colour. Draw through it to blast every shape within two pads.'],
+    bomb: ['Bomb beetle', 'Left by a line of seven. Counts as any colour. Draw through it to blast every shape within three pads.'],
     rainbow: ['Rainbow bug', 'Left by a line of ten. Counts as any colour. Draw through it and the frog takes every shape of its colour.'],
     paint: ['Paint flower', 'Counts as any colour. Draw through it and every shape within two pads turns the frog\u2019s colour.'],
     fly: ['Dragonfly', 'Counts as any colour. Draw through it to catch its whole row and column.'],
@@ -1577,11 +1589,12 @@
     star: ['Star', 'Counts as any colour. Draw through it and the whole line counts double, and so does everything after it that move.'],
     bugs: ['Helper Bugs', 'Draw a line through a special bug to set it off. Tap the ? at the top to see what each one does.'],
     mix: ['Combos', 'Every bug on a line fills the bar. Take two, three or four in one line and they go off together for a much bigger reward.'],
+    lives: ['Lives', window.FrogLives ? window.FrogLives.text : ''], // LIVES
     ring: ['Power ring', 'The ring around a frog fills as it eats. When it is full, that frog\u2019s power goes off by itself.']
   };
   // Only what stops a player who doesn't know it gets a card of its own. Everything else is behind the ? button, which
   // shows a dot while something on the pond has not been looked up yet.
-  var CARDS = { sun: 1, crown: 1, ice: 1, timed: 1, bugs: 1, saved: 1 }, BUGS = ['bomb', 'fly', 'star', 'paint', 'rainbow', 'moves', 'gold'], MORE = ['mix', 'saved', 'ring', 'team', 'quick', 'gift'], PIECES = ['sun', 'crown', 'mud', 'baby', 'bud', 'ice', 'ice2', 'rock'];
+  var CARDS = { sun: 1, crown: 1, ice: 1, timed: 1, bugs: 1, saved: 1, lives: 1 }, BUGS = ['bomb', 'fly', 'star', 'paint', 'rainbow', 'moves', 'gold'], MORE = ['mix', 'saved', 'ring', 'team', 'quick', 'gift'].concat(window.FrogLives && window.FrogLives.on ? ['lives'] : []), PIECES = ['sun', 'crown', 'mud', 'baby', 'bud', 'ice', 'ice2', 'rock'];
   function seen(key) { save.seen = save.seen || {}; return !!(save.seen[key] || save.seen.all); }
   function nextIntro() { // the first card this pond still needs
     var found = null, news = V.news = V.news || {}; // V.news: what the ? button has to say about this pond
@@ -1591,6 +1604,7 @@
       if (!found && CARDS[key] && !seen(key)) found = { key: key, title: INTRO_TEXT[key][0], text: INTRO_TEXT[key][1], at: at, el: el };
     }
     if (V.mixed) want('mix'); // right after the first combo
+    if (V.fresh && !L.daily && window.FrogLives && window.FrogLives.costs(levelIndex)) want('lives'); // LIVES
     if (L.time) want('timed', null, $('moves'));
     if (V.fresh && !L.daily && !L.time && levelIndex >= 4) want('quick', null, $('jarBar'));
     if (V.gift) want('gift', V.gift);
@@ -1644,7 +1658,7 @@
     list.hidden = !it.rows; list.innerHTML = it.rows || ''; extra.hidden = !it.bonus; extra.lastChild.textContent = it.bonus || '';
     if (it.bonus) extra.firstChild.src = D.crownIcon(40);
     box.classList.toggle('goals', !!it.rows);
-    var pic = box.querySelector('.intro-pic'), art = PICKUPS[it.key] ? D.itemIcon(it.key, 96) : it.key === 'gold' || it.key === 'glow' ? D.crownIcon(96) : { mud: 1, baby: 1, bud: 1 }[it.key] ? D.goalIcon({ mud: 'mud', baby: 'rescue', bud: 'lotus' }[it.key], 96) : '';
+    var pic = box.querySelector('.intro-pic'), art = it.key === 'lives' ? window.FrogLives.icon : PICKUPS[it.key] ? D.itemIcon(it.key, 96) : it.key === 'gold' || it.key === 'glow' ? D.crownIcon(96) : { mud: 1, baby: 1, bud: 1 }[it.key] ? D.goalIcon({ mud: 'mud', baby: 'rescue', bud: 'lotus' }[it.key], 96) : '';
     pic.hidden = !art || !!it.rows; if (art) pic.src = art;
     box.classList.toggle('plain', cx === undefined);
     box.hidden = false;
@@ -1687,6 +1701,7 @@
     if (V.banked) return;
     var T = JSON.parse(JSON.stringify(S)); if (V.timed) T.moves = Math.floor(V.timeLeft / 5);
     var F = V.banked = Core.feast(T);
+    if (window.FrogLog) window.FrogLog.end(true, F); // LOG
     if (V.daily) { window.FrogDaily.won(F); return; } // DAILY
     var i = levelIndex;
     save.stars[i] = Math.max(save.stars[i] || 0, F.stars);
@@ -1807,6 +1822,7 @@
   }
 
   function loseFlow() {
+    if (window.FrogLog) window.FrogLog.end(false); // LOG
     if (V.daily) return wait(V.daily === 'race' ? 500 : 900).then(function () { window.FrogDaily.ended(false, null); }); // DAILY
     Snd.sfx.lose(); save.streak = 0; store();
     return wait(400).then(function () { showResult(false, null); });
@@ -1853,6 +1869,7 @@
     for (var q = 0; q < 3; q++) pips += '<i class="' + (q < sk ? 'on' : '') + (won && q === sk - 1 ? ' new' : '') + '"></i>';
     $('resStreak').innerHTML = '<span>' + (!won ? 'Win Streak' : save.streak > 3 ? 'Win Streak ' + save.streak : 'Win Streak') + '</span>' + pips + (sk === 3 ? '<em>Free Pickup Next Pond</em>' : '');
     if (window.FrogBugs) window.FrogBugs.result(won, V.bugs); // BUGS
+    if (window.FrogLives) window.FrogLives.result(won, levelIndex); // LIVES
     $('btnNext').hidden = !won || last;
     $('againText').textContent = won ? 'Again' : 'Try again';
     $('btnAgain').classList.toggle('primary', !won || last);
@@ -2105,7 +2122,14 @@
       else if (q.kind === 'baby') D.baby(ctx, px, py, s, t, q.ph);
       else if (q.kind === 'sun') D.sun(ctx, px, py, s, q.n, t);
       else if (q.kind === 'bud') D.bud(ctx, px, py, s, q.open, t);
-      else D.item(ctx, q.k, px, py, s, t);
+      else {
+        if (q.sv) { // a saved bug
+          var gl = ctx.createRadialGradient(px, py, s * 0.1, px, py, s * 0.78), k = 0.75 + 0.25 * Math.sin(t * 4);
+          gl.addColorStop(0, 'rgba(255, 226, 122, ' + k + ')'); gl.addColorStop(0.6, 'rgba(255, 201, 60, ' + 0.55 * k + ')'); gl.addColorStop(1, 'rgba(255, 201, 60, 0)');
+          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(px, py, s * 0.78, 0, 7); ctx.fill();
+        }
+        D.item(ctx, q.k, px, py, s, t);
+      }
     }
     function drawSprite(q) {
       if (!q || q.a <= 0) return;
@@ -2236,7 +2260,7 @@
   // The clock of a timed pond. It stops for the explanation cards, the settings menu and a hidden tab.
   function tickClock(dt) {
     if (V && V.daily === 'race' && S && !$('game').hidden) { window.FrogDaily.tick(V, S, timeUp); return; } // DAILY: real time, never paused
-    if (!V || !V.timed || !V.clockOn || !S || S.over || $('game').hidden || !$('intro').hidden || !$('menu').hidden || !$('movesPanel').hidden || !$('helpPanel').hidden || document.hidden || V.hold || V.pick) return; // V.pick: a saved bug is being chosen (BUGS)
+    if (!V || !V.timed || !V.clockOn || !S || S.over || $('game').hidden || !$('intro').hidden || !$('menu').hidden || !$('movesPanel').hidden || !$('helpPanel').hidden || document.hidden || V.hold || V.pick || document.querySelector('.dy-ask')) return; // V.pick: a saved bug is being chosen (BUGS)
     var was = Math.ceil(V.timeLeft);
     V.timeLeft = Math.max(0, V.timeLeft - dt / 1000);
     var now = Math.ceil(V.timeLeft);
@@ -2250,6 +2274,7 @@
   }
   function timeUp() {
     if (S.over) return;
+    if (window.FrogLives && !L.daily) window.FrogLives.fail(levelIndex, V); // LIVES
     S.over = 'lose'; S.timeUp = true; V.outOfTime = true; endLine(false); held = null;
     big(1);
     if (!busy) { busy = true; wait(700).then(loseFlow); } // otherwise the move that is playing ends first, then loseFlow
@@ -2310,7 +2335,8 @@
   // ---------- buttons ----------
   function press(id, fn) { $(id).addEventListener('click', function () { Snd.start(); Snd.sfx.tap(); fn(); }); }
   press('btnHint', showHint);
-  press('btnRestart', function () { if (V && V.daily) { var kind = V.daily; window.FrogDaily.sure(function () { window.FrogDaily.again(kind); }); } else startLevel(levelIndex); }); // DAILY
+  press('btnRestart', function () { if (V && V.daily) { var kind = V.daily; window.FrogDaily.sure(function () { window.FrogDaily.again(kind); }); } else giveUp(function () { if (window.FrogLives && !window.FrogLives.may(levelIndex)) showMap(-1); startLevel(levelIndex); }); }); // DAILY
+  function giveUp(go) { if (window.FrogLives && !(V && V.daily)) window.FrogLives.sure(levelIndex, S, V, go); else go(); } // LIVES
   // Shuffle: the shapes trade pads so every frog has something to draw. Costs no move.
   function setShuffles(n) { $('shufN').textContent = n; $('btnShuffle').classList.toggle('empty', !(n > 0)); }
   $('btnShuffle').addEventListener('click', function () {
@@ -2347,7 +2373,7 @@
       if (k === 'rock') D.rock(x, 48, 48, 92); else { D.bug(x, 0, false, 48, 48, 66, 0, 0); D.ice(x, 48, 48, 88, k === 'ice' ? 1 : 2); }
       return cv;
     }
-    im.src = k === 'sun' || k === 'crown' ? D.art(k) + VQ : PICKUPS[k] ? D.itemIcon(k, 96) : k === 'gold' ? D.crownIcon(96) : k === 'ring' ? D.frogFace(2) : k === 'team' ? D.frogFace(1) : k === 'mix' || k === 'saved' ? D.itemIcon(k === 'mix' ? 'rainbow' : 'bomb', 96) : k === 'quick' ? 'assets/jar.webp' + VQ : k === 'gift' ? 'assets/lotus.webp' + VQ : D.goalIcon({ mud: 'mud', baby: 'rescue', bud: 'lotus' }[k], 96);
+    im.src = k === 'lives' ? window.FrogLives.icon : k === 'sun' || k === 'crown' ? D.art(k) + VQ : PICKUPS[k] ? D.itemIcon(k, 96) : k === 'gold' ? D.crownIcon(96) : k === 'ring' ? D.frogFace(2) : k === 'team' ? D.frogFace(1) : k === 'mix' || k === 'saved' ? D.itemIcon(k === 'mix' ? 'rainbow' : 'bomb', 96) : k === 'quick' ? 'assets/jar.webp' + VQ : k === 'gift' ? 'assets/lotus.webp' + VQ : D.goalIcon({ mud: 'mud', baby: 'rescue', bud: 'lotus' }[k], 96);
     return im;
   }
   press('btnHelp', function () {
@@ -2377,7 +2403,7 @@
   press('btnHelpClose', function () { $('helpPanel').hidden = true; });
   $('movesPanel').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   press('btnMovesClose', function () { $('movesPanel').hidden = true; });
-  press('btnMap', function () { $('movesPanel').hidden = true; $('helpPanel').hidden = true; menu(false); if (V && V.banked && S && $('result').hidden && !$('game').hidden) { skipParty(); return; } if (V && V.daily) window.FrogDaily.sure(function () { leave(); window.FrogDaily.leave(); }); else showMap(-1); }); // DAILY
+  press('btnMap', function () { $('movesPanel').hidden = true; $('helpPanel').hidden = true; menu(false); if (V && V.banked && S && $('result').hidden && !$('game').hidden) { skipParty(); return; } if (V && V.daily) window.FrogDaily.sure(function () { leave(); window.FrogDaily.leave(); }); else giveUp(function () { showMap(-1); }); }); // DAILY
   press('btnToMap', function () { showMap(-1); });
   press('btnAgain', function () { startLevel(levelIndex); });
   press('btnNext', function () { showMap(levelIndex + 1); });
@@ -2549,6 +2575,7 @@
   }
   // travelTo: the pond to hop to and then start, or -1 to just show the map
   function showMap(travelTo) {
+    if (window.FrogLog) window.FrogLog.away(); // LOG
     resetClock(); busy = true; S = null;
     $('game').hidden = true; $('title').hidden = true; $('map').hidden = false;
     var mk = buildMap(), n = Core.LEVELS.length;
@@ -2647,6 +2674,7 @@
   // ---------- the first screen ----------
   // The painted pond with the logo, the four frogs bobbing on lily pads, and buttons to play or see the map.
   function showTitle() {
+    if (window.FrogLog) window.FrogLog.away(); // LOG
     resetClock(); busy = true; S = null;
     $('game').hidden = true; $('map').hidden = true; $('title').hidden = false;
     var n = Core.LEVELS.length;
@@ -2712,7 +2740,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!$('map').hidden) showMap(-1); });
 
   // For checks in the browser console.
-  function leave() { resetClock(); busy = true; S = null; $('game').hidden = true; $('map').hidden = true; $('title').hidden = true; } // DAILY
+  function leave() { if (window.FrogLog) window.FrogLog.away(); resetClock(); busy = true; S = null; $('game').hidden = true; $('map').hidden = true; $('title').hidden = true; } // DAILY, LOG
   window.FrogPond = { showMap: showMap, showTitle: showTitle, leave: leave, layout: layout, drop: dropBug, shout: function (t) { Snd.sfx.ready(); note(t); }, // DAILY
     introOpen: function () { return !$('intro').hidden; }, state: function () { return S; }, view: function () { return V; }, start: startLevel, draw: function (fid, path) { var ev = Core.draw(S, fid, path); if (!ev) return false; setMoves(S.moves); act(ev); return true; }, hint: showHint, line: function () { return drag; }, isBusy: function () { return busy; } };
 })();

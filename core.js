@@ -149,7 +149,7 @@
   // Timed ponds race a clock instead of counting moves: from pond 31 on, about three in ten, never two in a row and never a Final Challenge.
   // L.time is in seconds; L.moves only sizes the finish of such a pond.
   // Set by tune.js so an ordinary player wins the share meant for that pond; 0 leaves it as it is.
-  var NEEDS = [120, 125, 155, 205, 175, 170, 165, 205, 215, 315, 245, 250, 245, 260, 335, 320, 305, 370, 430, 500, 405, 450, 390, 415, 645, 130, 480, 135, 555, 340, 350, 180, 605, 370, 290, 58, 130, 815, 66, 230, 147, 750, 45, 158, 340, 34, 395, 37, 184, 55];
+  var NEEDS = [120, 125, 155, 205, 175, 170, 165, 205, 215, 315, 420, 480, 405, 440, 630, 440, 435, 525, 550, 640, 450, 560, 500, 530, 645, 135, 530, 155, 555, 390, 350, 180, 600, 370, 350, 58, 130, 800, 68, 230, 147, 720, 45, 158, 440, 34, 395, 38, 184, 52];
   var TASKS = { mud: 'mud', rescue: 'babies', lotus: 'buds' }; // where a level lists what its task is about
   var OUT = { rescue: 4, lotus: 6, mud: 14 }; // babies, buds and muddy pads on the pond at once; the next ones come when there is room
   function size(L, n) { // how much a pond asks for: shapes in the jar, shapes to eat in all, fireflies, or pads, babies or buds
@@ -180,11 +180,11 @@
   LEVELS.forEach(function (L, i) { if (i > 4) L.moves = Math.round(L.moves * 0.85); });
   [5, 6, 8].forEach(function (n) { LEVELS[n - 1].moves = 8; }); // easy ones are over before they drag
   // Seconds or moves for each pond (version 38). Between 15 and 50 moves on every pond that counts them. Set together with NEEDS.
-  var LIMIT = { 1: 15, 2: 15, 3: 15, 4: 15, 5: 15, 6: 15, 7: 15, 8: 16, 9: 16, 10: 16, 11: 16, 12: 16, 13: 16, 14: 17, 15: 17, 16: 17, 17: 17, 18: 18, 19: 18, 20: 18, 21: 18, 22: 18, 23: 18, 24: 18, 25: 20, 26: 18, 27: 18, 28: 18, 29: 20, 30: 20, 31: 60, 32: 20, 33: 20, 34: 60, 35: 22, 36: 20, 37: 60, 38: 22, 39: 20, 40: 60, 41: 20, 42: 22, 43: 60, 44: 22, 45: 22, 46: 20, 47: 60, 48: 22, 49: 24, 50: 22 };
+  var LIMIT = { 1: 15, 2: 15, 3: 15, 4: 15, 5: 15, 6: 15, 7: 15, 8: 16, 9: 16, 10: 16, 11: 15, 12: 15, 13: 15, 14: 15, 15: 15, 16: 15, 17: 15, 18: 15, 19: 15, 20: 15, 21: 15, 22: 15, 23: 15, 24: 15, 25: 16, 26: 15, 27: 15, 28: 15, 29: 16, 30: 16, 31: 60, 32: 17, 33: 16, 34: 60, 35: 18, 36: 18, 37: 60, 38: 18, 39: 18, 40: 60, 41: 19, 42: 21, 43: 60, 44: 20, 45: 18, 46: 19, 47: 60, 48: 21, 49: 22, 50: 18 };
   Object.keys(LIMIT).forEach(function (n) { var L = LEVELS[n - 1]; if (L.time) L.time = LIMIT[n]; else L.moves = LIMIT[n]; });
 
   // Points for one, two and three stars on each pond, set by stars.js.
-  var POINTS = [[5700, 7200, 8300], [5400, 6900, 8400], [8200, 10100, 13300], [11400, 15100, 18100], [8400, 13000, 15900], [11200, 13600, 15900], [10200, 13700, 16000], [11000, 13900, 19500], [10300, 14100, 19800], [17500, 20900, 25600], [14600, 17600, 24000], [14500, 18500, 23500], [12600, 18300, 20400], [14800, 19700, 24600], [20400, 24600, 29600], [17900, 23200, 29200], [14100, 20500, 25900], [22900, 28900, 33800], [25100, 33500, 39900], [30100, 37000, 45600], [21100, 27600, 34900], [28300, 33100, 41900], [22700, 29400, 35100], [28000, 32800, 39400], [40200, 45000, 54900], [20200, 23600, 31000], [28600, 35600, 45100], [20200, 30900, 36800], [32900, 40500, 47000], [34500, 42200, 51200], [20500, 27000, 33600], [24400, 33300, 41700], [41500, 48800, 55200], [22100, 30700, 36500], [33100, 36700, 47700], [54300, 66700, 81000], [16700, 23900, 28300], [58200, 70900, 83200], [57400, 65600, 72900], [24600, 32500, 38900], [51600, 59500, 70000], [56300, 64800, 71500], [35800, 45600, 52000], [54100, 69900, 76600], [37500, 48700, 54500], [37600, 61300, 69900], [27200, 33900, 40100], [55200, 72800, 87700], [54700, 63100, 75400], [55800, 72700, 81800]];
+  var POINTS = [[5700, 7200, 8300], [5400, 6900, 8400], [8200, 10100, 13300], [11400, 15100, 18100], [8400, 13000, 15900], [11200, 13600, 15900], [10200, 13700, 16000], [11000, 13900, 19500], [10300, 14100, 19800], [17500, 20900, 25600], [24900, 35200, 41600], [27000, 37700, 45000], [23000, 30300, 36700], [25700, 35700, 41600], [38900, 51000, 58900], [28800, 36100, 42400], [23000, 34800, 41500], [33200, 42400, 49400], [36800, 48400, 54800], [34600, 51000, 59100], [29700, 37000, 42600], [36800, 45500, 52800], [31300, 40700, 47100], [33600, 43800, 53100], [35000, 45000, 56500], [20900, 26400, 31300], [33600, 43100, 49500], [25600, 31500, 41800], [35900, 45100, 53000], [35000, 49400, 63100], [24000, 30200, 37300], [31000, 37700, 48300], [41400, 47800, 57200], [26900, 32900, 38200], [39400, 47500, 57600], [58800, 73100, 84000], [19400, 24100, 29700], [51900, 67200, 78200], [58800, 67300, 79500], [26800, 34200, 42700], [48100, 56100, 64800], [49000, 59600, 66800], [39800, 44300, 50100], [52300, 64300, 73400], [42800, 51300, 63500], [53300, 59400, 64800], [27000, 34100, 38900], [57000, 74500, 83100], [48900, 61700, 70300], [50700, 61500, 69500]];
   LEVELS.forEach(function (L, i) { L.points = POINTS[i]; });
 
   // Twists: a surprise on about one pond in five, never two on a pond and never on a daily pond.
@@ -400,14 +400,18 @@
   // Saved bugs (version 38): the player chooses the bug and it drops onto a random shape (feedback: "It's too easy to add them
   // where i pick"), up to SAVED_MAX of them a try. Costs no move.
   // Never in the daily modes.
-  var SAVED_MAX = 3;
+  // Version 41, "the bug reward sucks, the bomb bug feels pretty useless": a saved bug (sv) adds SAVED_SHARE of the goal on top of what it
+  // does, and a saved bomb clears the whole pond. The bugs a pond has of its own don't get this: about 20 bombs go off in a game.
+  var SAVED_MAX = 3, SAVED_SHARE = 0.05;
+  function goalSize(S) { return S.solo || S.goal === 'glow' ? S.total : S.eat ? LEVELS[S.level].eat.reduce(function (a, b) { return a + b; }, 0) : S.need; }
+  function savedBonus(S, x, y, ev) { if (!done(S)) boon(S, 'saved', x, y, ev, S.solo || S.goal === 'glow' ? SAVED_SHARE * S.total : Math.round(SAVED_SHARE * goalSize(S))); }
   function canPlace(S, x, y) {
     var g = !S.over && !LEVELS[S.level].daily && (S.saved || 0) < SAVED_MAX && inside(S, x, y) && at(S, x, y);
     return !!g && g.t === 'bug' && !g.gold;
   }
   function place(S, x, y, kind) {
     if (!canPlace(S, x, y)) return false;
-    put(S, x, y, { t: 'item', k: kind }); S.saved = (S.saved || 0) + 1;
+    put(S, x, y, { t: 'item', k: kind, sv: 1 }); S.saved = (S.saved || 0) + 1;
     return true;
   }
   // Where a saved bug may drop: shapes that are in reach of a line right now, so it is never wasted. A pond with no such shape
@@ -882,8 +886,8 @@
   function useItem(S, f, k, ev, p, boost, line) {
     p = p || f; boost = boost || 0;
     var n0 = ev.length, daily = LEVELS[S.level].daily;
-    if (k === 'bomb') { // the bomb beetle: every bug within two pads (one in the daily modes)
-      blastAround(S, f, p, daily ? Math.min(3, 1 + boost) : Math.min(4, 2 + boost), ev);
+    if (k === 'bomb') { // the bomb beetle: every bug within three pads (one in the daily modes), a saved one the whole pond
+      blastAround(S, f, p, daily ? Math.min(3, 1 + boost) : p.sv ? Math.max(S.w, S.h) : Math.min(5, 3 + boost), ev);
     } else if (k === 'rainbow') { // the rainbow bug: every bug of the frog's colour on the pond, and one more colour per boost
       var cols = [f.c], count = [0, 0, 0, 0], ry, rx, rb;
       for (ry = 0; ry < S.h; ry++) for (rx = 0; rx < S.w; rx++) { rb = at(S, rx, ry); if (rb && rb.t === 'bug') count[rb.c]++; }
@@ -944,7 +948,7 @@
       ev.push(tell(S, { e: 'mix', f: f.id, x: f.x, y: f.y, items: pocket.map(function (q) { return q.k; }), bonus: bonus, bonusPts: pts, jar: Math.min(S.jar, S.need) }));
     }
     pocket.slice().sort(function (a, b) { return MIX_ORDER.indexOf(a.k) - MIX_ORDER.indexOf(b.k); })
-      .forEach(function (q) { useItem(S, f, q.k, ev, q, boost, line); });
+      .forEach(function (q) { useItem(S, f, q.k, ev, q, boost, line); if (q.sv) savedBonus(S, q.x, q.y, ev); });
   }
 
   // In the finish and the Pond Smash, frogs eat every colour: the bug beside them first.
@@ -1017,8 +1021,8 @@
       e.item = g.k; e.charge = f.charge;
       if (wash(S, t[0], t[1])) { e.mud = true; e.left = S.left; }
       ev.push(e);
-      if (pocket) { e.pk = pocket.length; pocket.push({ k: g.k, x: t[0], y: t[1], pk: e.pk }); } // a drawn line: it goes off when the line ends
-      else useItem(S, f, g.k, ev);
+      if (pocket) { e.pk = pocket.length; var it = { k: g.k, x: t[0], y: t[1], pk: e.pk }; if (g.sv) it.sv = 1; pocket.push(it); } // a drawn line: it goes off when the line ends
+      else { useItem(S, f, g.k, ev, g.sv ? { x: f.x, y: f.y, sv: 1 } : undefined); if (g.sv) savedBonus(S, f.x, f.y, ev); }
       return e;
     }
     if (!g) e.back = true; // a cleared pad, crossed on the way back from a side branch
@@ -1610,7 +1614,7 @@
     var took = []; // the frogs gather every pickup on the pond, and each one makes the smash bigger
     if (!LEVELS[S.level].daily) S.grid.forEach(function (g, i) {
       if (!g || g.t !== 'item') return;
-      took.push({ k: g.k, x: i % S.w, y: Math.floor(i / S.w) }); S.grid[i] = null;
+      took.push({ k: g.k, x: i % S.w, y: Math.floor(i / S.w) }); if (g.sv) took[took.length - 1].sv = 1; S.grid[i] = null;
       if (g.k === 'moves') S.moves += 2;
     });
     if (took.length) ev.push({ e: 'gather', items: took, moves: S.moves });
@@ -1639,6 +1643,7 @@
       if (home.length) ev.push({ e: 'saved', cells: home, left: S.left });
     }
     rain(S, took.map(function (q) { return q.k; }).concat(held), ev);
+    took.forEach(function (q) { if (q.sv) savedBonus(S, cx, cy, ev); });
   }
 
   // The rain after a Pond Smash. drops: the colours that fall, on a pond that counts shapes. bugs: the pickups the frogs gathered, and

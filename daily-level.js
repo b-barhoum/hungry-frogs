@@ -96,7 +96,7 @@
 
   // Daily Challenge: a very hard pond, three tries. Every try starts from the same pond, so what you learn on the
   // first counts on the next. CHALLENGES (challenges.js, made by tune-challenge.js) holds the moves and
-  // jar for each pond, and its jar without stones; every one of them has been beaten by the auto-player at least once.
+  // jar for each pond, its jar without stones and its fairer jar; every one of them has been beaten by the auto-player at least once.
   var JOBS = ['lotus', 'mud', 'rescue'];
   function challengePond(n) {
     var seed = seedFrom('challenge ' + n), rnd = dice(seed), w = 7, h = 9, B = board(w, h, rnd), job = JOBS[n % 3];
@@ -115,11 +115,14 @@
   // From this day on every jar is 15% smaller: practice players win about 20 first tries in 100 instead of 10. It starts with a new
   // day's pond, so nobody's three tries change halfway through.
   var EASIER = '2026-12-27';
+  // From this day on the jars are set for ordinary players: about 35 in 100 of them should beat a pond within their three tries.
+  // Before it about 1 in 12 did. It has to be the day after the release or later.
+  var FAIRER = '2026-12-29';
   function challenge(day) {
     var table = root.FROG_CHALLENGES || [], n = table.length ? dayNumber(day) % table.length : dayNumber(day), row = table[n];
     var L = challengePond(row ? row[0] : n);
     if (day >= CLEAR) L.rocks = [];
-    if (row) { L.moves = row[1]; L.need = day < EASIER ? row[2] : day < CLEAR ? Math.round(row[2] * 0.85 / 5) * 5 : row[3]; }
+    if (row) { L.moves = row[1]; L.need = day < EASIER ? row[2] : day < CLEAR ? Math.round(row[2] * 0.85 / 5) * 5 : day < FAIRER ? row[3] : row[4]; }
     L.day = day;
     return L;
   }

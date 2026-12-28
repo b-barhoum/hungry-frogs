@@ -11,12 +11,15 @@
   var KINDS = ['bomb', 'fly', 'star', 'rainbow'], NAMES = { bomb: 'Bomb Beetle', fly: 'Dragonfly', star: 'Star', rainbow: 'Rainbow Bug' };
   var STARS = 10;   // stars to win for the next saved bug
   var FROM = 7;     // the first saved bugs are a present on pond 8 (counted from 0)
+  var STUCK = 2;   // fails in a row on a pond before the game points to the saved bugs
+  var HELP = 6;    // and before one try gets two more moves (ten seconds on a clock), once a pond, never on a Final Challenge
   var CHEST = [1, 1, 2, 2, 2, 2, 3]; // bugs in the daily chest by days in a row, the last one from then on
 
   // ---------- the store ----------
   // have: how many of each kind. stars: towards the next. turn: which kind comes next. chest: the daily chest, where last is
   // the last day it was earned, run the days in a row and ready the bugs waiting in chests not opened yet.
-  var KEY = 'frogpond.bugs', mem = { have: {}, stars: 0, turn: 0, met: false, chest: { last: 0, run: 0, ready: 0 } };
+  // fails: by pond, how often it was lost since it was last won. helped: the ponds that had their extra moves.
+  var KEY = 'frogpond.bugs', mem = { have: {}, stars: 0, turn: 0, met: false, fails: {}, helped: {}, chest: { last: 0, run: 0, ready: 0 } };
   try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* start fresh */ }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* ignore */ } }
   function count() { return KINDS.reduce(function (n, k) { return n + (mem.have[k] || 0); }, 0); }
@@ -41,9 +44,31 @@
 
   function left() { return P ? Core.SAVED_MAX - (P.S.saved || 0) : 0; }
   function badge() { num.textContent = count(); btn.classList.toggle('empty', !count() || left() <= 0); }
+  // How a pond has been going. Only ponds of the map count, and only a pond played to its end.
+  var now = null; // { i, L, help }: the pond being played
+  function fails() { return now ? mem.fails[now.i] || 0 : 0; }
+  function ended(win) {
+    if (!now || now.done) return;
+    now.done = true; if (now.help) mem.helped[now.i] = 1;
+    if (win) delete mem.fails[now.i]; else mem.fails[now.i] = fails() + 1;
+    store();
+  }
+  // A small sign over the button, gone with the first touch.
+  var sign = el('div', '', ''); sign.id = 'bugSign'; sign.hidden = true; $('game').appendChild(sign);
+  $('game').addEventListener('pointerdown', function () { sign.hidden = true; btn.classList.remove('call'); }, true);
+  function favourite() { return KINDS.filter(function (k) { return mem.have[k]; })[0]; }
   // Called for every pond that starts.
   function begin(S, V, L, i) {
-    P = null; shut();
+    P = null; shut(); sign.hidden = true; btn.classList.remove('call');
+    now = L.daily ? null : { i: i, L: L, help: !L.tough && (mem.fails[i] || 0) >= HELP && !mem.helped[i] };
+    if (now) (function later(me) { // once the pond has arrived and no card is open
+      setTimeout(function () {
+        if (now !== me || P && P.V !== V || S.over) return;
+        if (window.FrogPond.isBusy() || window.FrogPond.introOpen()) { later(me); return; }
+        if (me.help && !me.given) { me.given = true; window.FrogMore(); }
+        if (fails() >= STUCK && P && count() && V.fresh) { sign.textContent = 'Stuck? Drop in a ' + NAMES[favourite()] + '!'; sign.hidden = false; btn.classList.add('call'); setTimeout(function () { if (now === me) sign.hidden = true; }, 6000); }
+      }, 300);
+    })(now);
     if (!L.daily && !mem.met && i >= FROM) ['bomb', 'fly', 'star'].forEach(function (k) { add(k); });
     btn.hidden = !!L.daily || !mem.met;
     $('game').classList.toggle('bugs', !btn.hidden);
@@ -85,12 +110,14 @@
     store(); return { from: from, stars: stars, now: mem.stars, got: got };
   }
   function result(win, w) {
-    var box = $('resBugs');
+    ended(win);
+    var box = $('resBugs'), stuck = !win && fails() >= STUCK;
     if (!box) { box = el('div'); box.id = 'resBugs'; $('resStreak').insertAdjacentElement('afterend', box); }
-    box.textContent = ''; box.className = ''; box.hidden = !(win && w) && !(mem.met && count());
+    box.textContent = ''; box.className = ''; box.hidden = !(win && w) && !(mem.met && (count() || stuck));
     if (box.hidden) return;
     if (!win) { // a nudge, only for someone who has some
-      box.className = 'nudge'; box.appendChild(img(KINDS.filter(function (k) { return mem.have[k]; })[0]));
+      box.className = 'nudge' + (stuck ? ' stuck' : ''); box.appendChild(img(favourite() || 'bomb'));
+      if (stuck) { box.appendChild(el('span', '', count() ? 'Stuck? Drop in a ' + NAMES[favourite()] + '!' : 'Out of saved bugs. The daily chest has more.')); return; }
       box.appendChild(el('span', '', count() === 1 ? 'You have a saved bug to use here' : 'You have ' + count() + ' saved bugs to use here')); return;
     }
     var next = w.got || KINDS[mem.turn % KINDS.length], bar = el('div', 'bug-bar'), fill = el('b');

@@ -14,8 +14,8 @@
   function say(e) { return SAY[e.code] || K.SAY[e.code] || 'That didn\u2019t work. Try again in a moment.'; }
 
   // ---------- what this phone remembers ----------
-  // got: gifts already put in the store, so one is never counted twice. invite: a link that was opened and not answered yet.
-  var KEY = 'frogpond.friends', mem = { data: null, got: [], invite: '', alerts: { race: true, pond: true, gift: true }, offered: 0 };
+  // got, took: gifts and lives already put in the store, so one is never counted twice. wanted: friends' asks for a life already shown. invite: a link that was opened and not answered yet.
+  var KEY = 'frogpond.friends', mem = { data: null, got: [], took: [], wanted: [], invite: '', alerts: { race: true, pond: true, gift: true }, offered: 0 };
   try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* start fresh */ }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* ignore */ } }
 
@@ -46,6 +46,11 @@
   function bugs() { return window.FrogBugs || null; }
   function gifts() { return bugs() ? data().gifts.filter(function (g) { return mem.got.indexOf(g.id) < 0; }) : []; }
   function ready() { return gifts().filter(function (g) { return g.what === 'join' || !openedToday(); }); }
+  // Lives (lives.js): what friends sent and wasn't taken yet, and the friends who ask for one.
+  function lives() { return window.FrogLives && window.FrogLives.on ? window.FrogLives : null; }
+  function sentLives() { return lives() ? (data().lives || []).filter(function (l) { return mem.took.indexOf(l.id) < 0; }) : []; }
+  function wants() { return lives() ? data().wants || [] : []; }
+  function low() { return !!lives() && lives().count() < lives().max; }
   function openedToday() { return data().opened && data().day === window.FrogDays.dayOf(Date.now()); }
 
   // ---------- the screen ----------
@@ -81,6 +86,13 @@
       add(b, html('span', 'fr-gift', GIFT), el('span', '', g.what === 'join' ? 'Open your bonus with ' + g.name : 'Open ' + g.name + '\u2019s gift'));
       p.appendChild(b);
     } else if (waiting) p.appendChild(el('p', 'dy-note', waiting === 1 ? 'Another gift is waiting. It opens tomorrow.' : waiting + ' more gifts are waiting. One opens every day.'));
+    var l = sentLives()[0];
+    if (l && low()) p.appendChild(add(button('btn btn-green fr-open', '', function () { takeLife().catch(function (e) { note(say(e)); }); }), html('span', 'fr-heart', HEART), el('span', '', 'Take ' + l.name + '\u2019s life')));
+    else if (l) p.appendChild(el('p', 'dy-note', l.name + ' sent you a life. It waits here until you need it.'));
+    wants().forEach(function (w) {
+      var b = button('btn btn-green', 'Send', function () { b.disabled = true; giveLives([w]); });
+      p.appendChild(add(el('div', 'fr-ask'), html('span', 'fr-heart', HEART), add(el('span'), el('b', '', w.name), el('i', '', 'needs a life')), b));
+    });
     d.asks.forEach(function (a) {
       var no = button('btn btn-red', 'No', function () { answer(a, false); }), yes = button('btn btn-green', 'Yes', function () { answer(a, true); });
       p.appendChild(add(el('div', 'fr-ask'), add(el('span'), el('b', '', a.name), el('i', '', 'wants to be friends')), no, yes));
@@ -103,8 +115,8 @@
   function fresh() { if (!screen.hidden) draw(); } // after a form in a card, which shows its own answer
   function why() {
     var u = el('ul', 'fr-why');
-    [['star', 'See who gets the best Daily Race score.']].concat(bugs() ? [[null, 'Send each other a free bug every day, for hard ponds.'], ['king-sit', 'Your first friend brings you both a bonus bug.']] : [], [['pad', 'Find your friends on the map, and get past them.']]).forEach(function (w) {
-      add(u, add(el('li'), w[0] ? pic(w[0]) : html('span', 'fr-gift', GIFT), el('span', '', w[1])));
+    [['star', 'See who gets the best Daily Race score.']].concat(bugs() ? [[null, 'Send each other a free bug every day, for hard ponds.'], ['king-sit', 'Your first friend brings you both a bonus bug.']] : [], lives() ? [['heart', 'Ask each other for a life when you run out.']] : [], [['pad', 'Find your friends on the map, and get past them.']]).forEach(function (w) {
+      add(u, add(el('li'), w[0] === 'heart' ? html('span', 'fr-heart', HEART) : w[0] ? pic(w[0]) : html('span', 'fr-gift', GIFT), el('span', '', w[1])));
     });
     return u;
   }
@@ -144,6 +156,52 @@
       Snd.sfx.win(); badge(); draw();
       K.card(bugs().name(kind), [im, el('p', '', (g.what === 'join' ? 'A bonus for you and ' + g.name + '. ' : 'From ' + g.name + '. ') + 'Use it on a pond you find hard.')], [['Thanks!', 'btn-green']]);
     }, function (e) { b.disabled = false; note(say(e)); });
+  }
+
+  // ---------- lives ----------
+  var HEART = lives() ? '<img alt="" src="' + lives().icon + '">' : '';
+  // Pick who to ask. A friend can be asked once a day. after: where Back goes.
+  function askLife(after) {
+    if (!Scores.name()) { open(); return; }
+    if (!data().friends.length) {
+      K.card('Ask a Friend', [pic('king-sit', 'fr-host'), el('p', '', 'Friends can send you a life when you run out. Add one first!')], [['Add a friend', 'btn-gold', function () { if (mem.data) addCard(); else open(); }], ['Back', 'btn-blue', after]]);
+      if (!mem.data) refresh();
+      return;
+    }
+    var box = el('div', 'fr-asklist');
+    data().friends.forEach(function (f) {
+      var b = button('btn btn-gold', f.asked ? 'Asked' : 'Ask', function () {
+        b.disabled = true; b.textContent = 'Asked';
+        ask({ do: 'asklife', id: f.id }).then(function () { lives().say('asked'); }, function (e) { b.disabled = false; b.textContent = 'Ask'; why2.textContent = say(e); });
+      });
+      b.disabled = !!f.asked; box.appendChild(add(el('div', 'fr-ask'), add(el('span'), el('b', '', f.name), el('i', '', f.pond ? 'Pond ' + f.pond : '')), b));
+    });
+    var why2 = el('p', 'dy-small', 'They see it the next time they open the game. You can ask each friend once a day.');
+    K.card('Ask a Friend', [box, why2], [['Add a friend', 'btn-green', addCard], ['Back', 'btn-blue', after]]);
+  }
+  function takeLife() {
+    var l = sentLives()[0]; if (!l || !low()) return Promise.resolve();
+    return ask({ do: 'takelife', id: l.id }).then(function () {
+      if (mem.took.indexOf(l.id) >= 0) return;
+      mem.took = mem.took.concat(l.id).slice(-60); store(); lives().add(); Snd.sfx.win(); badge(); if (!screen.hidden && !typing()) draw();
+    });
+  }
+  function giveLives(list) {
+    return list.reduce(function (p, w) { return p.then(function () { return ask({ do: 'givelife', id: w.id }); }); }, Promise.resolve())
+      .then(function () { Snd.sfx.star(); note(list.length > 1 ? 'Lives sent. They\u2019ll be happy!' : 'You sent ' + list[0].name + ' a life.'); }, function (e) { if (!screen.hidden) draw(); note(say(e)); });
+  }
+  // At the start: a life that came, then friends who need one. True when a card was shown.
+  function lifeNews() {
+    var l = sentLives()[0], w = wants().filter(function (x) { return mem.wanted.indexOf(x.id) < 0; });
+    if (l && low()) {
+      K.card('A Life for You!', [lives().hearts(lives().count()), el('p', '', l.name + ' sent you a life.')], [['Thanks!', 'btn-green', function () { takeLife().then(function () { setTimeout(greet, 300); }, function (e) { note(say(e)); }); }]]);
+      return true;
+    }
+    if (!w.length) return false;
+    mem.wanted = mem.wanted.concat(w.map(function (x) { return x.id; })).slice(-60); store();
+    var names = w.map(function (x) { return x.name; }), who = names.length > 3 ? names.length + ' friends' : names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+    K.card('Send a Life?', [pic('king-sad', 'fr-host'), el('p', '', who + (w.length > 1 ? ' need' : ' needs') + ' a life. It costs you nothing.')], [[w.length > 1 ? 'Send them all one' : 'Send a life', 'btn-green', function () { giveLives(w); }], ['Later', 'btn-blue', function () { setTimeout(greet, 300); }]]);
+    return true;
   }
 
   // ---------- adding a friend ----------
@@ -217,6 +275,7 @@
   function titled() { return !$('title').hidden && !$('load'); }
   function greet() { // on the first screen only, and never over another card
     if (!titled() || K.carded() || invited()) return;
+    if (lifeNews()) return;
     var news = data().news || []; if (!news.length) return;
     var race = news.some(function (n) { return n.what === 'race'; }), u = el('ul', 'fr-why');
     news.slice(0, 4).forEach(function (n) {
@@ -230,7 +289,7 @@
 
   // ---------- the way in, with a number when something waits ----------
   var way = button('round-btn fr-way', '', open); add(way, pic('chef-idle'), pic('king-idle'), el('i')); way.querySelector('i').hidden = true; way.setAttribute('aria-label', 'Friends'); $('title').appendChild(way);
-  function badge() { var n = ready().length + data().asks.length, i = way.querySelector('i'); i.textContent = n; i.hidden = !n; way.setAttribute('aria-label', n ? 'Friends, ' + n + ' waiting' : 'Friends'); }
+  function badge() { var n = ready().length + data().asks.length + wants().length + (low() ? sentLives().length : 0), i = way.querySelector('i'); i.textContent = n; i.hidden = !n; way.setAttribute('aria-label', n ? 'Friends, ' + n + ' waiting' : 'Friends'); }
 
   // ---------- friends on the map ----------
   function tags() {
@@ -284,5 +343,5 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - at > 15000) refresh(); });
   (function first() { if ($('load')) { setTimeout(first, 300); return; } tried = Date.now(); if (Scores.name()) refresh(); else greet(); })();
   badge();
-  window.FrogFriends = { open: open, refresh: refresh, count: function () { return data().friends.length; }, mark: mark, share: share };
+  window.FrogFriends = { open: open, refresh: refresh, count: function () { return data().friends.length; }, mark: mark, share: share, askLife: askLife, takeLife: takeLife, life: function () { return sentLives()[0] || null; } };
 })();
