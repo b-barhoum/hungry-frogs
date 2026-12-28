@@ -1,8 +1,8 @@
 {
- "release": 1798441406,
+ "release": 1798455735,
  "needs": 7,
- "id": "0451257b6f84d4c9",
- "game": "41",
+ "id": "f831e7260916720f",
+ "game": "42",
  "rules": "07432eab01",
  "files": [
   {
@@ -537,13 +537,13 @@
   },
   {
    "path": "friends.js",
-   "size": 27502,
-   "sha": "8230ed14c3f56576913ee3191c469932698a72aabb5948b8f66a36d730be4dd8"
+   "size": 28187,
+   "sha": "63d26d74c505f53d7ae09943413f37c53f99ec67b452745b53775d287157eb83"
   },
   {
    "path": "index.html",
    "size": 15679,
-   "sha": "52fd97c3e0f4f65f45c7b114cea3248eefa7d1f6027642eeb56447c2954246cd"
+   "sha": "8b4dbe125f8f2e785922eb72bda2315bc94931d04165ea3624d1af68a542c27c"
   },
   {
    "path": "lives-config.js",

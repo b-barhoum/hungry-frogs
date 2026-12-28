@@ -195,7 +195,7 @@ html { background: #0c4150; }
       el.onerror = stuck; document.body.appendChild(el);
     });
   }
-  var fallback = '41';
+  var fallback = '42';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });

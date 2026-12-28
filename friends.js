@@ -17,6 +17,7 @@
   // got, took: gifts and lives already put in the store, so one is never counted twice. wanted: friends' asks for a life already shown. invite: a link that was opened and not answered yet.
   var KEY = 'frogpond.friends', mem = { data: null, got: [], took: [], wanted: [], invite: '', alerts: { race: true, pond: true, gift: true }, offered: 0 };
   try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* start fresh */ }
+  if (mem.alerts.daily === undefined) mem.alerts.daily = true; // the daily reminder came later than the other alerts
   function store() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* ignore */ } }
 
   // How far this player is: the pond after the last one won. Not the last one open, because old versions could open them all.
@@ -105,10 +106,8 @@
       all.forEach(function (f, i) { list.appendChild(line(f, i + 1)); });
       p.appendChild(list);
       if (bugs()) p.appendChild(el('p', 'dy-small', 'Send every friend a free bug once a day. You can open one gift a day.'));
-      var links = el('div', 'fr-links');
-      if (Shell.alerts) links.appendChild(button('dy-link', 'Alerts', alertCard));
-      p.appendChild(links);
     } else p.appendChild(why());
+    if (Shell.alerts) p.appendChild(add(el('div', 'fr-links'), button('dy-link', 'Alerts', alertCard))); // also without friends: the reminder has its switch here
     add(foot, button('play-btn', 'Add a friend', addCard));
     p.scrollTop = y;
   }
@@ -276,7 +275,7 @@
   function greet() { // on the first screen only, and never over another card
     if (!titled() || K.carded() || invited()) return;
     if (lifeNews()) return;
-    var news = data().news || []; if (!news.length) return;
+    var news = data().news || []; if (!news.length) { offer(); return; }
     var race = news.some(function (n) { return n.what === 'race'; }), u = el('ul', 'fr-why');
     news.slice(0, 4).forEach(function (n) {
       add(u, add(el('li'), pic(n.what === 'race' ? 'king-power' : n.what === 'pond' ? 'pad' : 'chef-idle'), el('span', '', n.what === 'race' ? n.name + ' beat your race score with ' + num(n.num) + '.' : n.what === 'pond' ? n.name + ' passed you and reached pond ' + n.num + '.' : 'You and ' + n.name + ' are friends now.')));
@@ -307,30 +306,31 @@
   var phone = { state: '', token: '' };
   function register() {
     if (phone.state !== 'on' || !phone.token || !Scores.name()) return;
-    var a = mem.alerts, off = !a.race && !a.pond && !a.gift, zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* the server has one */ }
-    ask({ do: 'phone', token: phone.token, zone: zone, race: a.race, ponds: a.pond, gifts: a.gift, off: off }).catch(function () { /* again at the next start */ });
+    var a = mem.alerts, off = !a.race && !a.pond && !a.gift && !a.daily, zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* the server has one */ }
+    ask({ do: 'phone', token: phone.token, zone: zone, race: a.race, ponds: a.pond, gifts: a.gift, daily: a.daily, off: off }).catch(function () { /* again at the next start */ });
   }
-  function offer() { // asked once, and not again for a month
-    if (!Shell.alerts || phone.state !== 'new' || !data().friends.length || Date.now() - mem.offered < 30 * 86400000) return;
+  function offer() { // asked once, and not again for a month. Also without friends: that is how one hears of being added.
+    if (!Shell.alerts || phone.state !== 'new' || !Scores.name() || K.carded() || Date.now() - mem.offered < 30 * 86400000) return;
     mem.offered = Date.now(); store();
-    K.card('Beaten? Know it first', [pic('king-power', 'fr-host'), el('p', '', 'Shall we tell you when a friend beats your race score?')], [['Yes, tell me', 'btn-green', function () { window.FrogApp.ask({ t: 'alerts', ask: true }); }], ['Not now', 'btn-blue']]);
+    var some = data().friends.length;
+    K.card(some ? 'Beaten? Know it first' : 'A ribbit a day?', [pic('king-power', 'fr-host'), el('p', '', some ? 'Shall we tell you when a friend beats your race score, and remind you of the Daily Race once a day?' : 'Shall we remind you of the Daily Race once a day, and tell you when a friend adds you?')], [['Yes, tell me', 'btn-green', function () { window.FrogApp.ask({ t: 'alerts', ask: true }); }], ['Not now', 'btn-blue']]);
   }
   function alertCard() {
     if (phone.state !== 'on') {
-      K.card('Alerts', [el('p', '', phone.state === 'off' ? 'Alerts are switched off in your phone\u2019s settings.' : 'Get told when a friend beats your race score.')], [phone.state === 'off' ? ['Open settings', 'btn-green', function () { window.FrogApp.ask({ t: 'settings' }); }] : ['Switch on', 'btn-green', function () { window.FrogApp.ask({ t: 'alerts', ask: true }); }], ['Back', 'btn-blue']]);
+      K.card('Alerts', [el('p', '', phone.state === 'off' ? 'Alerts are switched off in your phone\u2019s settings.' : 'Get told when a friend beats your race score, and get one reminder a day.')], [phone.state === 'off' ? ['Open settings', 'btn-green', function () { window.FrogApp.ask({ t: 'settings' }); }] : ['Switch on', 'btn-green', function () { window.FrogApp.ask({ t: 'alerts', ask: true }); }], ['Back', 'btn-blue']]);
       return;
     }
     var box = el('div', 'fr-alerts');
-    [['race', 'A friend beats my race score'], ['pond', 'A friend passes me on the map'], ['gift', 'Gifts and new friends']].forEach(function (a) {
+    [['race', 'A friend beats my race score'], ['pond', 'A friend passes me on the map'], ['gift', 'Gifts and new friends'], ['daily', 'A reminder around 4 pm, if I haven\u2019t played']].forEach(function (a) {
       var b = button('fr-toggle', a[1], function () { mem.alerts[a[0]] = !mem.alerts[a[0]]; store(); b.setAttribute('aria-pressed', String(mem.alerts[a[0]])); });
       b.setAttribute('aria-pressed', String(mem.alerts[a[0]])); box.appendChild(b);
     });
-    K.card('Alerts', [box, el('p', 'dy-small', 'Never between 10 at night and 7 in the morning.')], [['Done', 'btn-green', register]]);
+    K.card('Alerts', [box, el('p', 'dy-small', 'Quiet from 10 at night to 7 in the morning, and then you hear what you missed. Only a beaten race score comes until midnight.')], [['Done', 'btn-green', register]]);
   }
   if (window.FrogApp && window.FrogApp.listen) window.FrogApp.listen(function (m) { // what the app says
-    if (m.t === 'alerts') { var was = phone.state; phone = { state: m.state, token: m.token || '' }; register(); if (was === 'new' && m.state === 'on') note('Alerts are on. We\u2019ll tell you when a friend beats you.'); }
+    if (m.t === 'alerts') { var was = phone.state; phone = { state: m.state, token: m.token || '' }; register(); if (was === 'new' && m.state === 'on') note('Alerts are on. You can change them on the Friends screen.'); if (m.state === 'new') setTimeout(greet, 300); }
     if (m.t === 'friend' && clean(m.code)) { mem.invite = m.code; store(); greet(); }
-    if (m.t === 'open' && titled()) { K.hideCard(); if (m.what === 'race') Daily.open('race'); else if (m.what === 'map') UI.showMap(-1); else open(); } // an alert was tapped
+    if (m.t === 'open' && titled()) { K.hideCard(); if (m.what === 'race' || m.what === 'challenge') Daily.open(m.what); else if (m.what === 'map') UI.showMap(-1); else open(); } // an alert was tapped
   });
   if (Shell.alerts) window.FrogApp.ask({ t: 'alerts' });
 
