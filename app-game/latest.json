@@ -1,8 +1,8 @@
 {
- "release": 1798455735,
+ "release": 1798549397,
  "needs": 7,
- "id": "f831e7260916720f",
- "game": "42",
+ "id": "6baff155e6bc4bec",
+ "game": "43",
  "rules": "07432eab01",
  "files": [
   {
@@ -517,13 +517,13 @@
   },
   {
    "path": "daily.css",
-   "size": 15638,
-   "sha": "3f2b35f41d8766f0742f1c230022b7be0bd090d499f50a3f41071333f6a60c42"
+   "size": 16876,
+   "sha": "0c450c39fc9d32df765ba7bcdabc0cce41cf398a0d37326865dcfbfd42a7902a"
   },
   {
    "path": "daily.js",
-   "size": 41187,
-   "sha": "631668fbd5c23f9f9a4bc7164245f46867150732437f007afef1a3f84e273994"
+   "size": 42782,
+   "sha": "987c897b25c2c023180a4a2a14f27321c60189d2823d3a50ed31645bf1826749"
   },
   {
    "path": "draw.js",
@@ -537,13 +537,13 @@
   },
   {
    "path": "friends.js",
-   "size": 28187,
-   "sha": "63d26d74c505f53d7ae09943413f37c53f99ec67b452745b53775d287157eb83"
+   "size": 28930,
+   "sha": "5c760fdad45f83a7875cde34739faef2d8ef0ea3ca5a4c63300ba7071236a6ce"
   },
   {
    "path": "index.html",
-   "size": 15679,
-   "sha": "8b4dbe125f8f2e785922eb72bda2315bc94931d04165ea3624d1af68a542c27c"
+   "size": 15713,
+   "sha": "abedad935dd5738f4c8c8689fc1a95868871f25ea9a3e38f92e96393466fcf3c"
   },
   {
    "path": "lives-config.js",
@@ -562,8 +562,8 @@
   },
   {
    "path": "log.js",
-   "size": 8832,
-   "sha": "93a874867ba63c57ddd30fd76af8d310c809ef74327c15c908415f0f7b766c5e"
+   "size": 8497,
+   "sha": "9d31c8e989c481d4f7523fbc19c91044ff3950371aaa4c067aea80c1373a797f"
   },
   {
    "path": "pictures.js",
@@ -581,14 +581,19 @@
    "sha": "e540f7a881999a2143b1e03b189e1b09d8a25897660af411be24c934110bb120"
   },
   {
+   "path": "safety.js",
+   "size": 6449,
+   "sha": "79ce015ddb13af512123db7562502c0c30de29c79a576eab1dd70c1604ff0085"
+  },
+  {
    "path": "scores-config.js",
    "size": 641,
    "sha": "47f7c7f6358218be0dfd1381c1c8941c5f626e88f487da2366aff791a61b9a36"
   },
   {
    "path": "scores.js",
-   "size": 2706,
-   "sha": "372c349c49ee701aa4b7b81cd6195702ca13ee27e3d7f719760aaf6d9892fad2"
+   "size": 2914,
+   "sha": "7e241f60ee9743eb50637e8939993da9e9f46f871b4e2a49235980149199cac5"
   },
   {
    "path": "style.css",

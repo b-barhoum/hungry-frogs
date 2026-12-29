@@ -135,22 +135,18 @@
       [['Yes, that\u2019s fine', 'btn-green', function () { answer(true); }], ['No thanks', 'btn-blue', function () { answer(false); }]]);
     setTimeout(ask, 400); // something else may take the card's place
   }
-  function privacy() {
-    $('menu').hidden = true; $('btnMenu').setAttribute('aria-expanded', 'false');
+  // What the Privacy card (safety.js) says about the notes, and the switch. again: draws that card anew.
+  function privacy(again) {
+    if (!conf.url) return { body: [], buttons: [] };
     var on = mem.ok === true;
-    K.card('Privacy', [
-      p('Play notes are ' + (on ? 'on.' : 'off.')),
-      K.el('p', 'dy-small', 'They tell us when the game is opened and which ponds are won, lost or left, under a random number and never your name. We delete them after a year, or at once when you turn them off.'),
-      K.el('p', 'dy-small', 'If you join a leaderboard, we keep the name you choose, your scores and your friends. We never sell or share any of it.')],
-    [[on ? 'Turn play notes off' : 'Turn play notes on', on ? 'btn-red' : 'btn-blue', function () { answer(!on); privacy(); }], ['Done', 'btn-green']]);
+    return { body: [p('Play notes are ' + (on ? 'on.' : 'off.')),
+      K.el('p', 'dy-small', 'They tell us which ponds are won, lost or left, under a random number and never your name. We delete them after a year, or at once when you turn them off.')],
+      buttons: [[on ? 'Turn play notes off' : 'Turn play notes on', on ? 'btn-red' : 'btn-blue', function () { answer(!on); again(); }]] };
   }
   if (conf.url) {
-    var b = K.el('button', 'btn btn-blue'); b.type = 'button'; b.id = 'btnPrivacy'; b.appendChild(K.el('span', '', 'Privacy'));
-    b.addEventListener('click', privacy);
-    document.querySelector('#menu .panel-in').appendChild(b);
     if (mem.forget) forget(mem.forget);
     if (from) visit();
     send(); ask();
   }
-  window.FrogLog = { pond: pond, end: end, away: away, waiting: function () { return mem.wait.slice(); } };
+  window.FrogLog = { privacy: privacy, pond: pond, end: end, away: away, waiting: function () { return mem.wait.slice(); } };
 })();

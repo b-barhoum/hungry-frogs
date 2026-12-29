@@ -31,7 +31,7 @@
   function ask(q) {
     q.pond = told = pondNow();
     return Scores.ask(q).then(function (d) {
-      if (!d.friends) return d;
+      if (!d.friends || !Scores.name()) return d; // no name any more: the player was deleted while this was on its way
       mem.data = d; store(); state = 'ok'; at = Date.now(); badge(); tags();
       if (!screen.hidden && !typing()) draw();
       return d;
@@ -77,7 +77,7 @@
     var p = el('div', 'panel-in dy-panel');
     add(main, add(el('div', 'dy-card'), pic(ready().length ? 'king-power' : 'king-idle', 'dy-king'), add(el('div', 'panel dy-frame'), add(el('div', 'ribbon blue'), el('h2', '', 'Friends')), p, pic('lotus', 'corner l'), pic('lotus', 'corner r'))));
     if (!Scores.name()) {
-      add(p, el('p', 'dy-sub', 'Pick a name, so your friends can find you.'), K.nameForm('Save', '', function (n) { return ask({ do: 'friends', name: n }); }, draw), why());
+      add(p, el('p', 'dy-sub', 'Pick a name, so your friends can find you.'), K.nameForm('Save', '', function (n) { return ask({ do: 'friends', name: n }); }, draw), why(), links());
       return;
     }
     if (!mem.data) { p.appendChild(el('p', 'dy-note', state === 'load' ? 'Looking for your friends\u2026' : say({ code: state }))); return; }
@@ -107,9 +107,12 @@
       p.appendChild(list);
       if (bugs()) p.appendChild(el('p', 'dy-small', 'Send every friend a free bug once a day. You can open one gift a day.'));
     } else p.appendChild(why());
-    if (Shell.alerts) p.appendChild(add(el('div', 'fr-links'), button('dy-link', 'Alerts', alertCard))); // also without friends: the reminder has its switch here
+    p.appendChild(links());
     add(foot, button('play-btn', 'Add a friend', addCard));
     p.scrollTop = y;
+  }
+  function links() { // alerts also without friends: the reminder has its switch here
+    return add(el('div', 'fr-links'), Shell.alerts && Scores.name() ? button('dy-link', 'Alerts', alertCard) : null, window.FrogSafety ? button('dy-link', 'Privacy', window.FrogSafety.card) : null);
   }
   function fresh() { if (!screen.hidden) draw(); } // after a form in a card, which shows its own answer
   function why() {
@@ -135,9 +138,9 @@
   function answer(a, yes) { ask({ do: 'answer', id: a.id, yes: yes }).then(function (d) { if (yes) hop(a.name, d); }, function (e) { note(say(e)); }); }
   function friendCard(f) {
     K.card(f.name, [el('p', '', (f.pond ? 'On pond ' + f.pond + '. ' : '') + (f.score === null ? 'No race yet today.' : 'Best race today: ' + num(f.score) + '.'))],
-      [['Back', 'btn-green'], ['Remove friend', 'btn-red', function () {
+      [['Back', 'btn-green']].concat(window.FrogSafety ? [['Report or hide', 'btn-blue', function () { window.FrogSafety.about(f.name); }]] : [], [['Remove friend', 'btn-red', function () {
         K.card('Remove ' + f.name + '?', [el('p', '', 'You won\u2019t see each other\u2019s scores or send gifts any more.')], [['Keep', 'btn-green'], ['Remove', 'btn-red', function () { ask({ do: 'unfriend', id: f.id }).catch(function (e) { note(say(e)); }); }]]);
-      }]]);
+      }]]));
   }
   // A new friendship: says so, and once offers the alerts, because that is when they start to mean something.
   function hop(name, d) {
@@ -230,7 +233,7 @@
   }
   // On the race's board: a plus beside players who aren't friends yet.
   function mark(row, r) {
-    if (r.me || !Scores.name() || data().friends.some(function (f) { return f.name === r.name; })) return;
+    if (r.me || r.off || !Scores.name() || data().friends.some(function (f) { return f.name === r.name; })) return;
     var b = button('fr-plus', '+', function () {
       K.card('Add ' + r.name + '?', [el('p', '', 'You\u2019re friends once they say yes.')], [['Ask', 'btn-green', function () {
         ask({ do: 'befriend', friend: r.name }).then(function (d) { if (d.result === 'friends') hop(r.name, d); else { b.textContent = '\u2713'; b.disabled = true; } }, function (e) { note(say(e)); });
@@ -334,6 +337,9 @@
   });
   if (Shell.alerts) window.FrogApp.ask({ t: 'alerts' });
 
+  function forget() { // the player was deleted (safety.js). What was opened already stays known, so no gift counts twice
+    mem.data = null; mem.wanted = []; mem.invite = ''; mem.offered = 0; mem.alerts = { race: true, pond: true, gift: true, daily: true }; store(); state = 'load'; at = told = 0; badge(); tags(); if (!screen.hidden) draw();
+  }
   // ---------- keeping up ----------
   setInterval(function () { // a pond further is told at once, so the friend who was passed hears of it
     if (!document.hidden && Scores.name() && mem.data && pondNow() > told && told) refresh();
@@ -343,5 +349,5 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - at > 15000) refresh(); });
   (function first() { if ($('load')) { setTimeout(first, 300); return; } tried = Date.now(); if (Scores.name()) refresh(); else greet(); })();
   badge();
-  window.FrogFriends = { open: open, refresh: refresh, count: function () { return data().friends.length; }, mark: mark, share: share, askLife: askLife, takeLife: takeLife, life: function () { return sentLives()[0] || null; } };
+  window.FrogFriends = { open: open, refresh: refresh, forget: forget, count: function () { return data().friends.length; }, mark: mark, share: share, askLife: askLife, takeLife: takeLife, life: function () { return sentLives()[0] || null; } };
 })();

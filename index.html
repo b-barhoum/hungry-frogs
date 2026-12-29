@@ -170,7 +170,7 @@ html { background: #0c4150; }
 // Load the game's files under the newest version stamp, so a phone that kept old copies still gets every update.
 (function () {
   var files = ['assets.js', 'core.js', 'ponds.js', 'audio.js', 'draw.js', 'bugs.js', 'lives-config.js', 'lives.js', 'ui.js',
-    'rules.js', 'scores-config.js', 'scores.js', 'challenges.js', 'daily-level.js', 'daily.js', 'friends.js', 'log.js'];
+    'rules.js', 'scores-config.js', 'scores.js', 'challenges.js', 'daily-level.js', 'daily.js', 'friends.js', 'safety.js', 'log.js'];
   function fill(k) { document.getElementById('loadFill').style.transform = 'scaleY(' + Math.max(0.04, k) + ')'; }
   function open() { // the loading screen steps aside
     var el = document.getElementById('load'); if (!el || el.className) return;
@@ -195,7 +195,7 @@ html { background: #0c4150; }
       el.onerror = stuck; document.body.appendChild(el);
     });
   }
-  var fallback = '42';
+  var fallback = '43';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) { go(String(d.v || fallback)); }, function () { go(fallback); });
