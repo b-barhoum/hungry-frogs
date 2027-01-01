@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hungry Frogs: Pond Puzzle for iPhone</title>
+<meta name="description" content="Draw a line through matching shapes and feed a hungry frog. A pond puzzle for iPhone with 300 ponds and a Daily Race.">
+<meta name="theme-color" content="#0a5a68">
+<meta property="og:title" content="Hungry Frogs: Pond Puzzle">
+<meta property="og:description" content="Draw a line. Feed a frog!">
+<meta property="og:image" content="https://b-barhoum.github.io/hungry-frogs/get/frogs.jpg">
+<link rel="icon" href="assets/icon-180.png">
+<link rel="preload" as="image" href="get/pond.jpg">
+<style>
+@font-face { font-family: Fredoka; src: url(assets/fonts/fredoka-500.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Fredoka; src: url(assets/fonts/fredoka-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+* { box-sizing: border-box; }
+html { background: #072a33; -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 480px; font: 500 18px/1.4 Fredoka, system-ui, sans-serif; color: #eafcff; text-align: center; background: linear-gradient(#0c7385, #0a4d5b 560px, #072a33); }
+.top { position: relative; }
+.pond { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 747; object-fit: cover; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+.logo { position: absolute; top: 3%; left: 50%; width: 68%; height: auto; transform: translateX(-50%); filter: drop-shadow(0 3px 5px #0007); }
+main { padding: 0 20px 28px; }
+h1 { margin: -6px 0 6px; font-weight: 700; font-size: 33px; line-height: 1.12; color: #fff; text-shadow: 0 3px 0 #06303a; text-wrap: balance; }
+p { margin: 0; text-wrap: balance; }
+.go { display: inline-block; margin: 22px 0 30px; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.go img { display: block; width: 276px; height: auto; }
+.go:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.shots img { display: block; width: 100%; height: auto; border-radius: 18px; }
+footer { margin-top: 26px; font-size: 15px; }
+footer a { display: inline-block; padding: 12px 10px; color: #bfeaf2; }
+@media (max-width: 340px) { h1 { font-size: 27px; } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<div class="top">
+<img class="pond" src="get/pond.jpg" width="1000" height="747" alt="">
+<img class="logo" src="assets/logo.webp" width="640" height="640" alt="Hungry Frogs">
+</div>
+<main>
+<h1>Draw a line. Feed a frog!</h1>
+<p>A pond puzzle for iPhone, with 300 ponds and a new Daily Race every day.</p>
+<a class="go" id="go" href="https://apps.apple.com/app/id6850998644"><img src="get/app-store.svg" width="276" height="92" alt="Download on the App Store"></a>
+<div class="shots">
+<img src="get/splash.jpg" width="600" height="1304" alt="Four frogs making a big splash on a pond in the game">
+<img src="get/race.jpg" width="600" height="1304" alt="The Daily Race leaderboard in the game">
+</div>
+<footer><a href="privacy.html">Privacy policy</a><a href="support.html">Support</a></footer>
+</main>
+<script>
+// Each ad has its own address (?from=longline), so Apple can count the installs it brings. Nothing is stored here.
+var from = new URLSearchParams(location.search).get('from');
+if (from === 'longline' || from === 'dailyrace')
+  document.getElementById('go').href = 'https://apps.apple.com/app/apple-store/id6850998644?pt=130043964&ct=' + from + '&mt=8';
+</script>
+</body>
+</html>
